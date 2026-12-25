@@ -1,6 +1,9 @@
-const APP_CACHE = 'bgr-app-v7';
+const APP_CACHE = 'bgr-app-v10';
 const IMG_CACHE = 'bgr-img-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-512.png'];
+const APP_SHELL = [
+  './', './index.html', './manifest.json', './icon-512.png',
+  './ci-full-gold.png', './ci-crest-gold.png', './ci-crest-dark.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -23,7 +26,6 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = req.url;
 
-  // Apps Script API & YouTube 스트리밍은 서비스워커 우회
   if (
     url.includes('script.google.com') ||
     url.includes('script.googleusercontent.com') ||
