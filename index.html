@@ -2,466 +2,835 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#c86d69">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0b0a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
+  <title>봉금리리 · MAISON DE JOAILLERIE</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <style>
     :root {
-      --rose: #c86d69;
-      --rose-deep: #9e4745;
-      --rose-soft: #f5e6e4;
-      --ivory: #faf6f2;
+      --obsidian: #0d0b0a;
+      --obsidian-soft: #1a1614;
+      --alabaster: #f7f4ef;
       --card: #ffffff;
-      --ink: #262120;
-      --muted: #7a6e6b;
-      --line: #eadfd9;
-      --gold: #c59b48;
-      --gold-soft: #fdf6e7;
-      --dark: #161111;
-      --ticker-h: 44px;
+      --ink: #1b1715;
+      --muted: #5a514c;
+      --line: #e4ddd3;
+      --gold: #b88d44;
+      --gold-light: #e5ca8f;
+      --gold-soft: #faf3e3;
+      --burgundy: #7c1d26;
+      --burgundy-bright: #9e2430;
+      --order-slate: #3b4a5e;
+      --ticker-h: 56px;
+      --fs-scale: 1;
     }
+    body.extra-large { --fs-scale: 1.16; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; height: 100%;
-      background: var(--ivory); color: var(--ink);
-      font-family: 'Noto Sans KR', -apple-system, sans-serif;
+      background: var(--alabaster); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      font-size: calc(17px * var(--fs-scale));
       overscroll-behavior: none;
     }
-    .serif { font-family: 'Noto Serif KR', 'Cormorant Garamond', serif; }
+    .serif-kr { font-family: 'Gowun Batang', serif; }
+    .serif-en { font-family: 'Cinzel', 'Cormorant Garamond', serif; }
 
-    /* ==================== 슬라이드쇼 전시 화면 (가로 최적화) ==================== */
+    /* ==================== 럭셔리 인라인 브랜드 로고 ==================== */
+    .maison-mark {
+      display: inline-flex; align-items: center; gap: 11px;
+      user-select: none; -webkit-user-select: none; cursor: pointer; position: relative;
+    }
+    .maison-emblem { width: 42px; height: 42px; flex-shrink: 0; }
+    .maison-wordmark { display: flex; flex-direction: column; line-height: 1.08; }
+    .maison-wordmark .kr {
+      font-family: 'Gowun Batang', serif; font-weight: 700;
+      font-size: calc(21px * var(--fs-scale)); letter-spacing: 5px;
+    }
+    .maison-wordmark .en {
+      font-family: 'Cinzel', serif; font-size: 10.5px; letter-spacing: 2.6px;
+      margin-top: 3px; opacity: 0.85;
+    }
+    .hold-ring {
+      position: absolute; bottom: -5px; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 3px; transition: width 0.05s linear;
+    }
+
+    /* ==================== 대형 하이컨트라스트 배지 ==================== */
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: calc(14.5px * var(--fs-scale)); font-weight: 800; letter-spacing: 0.4px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18); line-height: 1.2;
+    }
+    .badge-lg {
+      padding: 9px 20px; font-size: calc(17.5px * var(--fs-scale)); letter-spacing: 0.8px;
+    }
+    .badge-new { background: linear-gradient(135deg, #9e2430, #7c1d26); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .badge-best { background: linear-gradient(135deg, #cfa252, #a87b2d); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .badge-order { background: linear-gradient(135deg, #475569, #2b3646); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .badge-vip { background: #12100e; color: var(--gold-light); border: 1.5px solid var(--gold); }
+    .badge-gem-dark {
+      background: rgba(229,202,143,0.14); color: var(--gold-light);
+      border: 1px solid rgba(229,202,143,0.4); font-weight: 700;
+    }
+    .badge-gem-light {
+      background: var(--gold-soft); color: #6e4e18;
+      border: 1px solid #dec79a; font-weight: 700; box-shadow: none;
+    }
+
+    /* ==================== 1. 슬라이드쇼 전시 화면 (사진 대형화 + 럭셔리 다크) ==================== */
     #slideshowView {
       position: fixed; inset: 0 0 var(--ticker-h) 0; z-index: 30;
-      background: radial-gradient(circle at 28% 50%, #2b1d1d 0%, #140f0f 75%);
-      color: #fff; display: none; flex-direction: column; overflow: hidden;
+      background: radial-gradient(circle at 30% 48%, #211c18 0%, #0d0b0a 72%);
+      color: #f9f6f0; display: none; flex-direction: column; overflow: hidden;
     }
     #slideshowView.active { display: flex; }
 
     .slide-top {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
-      padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
+      position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+      padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;
       pointer-events: none;
     }
     .slide-top > * { pointer-events: auto; }
     .slide-brand-pill {
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(20,15,15,0.58); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
-      padding: 6px 16px 6px 8px; user-select: none; cursor: pointer; position: relative;
+      background: rgba(13,11,10,0.68); backdrop-filter: blur(10px);
+      border: 1px solid rgba(229,202,143,0.28); border-radius: 14px;
+      padding: 7px 18px 7px 12px; color: #f9f6f0;
     }
-    .slide-brand-pill img {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
-      border: 1px solid rgba(255,255,255,0.3);
-    }
-    .slide-brand-text strong { font-size: 15px; letter-spacing: 2px; display: block; line-height: 1.1; }
-    .slide-brand-text span { font-size: 10px; color: #e2c5c3; letter-spacing: 1.5px; }
-    .slide-top-btns { display: flex; gap: 8px; }
+    .slide-brand-pill .en { color: var(--gold-light); }
+    .slide-top-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .glass-btn {
-      background: rgba(20,15,15,0.58); color: #f8f1ef; backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
-      padding: 8px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background: rgba(18,15,13,0.72); color: #f6efe6; backdrop-filter: blur(10px);
+      border: 1px solid rgba(229,202,143,0.32); border-radius: 999px;
+      padding: 10px 18px; min-height: 44px; font-size: calc(14.5px * var(--fs-scale));
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    .glass-btn.rose { background: rgba(200,109,105,0.88); border-color: rgba(255,255,255,0.28); }
+    .glass-btn.gold {
+      background: linear-gradient(135deg, #c79e54, #9f752f);
+      border-color: rgba(255,240,200,0.45); color: #fff;
+    }
 
+    /* 사진 비중 대폭 확대 (1.75fr : 1fr) */
     .slide-stage {
-      flex: 1; display: grid; grid-template-columns: 1.35fr 1fr;
+      flex: 1; display: grid; grid-template-columns: 1.75fr 1fr;
       align-items: center; cursor: pointer; position: relative;
       transition: transform 1.2s ease;
     }
-    @media (max-width: 820px) {
-      .slide-stage { grid-template-columns: 1fr; grid-template-rows: 1.15fr 1fr; }
+    @media (max-width: 860px) {
+      .slide-stage { grid-template-columns: 1fr; grid-template-rows: 1.3fr 1fr; }
     }
     .slide-photo-box {
       width: 100%; height: 100%; position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; padding: 68px 24px 28px 36px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 76px 14px 16px 22px;
     }
-    @media (max-width: 820px) { .slide-photo-box { padding: 68px 18px 12px; } }
+    @media (max-width: 860px) { .slide-photo-box { padding: 76px 14px 8px; } }
     .slide-photo-frame {
-      width: 100%; height: 100%; max-width: 680px; max-height: 680px;
+      width: 100%; height: 100%;
       border-radius: 20px; overflow: hidden; position: relative;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.1);
-      background: #221a1a;
+      box-shadow: 0 28px 72px rgba(0,0,0,0.78);
+      border: 1.5px solid rgba(229,202,143,0.26);
+      background: radial-gradient(circle at 50% 50%, #241e1a 0%, #100d0c 100%);
+      display: flex; align-items: center; justify-content: center;
     }
-    .slide-photo-frame img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      animation: kenBurns 12s ease-out forwards;
+    /* 배경 앰비언트 블러 (여백이 어색한 검은 띠가 되지 않고 주얼리 색감으로 은은하게 채워짐) */
+    .slide-bg-blur {
+      position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px);
+      object-fit: cover; filter: blur(30px) brightness(0.34) saturate(1.22);
+      transform: scale(1.08); pointer-events: none; z-index: 0;
+      transition: opacity 0.6s ease;
     }
-    @keyframes kenBurns {
-      from { transform: scale(1.0); opacity: 0.35; }
+    /* 주얼리 중앙 스포트라이트 + 가장자리 비네팅 */
+    .slide-spotlight {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(229,202,143,0.16) 0%, rgba(16,13,11,0.04) 52%, rgba(10,8,7,0.62) 100%);
+    }
+    /* 실제 주얼리 제품 레이어 (잘림 없이 100% 전체 표시) */
+    .slide-fg-wrap {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; transition: padding 0.3s ease;
+    }
+    .slide-fg-img {
+      max-width: 100%; max-height: 100%;
+      width: auto; height: auto;
+      object-fit: contain; display: block;
+      border-radius: 14px;
+      border: 1.5px solid rgba(229,202,143,0.42);
+      box-shadow: 0 24px 62px rgba(0,0,0,0.72), 0 0 38px rgba(229,202,143,0.12);
+      filter: contrast(1.04) saturate(1.07) brightness(1.02);
+      animation: showcaseFloat 12s ease-out forwards;
+    }
+    /* 사진 비율별 맞춤 연출 */
+    .slide-photo-frame.ratio-portrait .slide-fg-wrap { padding: 14px 26px; }
+    .slide-photo-frame.ratio-portrait .slide-fg-img { height: 100%; width: auto; }
+    .slide-photo-frame.ratio-square .slide-fg-wrap { padding: 14px 20px; }
+    .slide-photo-frame.ratio-square .slide-fg-img { height: 100%; width: auto; }
+    .slide-photo-frame.ratio-landscape .slide-fg-wrap { padding: 12px; }
+    .slide-photo-frame.ratio-landscape .slide-fg-img { width: 100%; height: 100%; border-color: rgba(229,202,143,0.3); }
+
+    /* 선택 옵션: 꽉 찬 화면 모드 */
+    .slide-photo-frame.fit-cover .slide-fg-wrap { padding: 0; }
+    .slide-photo-frame.fit-cover .slide-fg-img {
+      width: 100%; height: 100%; object-fit: cover; border: none; border-radius: 0; box-shadow: none;
+    }
+
+    @keyframes showcaseFloat {
+      0% { transform: scale(0.97); opacity: 0.25; }
       12% { opacity: 1; }
-      to { transform: scale(1.07); opacity: 1; }
+      100% { transform: scale(1.03); opacity: 1; }
+    }
+
+    /* 쇼케이스 유리 광택 스윕 효과 */
+    .slide-sheen {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden;
+    }
+    .slide-sheen::after {
+      content: ''; position: absolute; top: -20%; left: -75%; width: 42%; height: 140%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255,244,218,0.14) 50%, transparent 100%);
+      transform: skewX(-18deg); opacity: 0;
+    }
+    .slide-sheen.run::after {
+      animation: sheenSweep 2.4s ease-out 0.35s forwards;
+    }
+    @keyframes sheenSweep {
+      0% { left: -65%; opacity: 0; }
+      20% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
     }
 
     .slide-info {
-      padding: 40px 44px 30px 18px; display: flex; flex-direction: column;
-      justify-content: center; gap: 14px;
+      padding: 76px 32px 24px 18px; display: flex; flex-direction: column;
+      justify-content: center; gap: 16px;
     }
-    @media (max-width: 820px) { .slide-info { padding: 12px 22px 24px; gap: 8px; } }
-    .badge-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .badge {
-      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px;
+    @media (max-width: 860px) { .slide-info { padding: 10px 20px 18px; gap: 10px; } }
+    .slide-type {
+      font-size: calc(17px * var(--fs-scale)); color: var(--gold-light);
+      letter-spacing: 3px; font-weight: 700;
     }
-    .badge-new { background: var(--rose); color: #fff; }
-    .badge-best { background: var(--gold); color: #fff; }
-    .badge-order { background: #475569; color: #fff; }
-    .badge-vip { background: #1e1b18; color: #f6d38b; border: 1px solid #c59b48; }
-    .badge-gem { background: rgba(255,255,255,0.12); color: #f6e4e2; border: 1px solid rgba(255,255,255,0.22); }
-    .badge-gem-light { background: var(--rose-soft); color: var(--rose-deep); border: 1px solid #e6c8c6; }
-
-    .slide-type { font-size: 14px; color: #e2b8b5; letter-spacing: 2px; font-weight: 600; }
-    .slide-name { font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; margin: 0; line-height: 1.2; letter-spacing: 0.5px; }
+    .slide-id {
+      font-family: 'Cinzel', 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4.1vw, 56px); font-weight: 700; margin: 0;
+      line-height: 1.1; letter-spacing: 2px; color: #ffffff;
+    }
     .slide-don {
-      font-size: clamp(22px, 2.5vw, 32px); color: #f3d59b; font-weight: 700;
-      display: flex; align-items: baseline; gap: 10px;
+      font-size: clamp(32px, 3.4vw, 46px); color: var(--gold-light); font-weight: 800;
+      letter-spacing: 0.5px;
     }
-    .slide-meta { font-size: 15px; color: #d8cecc; line-height: 1.65; }
+    .slide-meta {
+      font-size: calc(19.5px * var(--fs-scale)); color: #e4ddd3; line-height: 1.6; font-weight: 500;
+    }
+    .slide-actions-inline { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
     .slide-hint {
-      margin-top: 12px; display: inline-flex; align-items: center; gap: 8px;
-      color: #cbbab7; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 14px;
+      margin-top: 6px; color: #c7bfb3; font-size: calc(15px * var(--fs-scale));
+      border-top: 1px solid rgba(229,202,143,0.18); padding-top: 14px;
     }
     .slide-progress {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.12);
+      position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.1);
     }
-    .slide-progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold)); width: 0%; }
+    .slide-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); width: 0%; }
 
-    /* 봉금리리 브랜드 화보 간지 카드 */
+    /* ==================== 봉금리리 메종 브랜드 화보 간지 ==================== */
     .interlude-card {
-      position: absolute; inset: 0; z-index: 8; display: none;
-      background: linear-gradient(135deg, #e0a7a4 0%, #c86d69 55%, #b25653 100%);
-      align-items: center; justify-content: center; padding: 40px; cursor: pointer;
+      position: absolute; inset: 0; z-index: 9; display: none;
+      background:
+        radial-gradient(circle at 22% 50%, rgba(184,141,68,0.18) 0%, transparent 55%),
+        radial-gradient(circle at 82% 20%, rgba(124,29,38,0.22) 0%, transparent 50%),
+        linear-gradient(135deg, #110e0d 0%, #1c1614 55%, #0d0b0a 100%);
+      align-items: center; justify-content: center; padding: 56px 40px 28px; cursor: pointer;
     }
-    .interlude-card.active { display: flex; animation: fadeIn 0.7s ease; }
+    .interlude-card.active { display: flex; animation: fadeIn 0.8s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .interlude-frame {
+      max-width: 1080px; width: 100%;
+      border: 1.5px solid rgba(229,202,143,0.42); border-radius: 20px;
+      padding: 40px 48px; position: relative;
+      background: rgba(15,12,11,0.72); box-shadow: 0 30px 80px rgba(0,0,0,0.65);
+    }
+    .interlude-frame::before {
+      content: ''; position: absolute; inset: 9px;
+      border: 1px solid rgba(229,202,143,0.2); border-radius: 14px; pointer-events: none;
+    }
     .interlude-inner {
-      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center;
-      max-width: 960px; width: 100%; color: #fff;
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center;
+      color: #f9f6f0; position: relative; z-index: 1;
     }
-    @media (max-width: 820px) { .interlude-inner { grid-template-columns: 1fr; text-align: center; gap: 20px; } }
-    .interlude-logo {
-      width: 100%; max-width: 390px; border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(90,25,25,0.3); margin: 0 auto; display: block;
+    @media (max-width: 820px) {
+      .interlude-frame { padding: 26px 22px; }
+      .interlude-inner { grid-template-columns: 1fr; text-align: center; gap: 22px; }
     }
-    .interlude-info h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: 3px; }
-    .interlude-info p { margin: 6px 0; font-size: 15px; color: #fff4f2; line-height: 1.6; }
+    .interlude-crest-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 16px;
+      border-right: 1px solid rgba(229,202,143,0.22);
+    }
+    @media (max-width: 820px) { .interlude-crest-col { border-right: none; border-bottom: 1px solid rgba(229,202,143,0.22); padding-bottom: 22px; } }
+    .interlude-crest-svg { width: 112px; height: 112px; margin-bottom: 18px; }
+    .interlude-brand-kr {
+      font-family: 'Gowun Batang', serif; font-size: clamp(36px, 4vw, 52px);
+      font-weight: 700; letter-spacing: 12px; color: #fff; margin: 0 0 8px 12px;
+    }
+    .interlude-brand-en {
+      font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 5px;
+      color: var(--gold-light); margin-bottom: 12px;
+    }
+    .interlude-heritage {
+      display: inline-block; padding: 6px 18px; border-radius: 999px;
+      border: 1px solid rgba(229,202,143,0.4); color: var(--gold-light);
+      font-size: calc(15px * var(--fs-scale)); letter-spacing: 2px;
+    }
+    .interlude-info h2 {
+      font-family: 'Gowun Batang', serif; font-size: calc(25px * var(--fs-scale));
+      color: var(--gold-light); margin: 0 0 16px; font-weight: 700; line-height: 1.4;
+    }
+    .interlude-info p {
+      margin: 9px 0; font-size: calc(18px * var(--fs-scale)); color: #ede7de; line-height: 1.55;
+    }
     .interlude-qr-row {
-      margin-top: 18px; display: inline-flex; align-items: center; gap: 14px;
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
-      padding: 10px 16px; border-radius: 14px;
+      margin-top: 22px; display: inline-flex; align-items: center; gap: 16px;
+      background: rgba(229,202,143,0.1); border: 1px solid rgba(229,202,143,0.35);
+      padding: 12px 18px; border-radius: 14px; text-align: left;
     }
-    .interlude-qr-box { background: #fff; padding: 6px; border-radius: 8px; width: 78px; height: 78px; }
+    .interlude-qr-box { background: #fff; padding: 7px; border-radius: 10px; width: 92px; height: 92px; flex-shrink: 0; }
     .interlude-qr-box svg { width: 100%; height: 100%; display: block; }
 
-    /* ==================== 매거진 탐색 화면 ==================== */
+
+    /* ==================== 명품 브랜드 캠페인 유튜브 광고 슬라이드 ==================== */
+    .ad-slide-card {
+      position: absolute; inset: 0; z-index: 9; display: none;
+      background: #070606; overflow: hidden;
+    }
+    .ad-slide-card.active { display: block; animation: fadeIn 0.6s ease; }
+    .ad-video-wrap {
+      position: absolute; inset: 0; overflow: hidden; background: #000;
+    }
+    .ad-video-wrap #adPlayerHost,
+    .ad-video-wrap iframe {
+      position: absolute; top: 50%; left: 50%;
+      width: 100%; height: 100%;
+      transform: translate(-50%, -50%) scale(1.06);
+      border: 0; pointer-events: none;
+    }
+    .sound-unlock-banner {
+      position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 80;
+      background: rgba(13,11,10,0.92); color: var(--gold-light);
+      border: 1.5px solid var(--gold); border-radius: 999px;
+      padding: 10px 22px; font-size: calc(15px * var(--fs-scale)); font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55); cursor: pointer;
+      display: none; align-items: center; gap: 8px;
+    }
+    .sound-unlock-banner.show { display: inline-flex; }
+    .bgm-hidden-host {
+      position: fixed; left: -9999px; top: -9999px; width: 220px; height: 140px;
+      opacity: 0; pointer-events: none; overflow: hidden;
+    }
+    .ad-touch-shield {
+      position: absolute; inset: 0; z-index: 2; cursor: pointer;
+      background: linear-gradient(180deg, rgba(10,8,7,0.68) 0%, rgba(10,8,7,0.08) 20%, rgba(10,8,7,0.08) 74%, rgba(10,8,7,0.86) 100%);
+    }
+    .ad-footer-overlay {
+      position: absolute; left: 26px; right: 26px; bottom: 20px; z-index: 3;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      pointer-events: none;
+    }
+    .ad-footer-overlay > * { pointer-events: auto; }
+    .ad-caption-box { display: flex; flex-direction: column; gap: 6px; }
+    .ad-kicker {
+      display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+      background: rgba(13,11,10,0.78); color: var(--gold-light);
+      border: 1px solid rgba(229,202,143,0.45); border-radius: 999px;
+      padding: 5px 14px; font-family: 'Cinzel', serif;
+      font-size: calc(13px * var(--fs-scale)); font-weight: 700; letter-spacing: 2px;
+    }
+    .ad-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: calc(22px * var(--fs-scale)); font-weight: 700; color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+    }
+    .ad-sub-hint {
+      font-size: calc(14px * var(--fs-scale)); color: #dfd6c8;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+    }
+
+    /* ==================== 2. 매거진 탐색 화면 (50대+ 시니어 친화 대형 UI) ==================== */
     #magazineView {
-      min-height: 100vh; padding-bottom: calc(var(--ticker-h) + 32px);
+      min-height: 100vh; padding-bottom: calc(var(--ticker-h) + 36px);
     }
     .mag-header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(250, 246, 242, 0.95); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
+      background: rgba(247, 244, 239, 0.96); backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--line);
     }
     .mag-bar {
-      max-width: 1360px; margin: 0 auto; padding: 10px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      max-width: 1420px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .logo-hold {
-      display: flex; align-items: center; gap: 10px; cursor: pointer;
-      user-select: none; -webkit-user-select: none; position: relative;
-    }
-    .logo-hold img { height: 42px; width: auto; border-radius: 8px; border: 1px solid var(--line); }
-    .logo-title strong { font-size: 17px; letter-spacing: 2px; color: var(--rose-deep); display: block; line-height: 1.1; }
-    .logo-title span { font-size: 10.5px; color: var(--muted); letter-spacing: 1px; }
-    .hold-ring {
-      position: absolute; bottom: -4px; left: 0; height: 3px; width: 0%;
-      background: var(--gold); border-radius: 3px; transition: width 0.05s linear;
-    }
+    .mag-bar .maison-wordmark .kr { color: var(--obsidian); }
+    .mag-bar .maison-wordmark .en { color: var(--gold); font-weight: 700; }
     .vip-pill {
-      display: none; background: #1e1b18; color: #f6d38b; border: 1px solid var(--gold);
-      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: none; background: var(--obsidian); color: var(--gold-light);
+      border: 1.5px solid var(--gold); border-radius: 999px;
+      padding: 8px 15px; font-size: calc(14px * var(--fs-scale)); font-weight: 800; cursor: pointer;
     }
-    .vip-pill.on { display: inline-flex; align-items: center; gap: 4px; }
+    .vip-pill.on { display: inline-flex; align-items: center; gap: 6px; }
 
-    .mag-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .mag-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .btn {
-      border: 1px solid var(--line); background: #fff; color: var(--ink);
-      border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      border: 1.5px solid #d7cec1; background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 9px 16px; min-height: 44px;
+      font-size: calc(15px * var(--fs-scale)); font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; white-space: nowrap;
     }
-    .btn-rose { background: var(--rose); border-color: var(--rose); color: #fff; }
-    .btn-kakao { background: #fee500; border-color: #eed600; color: #191919; }
-    .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .btn:active { transform: scale(0.98); }
+    .btn-dark { background: var(--obsidian); border-color: var(--obsidian); color: var(--gold-light); }
+    .btn-gold { background: linear-gradient(135deg, #c79e54, #a0762f); border-color: #a0762f; color: #fff; }
+    .btn-burgundy { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .btn-kakao { background: #fee500; border-color: #e5cc00; color: #191919; }
+    .btn.active-toggle { background: var(--obsidian); border-color: var(--obsidian); color: #fff; }
 
-    /* 카테고리 & 필터 바 */
     .filter-strip {
-      max-width: 1360px; margin: 0 auto; padding: 0 18px 10px;
-      display: flex; flex-direction: column; gap: 8px;
+      max-width: 1420px; margin: 0 auto; padding: 0 20px 12px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .cat-tabs::-webkit-scrollbar { display: none; }
     .cat-tab {
-      border: 1px solid var(--line); background: #fff; color: var(--muted);
-      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+      border: 1.5px solid #d7cec1; background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 9px 18px; min-height: 44px;
+      font-size: calc(16px * var(--fs-scale)); font-weight: 700;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .cat-tab.active { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .cat-tab.active { background: var(--obsidian); border-color: var(--obsidian); color: var(--gold-light); }
 
     .sub-filter-row {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
     }
-    .chip-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .chip {
-      border: 1px solid var(--line); background: #fff; color: var(--ink);
-      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1.5px solid #d7cec1; background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 8px 15px; min-height: 42px;
+      font-size: calc(15px * var(--fs-scale)); font-weight: 700; cursor: pointer;
     }
-    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .chip.new-chip.active { background: var(--rose); border-color: var(--rose); }
-    .chip.best-chip.active { background: var(--gold); border-color: var(--gold); }
+    .chip.active { background: var(--obsidian); border-color: var(--obsidian); color: #fff; }
+    .chip.new-chip.active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .chip.best-chip.active { background: var(--gold); border-color: var(--gold); color: #fff; }
     .order-check {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
-      color: var(--ink); font-weight: 600; cursor: pointer; padding: 4px 10px;
-      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: calc(15.5px * var(--fs-scale)); color: var(--ink); font-weight: 700;
+      cursor: pointer; padding: 8px 14px; min-height: 42px;
+      background: #fff; border: 1.5px solid #d7cec1; border-radius: 999px;
     }
-    .search-inline { display: flex; align-items: center; gap: 6px; }
+    .order-check input { width: 19px; height: 19px; accent-color: var(--obsidian); }
+    .search-inline { display: flex; align-items: center; gap: 10px; }
     .search-inline input {
-      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
-      font-size: 13px; width: 190px; background: #fff; outline: none;
+      padding: 9px 15px; min-height: 44px; border: 1.5px solid #d7cec1; border-radius: 999px;
+      font-size: calc(15.5px * var(--fs-scale)); width: 230px; background: #fff; outline: none;
     }
-    .search-inline input:focus { border-color: var(--rose); }
-    .count-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .search-inline input:focus { border-color: var(--gold); }
+    .count-label { font-size: calc(15px * var(--fs-scale)); font-weight: 700; color: var(--muted); white-space: nowrap; }
 
-    /* 매거진 카드 그리드 */
-    .mag-main { max-width: 1360px; margin: 0 auto; padding: 14px 18px 24px; }
+    /* 매거진 카드 그리드 (태블릿 가로 3열 대형 카드) */
+    .mag-main { max-width: 1420px; margin: 0 auto; padding: 18px 20px 30px; }
     .grid {
-      display: grid; gap: 14px;
+      display: grid; gap: 18px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
       overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
-      transition: transform 0.16s, box-shadow 0.16s;
+      transition: transform 0.18s, box-shadow 0.18s;
+      box-shadow: 0 4px 14px rgba(20,15,10,0.04);
     }
-    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(120,60,55,0.1); }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(20,15,10,0.12); }
     .card-thumb {
-      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f3ece8; overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f3efe8; overflow: hidden;
     }
-    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .card-badges {
-      position: absolute; top: 9px; left: 9px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 76%;
+      position: absolute; top: 11px; left: 11px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 78%;
     }
-    .card-badges .badge { padding: 3px 8px; font-size: 10.5px; }
     .heart-btn {
-      position: absolute; top: 8px; right: 8px; width: 34px; height: 34px;
-      border-radius: 50%; border: none; background: rgba(255,255,255,0.88);
-      color: #a1928f; font-size: 17px; cursor: pointer; display: flex;
-      align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: absolute; top: 10px; right: 10px; width: 42px; height: 42px;
+      border-radius: 50%; border: none; background: rgba(255,255,255,0.92);
+      color: #8c827b; font-size: 22px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.16);
     }
-    .heart-btn.liked { color: #e11d48; background: #fff; }
-    .card-body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .card-cat { font-size: 11px; color: var(--rose); font-weight: 700; letter-spacing: 0.5px; }
-    .card-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-don { font-size: 14px; font-weight: 700; color: #9a6e1f; }
-    .card-metal { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
-    .card-tags .badge { font-size: 10.5px; padding: 2px 7px; }
+    .heart-btn.liked { color: var(--burgundy-bright); background: #fff; }
+    .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-top-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-cat { font-size: calc(14px * var(--fs-scale)); color: var(--gold); font-weight: 800; letter-spacing: 0.8px; }
+    .card-id {
+      font-family: 'Cinzel', serif; font-size: calc(20px * var(--fs-scale));
+      font-weight: 700; color: var(--ink); letter-spacing: 0.8px;
+    }
+    .card-don { font-size: calc(22px * var(--fs-scale)); font-weight: 800; color: #8c621b; }
+    .card-metal {
+      font-size: calc(15.5px * var(--fs-scale)); color: var(--muted); font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .card-tags .badge { font-size: calc(13px * var(--fs-scale)); padding: 4px 10px; }
 
-    .status-empty { text-align: center; padding: 64px 20px; color: var(--muted); font-size: 15px; }
-    .load-more-wrap { text-align: center; margin-top: 20px; }
+    .status-empty { text-align: center; padding: 72px 20px; color: var(--muted); font-size: calc(18px * var(--fs-scale)); }
+    .load-more-wrap { text-align: center; margin-top: 24px; }
 
-    /* ==================== CNN 스타일 하단 실시간 시세 자막 ==================== */
+    /* ==================== 3. 단품 전용 스마트폰 뷰 (내 폰으로 보기) ==================== */
+    #singleProductView {
+      display: none; min-height: 100vh;
+      background: var(--alabaster); padding-bottom: calc(var(--ticker-h) + 32px);
+    }
+    #singleProductView.active { display: block; }
+    .sp-header {
+      background: var(--obsidian); color: #f9f6f0; padding: 16px 20px;
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 2px solid var(--gold);
+    }
+    .sp-wrap { max-width: 600px; margin: 0 auto; padding: 18px 16px 28px; }
+    .sp-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 12px 34px rgba(20,15,10,0.08);
+    }
+    .sp-photo {
+      width: 100%; aspect-ratio: 1 / 1; background: #f2ece4; overflow: hidden; cursor: zoom-in;
+    }
+    .sp-photo img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s; }
+    .sp-photo.zoomed { cursor: zoom-out; }
+    .sp-photo.zoomed img { transform: scale(1.85); }
+    .sp-body { padding: 20px 18px 22px; }
+    .sp-id {
+      font-family: 'Cinzel', serif; font-size: 30px; font-weight: 700;
+      letter-spacing: 1.5px; color: var(--obsidian); margin: 10px 0 4px;
+    }
+    .sp-don { font-size: 28px; font-weight: 800; color: #8c621b; margin-bottom: 14px; }
+    .sp-ask-box {
+      margin-top: 18px; background: #fffbe6; border: 1.5px solid #e6cc00;
+      border-radius: 16px; padding: 16px; text-align: center;
+    }
+    .sp-ask-box p { margin: 0 0 12px; font-size: 16px; color: #3a3100; line-height: 1.5; font-weight: 600; }
+    .sp-store-box {
+      margin-top: 18px; background: var(--obsidian); color: #f5efe7;
+      border-radius: 16px; padding: 18px; text-align: center; font-size: 15px; line-height: 1.7;
+      border: 1px solid rgba(229,202,143,0.35);
+    }
+
+    /* ==================== 4. 하단 실시간 시세 자막 (매우 천천히 + 큰 글씨 + 터치 시 일시정지) ==================== */
     .ticker-bar {
       position: fixed; left: 0; right: 0; bottom: 0; height: var(--ticker-h); z-index: 60;
-      background: #1a1212; color: #fff; border-top: 2px solid var(--rose);
+      background: #0d0b0a; color: #fff; border-top: 2px solid var(--gold);
       display: flex; align-items: center; overflow: hidden;
     }
     .ticker-bar.hidden { display: none; }
     .ticker-label {
-      background: linear-gradient(135deg, var(--rose-deep), var(--rose));
-      height: 100%; padding: 0 16px; display: flex; align-items: center; gap: 7px;
-      font-weight: 700; font-size: 12.5px; letter-spacing: 0.6px; flex-shrink: 0; z-index: 2;
-      box-shadow: 4px 0 14px rgba(0,0,0,0.4);
+      background: linear-gradient(135deg, #b88d44, #8c6626);
+      height: 100%; padding: 0 18px; display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: calc(15px * var(--fs-scale)); letter-spacing: 0.6px;
+      flex-shrink: 0; z-index: 2; color: #fff;
+      box-shadow: 6px 0 18px rgba(0,0,0,0.55);
     }
     .live-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #fef08a;
-      animation: pulse 1.5s infinite;
+      width: 9px; height: 9px; border-radius: 50%; background: #fef08a;
+      animation: pulse 1.8s infinite;
     }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
     .ticker-track-wrap { flex: 1; overflow: hidden; white-space: nowrap; }
     .ticker-track {
-      display: inline-flex; align-items: center; gap: 36px;
-      padding-left: 100%; animation: marquee 34s linear infinite;
-      font-size: 14px; font-weight: 500;
+      display: inline-flex; align-items: center;
+      animation: marqueeSlow 85s linear infinite;
+      font-size: calc(18.5px * var(--fs-scale)); font-weight: 600;
     }
-    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-    .t-item { display: inline-flex; align-items: center; gap: 7px; }
-    .t-name { color: #e2c8c6; font-size: 12.5px; }
-    .t-val { font-weight: 700; color: #fff; }
-    .t-up { color: #fb7185; font-size: 12px; font-weight: 700; }
-    .t-down { color: #60a5fa; font-size: 12px; font-weight: 700; }
-    .t-notice { color: #f6d38b; font-weight: 500; }
+    .ticker-bar:hover .ticker-track,
+    .ticker-bar.paused .ticker-track { animation-play-state: paused; }
+    @keyframes marqueeSlow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-group {
+      display: inline-flex; align-items: center; gap: 42px; padding-right: 42px;
+    }
+    .t-item { display: inline-flex; align-items: center; gap: 9px; }
+    .t-name { color: #dfd4c3; font-size: calc(16px * var(--fs-scale)); font-weight: 600; }
+    .t-val { font-weight: 800; color: #ffffff; }
+    .t-up { color: #fb7185; font-size: calc(15.5px * var(--fs-scale)); font-weight: 800; }
+    .t-down { color: #60a5fa; font-size: calc(15.5px * var(--fs-scale)); font-weight: 800; }
+    .t-notice { color: var(--gold-light); font-weight: 600; }
 
-    /* ==================== 모달 공통 ==================== */
+    /* ==================== 5. 모달 공통 ==================== */
     .overlay {
-      position: fixed; inset: 0; z-index: 100; background: rgba(20,14,14,0.68);
-      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 100; background: rgba(13,11,10,0.74);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .overlay.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 860px; max-height: 90vh;
-      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.38);
+      background: #fff; width: 100%; max-width: 1080px; max-height: 92vh;
+      border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.45);
     }
-    .modal.sm { max-width: 440px; }
+    .modal.sm { max-width: 480px; }
     .modal-head {
-      padding: 14px 18px; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; background: var(--ivory);
+      padding: 15px 20px; border-bottom: 1.5px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; background: var(--alabaster);
     }
-    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-head h3 { margin: 0; font-size: calc(20px * var(--fs-scale)); }
     .close-x {
-      border: none; background: #ede3de; color: var(--ink);
-      width: 34px; height: 34px; border-radius: 50%; font-size: 19px; cursor: pointer;
+      border: none; background: #e6dfd5; color: var(--ink);
+      width: 44px; height: 44px; border-radius: 50%; font-size: 24px; cursor: pointer;
     }
-    .modal-body { overflow-y: auto; padding: 18px; }
+    .modal-body { overflow-y: auto; padding: 20px; }
 
-    /* 상세 팝업 */
-    .detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; }
-    @media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+    /* 상세 모달 (대표사진 1장 대형 표시) */
+    .detail-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; align-items: start; }
+    @media (max-width: 780px) { .detail-grid { grid-template-columns: 1fr; } }
     .zoom-stage {
-      width: 100%; aspect-ratio: 1 / 1; background: #f6efeb; border-radius: 14px;
+      width: 100%; aspect-ratio: 1 / 1; background: #f4efe8; border-radius: 16px;
       overflow: hidden; border: 1px solid var(--line); position: relative; cursor: zoom-in;
     }
     .zoom-stage img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s ease; }
     .zoom-stage.zoomed { cursor: zoom-out; }
     .zoom-stage.zoomed img { transform: scale(1.9); }
-    .thumb-strip { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
-    .thumb-strip img {
-      width: 60px; height: 60px; object-fit: cover; border-radius: 8px;
-      border: 2px solid transparent; cursor: pointer; flex-shrink: 0;
+    .detail-id-big {
+      font-family: 'Cinzel', serif; font-size: calc(32px * var(--fs-scale));
+      font-weight: 700; color: var(--obsidian); letter-spacing: 1.5px; margin: 12px 0 4px;
     }
-    .thumb-strip img.active { border-color: var(--rose); }
-    .detail-don-big { font-size: 24px; font-weight: 700; color: #9a6e1f; margin: 8px 0 14px; }
-    .spec-list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .spec-list th, .spec-list td { padding: 9px 6px; border-bottom: 1px solid #f2ebe7; text-align: left; vertical-align: top; }
-    .spec-list th { width: 82px; color: var(--muted); font-weight: 600; }
+    .detail-don-big { font-size: calc(30px * var(--fs-scale)); font-weight: 800; color: #8c621b; margin: 4px 0 16px; }
+    .spec-list { width: 100%; border-collapse: collapse; font-size: calc(17.5px * var(--fs-scale)); }
+    .spec-list th, .spec-list td { padding: 11px 6px; border-bottom: 1px solid #f0e9df; text-align: left; vertical-align: top; line-height: 1.45; }
+    .spec-list th { width: 102px; color: var(--muted); font-weight: 700; }
 
     /* VIP 전용 재고 QR 박스 */
     .vip-qr-box {
-      margin-top: 16px; background: var(--gold-soft); border: 1.5px solid #e5c47c;
-      border-radius: 12px; padding: 12px 14px;
+      margin-top: 18px; background: var(--gold-soft); border: 1.5px solid #dfc184;
+      border-radius: 14px; padding: 14px 16px;
     }
     .vip-qr-box-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .vip-qr-box h4 { margin: 0; font-size: 13px; color: #7c5611; }
-    .qr-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+    .vip-qr-box h4 { margin: 0; font-size: calc(15px * var(--fs-scale)); color: #6e4e18; }
+    .qr-cards { display: flex; gap: 12px; flex-wrap: wrap; }
     .qr-chip {
-      background: #fff; border: 1px solid #e5c47c; border-radius: 10px;
-      padding: 8px; text-align: center; width: 106px;
+      background: #fff; border: 1px solid #dfc184; border-radius: 10px;
+      padding: 9px; text-align: center; width: 114px;
     }
-    .qr-chip svg { width: 84px; height: 84px; display: block; margin: 0 auto 4px; }
-    .qr-chip strong { font-size: 14px; letter-spacing: 1px; color: #1e1b18; }
+    .qr-chip svg { width: 90px; height: 90px; display: block; margin: 0 auto 5px; }
+    .qr-chip strong { font-size: 16px; letter-spacing: 1px; color: #12100e; }
 
     /* 찜 목록 */
     .wish-item {
-      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      display: flex; align-items: center; gap: 14px; padding: 12px 0;
       border-bottom: 1px solid var(--line);
     }
-    .wish-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+    .wish-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; flex-shrink: 0; }
     .wish-info { flex: 1; min-width: 0; }
-    .wish-qr-mini { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-    .wish-qr-mini .qr-chip { width: 78px; padding: 5px; }
-    .wish-qr-mini .qr-chip svg { width: 62px; height: 62px; }
-    .wish-qr-mini .qr-chip strong { font-size: 12px; }
+    .wish-qr-mini { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .wish-qr-mini .qr-chip { width: 84px; padding: 6px; }
+    .wish-qr-mini .qr-chip svg { width: 66px; height: 66px; }
+    .wish-qr-mini .qr-chip strong { font-size: 13px; }
 
     /* 설정 폼 */
-    .form-row { margin-bottom: 12px; }
-    .form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .form-row input[type="text"], .form-row input[type="password"], .form-row select {
-      width: 100%; padding: 9px 11px; border: 1px solid #d6c8c3; border-radius: 10px; font-size: 13.5px;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #d5cbc0; border-radius: 10px; font-size: 15.5px;
     }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .cat-check-box {
+      background: var(--alabaster); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .cat-check-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; max-height: 140px; overflow-y: auto;
+    }
+    .cat-pill-chk {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; border: 1px solid #d5cbc0; border-radius: 999px;
+      padding: 5px 11px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .cat-pill-chk input { width: 15px; height: 15px; accent-color: var(--obsidian); }
+    .cat-pill-chk.off { opacity: 0.5; background: #eee8df; text-decoration: line-through; }
+    .btn-hide-item {
+      background: rgba(124,29,38,0.88); border-color: rgba(255,200,200,0.4); color: #fff;
+    }
+
+
+    /* ==================== VIP 태그·불량 사진 고속 일괄 정리 모달 ==================== */
+    .cull-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .cull-grid {
+      display: grid; gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (min-width: 680px) { .cull-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .cull-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .cull-card {
+      position: relative; border: 2px solid var(--line); border-radius: 12px;
+      overflow: hidden; background: #f5f1ea; cursor: pointer; user-select: none;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .cull-card:active { transform: scale(0.96); }
+    .cull-card.is-hidden { border-color: #dc2626; }
+    .cull-card img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: contain; display: block;
+    }
+    .cull-card.is-hidden img { opacity: 0.28; filter: grayscale(1); }
+    .cull-stamp {
+      display: none; position: absolute; inset: 0 0 28px 0;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .cull-card.is-hidden .cull-stamp { display: flex; }
+    .cull-stamp span {
+      background: #dc2626; color: #fff; font-size: 13px; font-weight: 800;
+      padding: 5px 10px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .cull-foot {
+      padding: 5px 6px; background: #fff; font-size: 12px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; color: var(--ink);
+      border-top: 1px solid var(--line);
+    }
+
     .cache-box {
-      background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px;
+      background: var(--alabaster); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px;
     }
-    .bar-bg { background: #e6dad5; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-    .bar-fg { background: var(--rose); height: 100%; width: 0%; transition: width 0.25s; }
+    .bar-bg { background: #e3d9cc; height: 9px; border-radius: 5px; overflow: hidden; margin: 9px 0; }
+    .bar-fg { background: var(--gold); height: 100%; width: 0%; transition: width 0.25s; }
     .qr-center { text-align: center; padding: 10px 0; }
-    .qr-center .qr-big { display: inline-block; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-    .qr-center .qr-big svg { width: 210px; height: 210px; display: block; }
+    .qr-center .qr-big { display: inline-block; padding: 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 16px; }
+    .qr-center .qr-big svg { width: 230px; height: 230px; display: block; }
 
     .toast {
-      position: fixed; left: 50%; bottom: calc(var(--ticker-h) + 18px); transform: translateX(-50%);
-      background: rgba(26,18,18,0.92); color: #fff; padding: 9px 18px; border-radius: 999px;
-      font-size: 13px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      position: fixed; left: 50%; bottom: calc(var(--ticker-h) + 20px); transform: translateX(-50%);
+      background: rgba(13,11,10,0.95); color: var(--gold-light); border: 1px solid rgba(229,202,143,0.4);
+      padding: 12px 22px; border-radius: 999px; font-size: calc(16px * var(--fs-scale)); font-weight: 700;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
+  <!-- 재사용 SVG 엠블럼 정의 -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <symbol id="bgr-crest" viewBox="0 0 100 100">
+        <rect x="6" y="6" width="88" height="88" rx="4" fill="none" stroke="#c9a66b" stroke-width="2" opacity="0.65"/>
+        <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="#e5ca8f" stroke-width="2.6"/>
+        <polygon points="50,24 76,50 50,76 24,50" fill="none" stroke="#c9a66b" stroke-width="1.4" opacity="0.8"/>
+        <polygon points="50,37 63,50 50,63 37,50" fill="#e5ca8f"/>
+        <circle cx="50" cy="14" r="2.6" fill="#e5ca8f"/>
+        <circle cx="86" cy="50" r="2.6" fill="#e5ca8f"/>
+        <circle cx="50" cy="86" r="2.6" fill="#e5ca8f"/>
+        <circle cx="14" cy="50" r="2.6" fill="#e5ca8f"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- ==================== 1. 슬라이드쇼 전시 화면 ==================== -->
   <section id="slideshowView">
     <div class="slide-top">
-      <div id="slideLogoHold" class="slide-brand-pill" oncontextmenu="return false">
-        <img src="./icon-512.png" alt="봉금리리" onerror="this.style.display='none'">
-        <div class="slide-brand-text">
-          <strong class="serif">봉금리리</strong>
-          <span>JEWELRY · SINCE 1982</span>
+      <div id="slideLogoHold" class="maison-mark slide-brand-pill" oncontextmenu="return false">
+        <svg class="maison-emblem"><use href="#bgr-crest"/></svg>
+        <div class="maison-wordmark">
+          <span class="kr">봉 금 리 리</span>
+          <span class="en">MAISON DE JOAILLERIE · 1982</span>
         </div>
         <div id="slideHoldRing" class="hold-ring"></div>
       </div>
       <div class="slide-top-btns">
-        <button id="slideVipBadge" class="glass-btn" style="display:none;border-color:#c59b48;color:#f6d38b;">VIP 활성</button>
-        <button id="slideOptBtn" class="glass-btn">슬라이드 옵션</button>
-        <button id="enterMagBtn" class="glass-btn rose">카탈로그 둘러보기</button>
+        <button id="slideVipBadge" class="glass-btn" style="display:none;border-color:#e5ca8f;color:#e5ca8f;">★ VIP 활성</button>
+        <button id="slideSoundBtn" class="glass-btn" type="button">🔊 소리 ON</button>
+        <button id="slideFullscreenBtn" class="glass-btn" type="button">⛶ 전체화면</button>
+        <button id="slideOptBtn" class="glass-btn" type="button">⚙ 옵션</button>
+        <button id="enterMagBtn" class="glass-btn gold" type="button">카탈로그 보기</button>
       </div>
     </div>
 
     <div id="slideStage" class="slide-stage">
       <div class="slide-photo-box">
-        <div class="slide-photo-frame">
-          <img id="slideImg" alt="제품 사진">
+        <div id="slidePhotoFrame" class="slide-photo-frame ratio-square">
+          <img id="slideBgImg" class="slide-bg-blur" alt="" aria-hidden="true">
+          <div class="slide-spotlight" aria-hidden="true"></div>
+          <div class="slide-fg-wrap">
+            <img id="slideImg" class="slide-fg-img" alt="주얼리 사진">
+          </div>
+          <div id="slideSheen" class="slide-sheen" aria-hidden="true"></div>
         </div>
       </div>
       <div class="slide-info">
         <div id="slideBadges" class="badge-row"></div>
         <div id="slideType" class="slide-type"></div>
-        <h2 id="slideName" class="slide-name serif"></h2>
+        <h2 id="slideId" class="slide-id"></h2>
         <div id="slideDon" class="slide-don"></div>
         <div id="slideMeta" class="slide-meta"></div>
         <div id="slideGemTags" class="badge-row"></div>
-        <div class="slide-hint">화면을 터치하면 잡지처럼 전체 카탈로그를 보실 수 있습니다</div>
+        <div class="slide-actions-inline">
+          <button id="slidePhoneQrBtn" class="glass-btn" type="button">📱 내 폰으로 이 제품 보기</button>
+          <button id="slideHideBtn" class="glass-btn btn-hide-item" style="display:none;" type="button">🚫 태그·비제품 숨기기</button>
+        </div>
+        <div class="slide-hint">화면을 터치하면 잡지처럼 카탈로그를 직접 보실 수 있습니다</div>
       </div>
     </div>
 
-    <!-- 봉금리리 브랜드 화보 간지 -->
+    <!-- 봉금리리 메종 브랜드 화보 간지 (기본 12초) -->
     <div id="interludeCard" class="interlude-card">
-      <div class="interlude-inner">
-        <img class="interlude-logo" src="./logo-white.jpg" alt="봉금리리 CI" onerror="this.style.display='none'">
-        <div class="interlude-info">
-          <h2 id="ilName" class="serif">봉금리리 JEWELRY</h2>
-          <p id="ilSub" style="font-size:17px;font-weight:600;"></p>
-          <p id="ilAddr"></p>
-          <p id="ilHours"></p>
-          <p id="ilPhone"></p>
-          <div id="ilKakaoWrap" class="interlude-qr-row">
-            <div id="ilKakaoQr" class="interlude-qr-box"></div>
-            <div>
-              <strong style="font-size:14px;">카카오톡 봉금리리 채널</strong><br>
-              <span style="font-size:12.5px;color:#ffe4e1;">QR을 스캔해 신상품과 시세를 받아보세요</span>
+      <div class="interlude-frame">
+        <div class="interlude-inner">
+          <div class="interlude-crest-col">
+            <svg class="interlude-crest-svg"><use href="#bgr-crest"/></svg>
+            <h1 id="ilName" class="interlude-brand-kr">봉금리리</h1>
+            <div class="interlude-brand-en">MAISON DE JOAILLERIE</div>
+            <div class="interlude-heritage">SINCE 1982 · 40년 전통</div>
+          </div>
+          <div class="interlude-info">
+            <h2 id="ilSub"></h2>
+            <p id="ilAddr"></p>
+            <p id="ilHours"></p>
+            <p id="ilPhone"></p>
+            <div id="ilKakaoWrap" class="interlude-qr-row">
+              <div id="ilKakaoQr" class="interlude-qr-box"></div>
+              <div>
+                <strong style="font-size:18px;color:#fff;">카카오톡 봉금리리 채널</strong><br>
+                <span style="font-size:15px;color:#dfd4c3;">카메라로 QR을 비춰 신상품과 시세를 받아보세요</span>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+
+    <!-- 명품 브랜드 캠페인 유튜브 광고 슬라이드 -->
+    <div id="adSlideCard" class="ad-slide-card">
+      <div class="ad-video-wrap">
+        <div id="adPlayerHost"></div>
+      </div>
+      <div id="adTouchShield" class="ad-touch-shield" title="화면을 터치하면 카탈로그를 볼 수 있습니다"></div>
+      <div class="ad-footer-overlay">
+        <div class="ad-caption-box">
+          <span class="ad-kicker">BRAND CAMPAIGN · AD</span>
+          <div id="adTitleText" class="ad-title"></div>
+          <div class="ad-sub-hint">화면을 터치하면 봉금리리 카탈로그를 직접 보실 수 있습니다</div>
+        </div>
+        <button id="adSkipBtn" class="glass-btn gold" type="button">다음 제품 보기 ▸</button>
       </div>
     </div>
 
@@ -472,23 +841,26 @@
   <div id="magazineView">
     <header class="mag-header">
       <div class="mag-bar">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div id="magLogoHold" class="logo-hold" oncontextmenu="return false">
-            <img src="./logo.jpg" alt="봉금리리" onerror="this.style.display='none'">
-            <div class="logo-title">
-              <strong class="serif">봉금리리</strong>
-              <span>JEWELRY · SINCE 1982</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="magLogoHold" class="maison-mark" oncontextmenu="return false">
+            <svg class="maison-emblem"><use href="#bgr-crest"/></svg>
+            <div class="maison-wordmark">
+              <span class="kr">봉 금 리 리</span>
+              <span class="en">MAISON DE JOAILLERIE · 1982</span>
             </div>
             <div id="magHoldRing" class="hold-ring"></div>
           </div>
-          <button id="vipStatusBtn" class="vip-pill" type="button">★ VIP 모드 (잠금)</button>
+          <button id="vipStatusBtn" class="vip-pill" type="button">★ VIP 전용관 (잠금)</button>
+          <button id="vipCullQuickBtn" class="vip-pill" style="background:var(--burgundy);color:#fff;border-color:#e5a5ab;" type="button">🧹 태그사진 정리</button>
         </div>
 
         <div class="mag-actions">
-          <button id="startSlideBtn" class="btn btn-rose" type="button">슬라이드쇼</button>
+          <button id="startSlideBtn" class="btn btn-gold" type="button">▶ 슬라이드쇼</button>
+          <button id="magSoundBtn" class="btn" type="button">🔊 소리 ON</button>
+          <button id="magFullscreenBtn" class="btn" type="button">⛶ 전체화면</button>
+          <button id="fontToggleBtn" class="btn" type="button">가+ 아주 큰 글씨</button>
           <button id="wishBtn" class="btn" type="button">♥ 찜 (<span id="wishCount">0</span>)</button>
           <button id="kakaoBtn" class="btn btn-kakao" type="button">카톡 채널</button>
-          <button id="mobileQrBtn" class="btn" type="button">내 폰 보기</button>
           <button id="openOptBtn" class="btn" type="button">⚙ 설정</button>
         </div>
       </div>
@@ -497,15 +869,18 @@
         <div id="catTabs" class="cat-tabs"></div>
         <div class="sub-filter-row">
           <div class="chip-wrap">
-            <button id="chipNew" class="chip new-chip" type="button">NEW 신상품</button>
-            <button id="chipBest" class="chip best-chip" type="button">BEST 인기</button>
+            <button id="chipNew" class="chip new-chip" type="button">✦ NEW 신상</button>
+            <button id="chipBest" class="chip best-chip" type="button">★ BEST 인기</button>
+            <button class="chip m-chip" data-m="24k" type="button">24K 순금</button>
+            <button class="chip m-chip" data-m="18k" type="button">18K</button>
+            <button class="chip m-chip" data-m="14k" type="button">14K</button>
             <span id="weightChips" class="chip-wrap">
               <button class="chip w-chip" data-w="0-0.5" type="button">~0.5돈</button>
               <button class="chip w-chip" data-w="0.5-1" type="button">0.5~1돈</button>
               <button class="chip w-chip" data-w="1-3" type="button">1~3돈</button>
               <button class="chip w-chip" data-w="3-999" type="button">3돈~</button>
             </span>
-            <select id="gemSel" class="chip" style="padding-right:8px;">
+            <select id="gemSel" class="chip" style="padding-right:10px;">
               <option value="">보석·소재 전체</option>
             </select>
             <label id="orderableLabel" class="order-check">
@@ -514,7 +889,7 @@
           </div>
 
           <div class="search-inline">
-            <input id="qInput" type="search" placeholder="제품이름 · 소재 · 키워드">
+            <input id="qInput" type="search" placeholder="제품번호(ID) · 소재 · 보석">
             <span id="countLabel" class="count-label">불러오는 중...</span>
           </div>
         </div>
@@ -522,29 +897,48 @@
     </header>
 
     <main class="mag-main">
-      <div id="statusEmpty" class="status-empty">봉금리리 카탈로그를 불러오는 중입니다...</div>
+      <div id="statusEmpty" class="status-empty">봉금리리 컬렉션을 불러오는 중입니다...</div>
       <div id="grid" class="grid"></div>
       <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
-        <button id="moreBtn" class="btn" type="button">더 보기</button>
+        <button id="moreBtn" class="btn btn-dark" style="padding:12px 32px;" type="button">제품 더 보기</button>
       </div>
       <div id="sentinel" style="height:1px;"></div>
     </main>
   </div>
 
-  <!-- ==================== 3. CNN 스타일 하단 실시간 시세 자막 ==================== -->
-  <footer id="tickerBar" class="ticker-bar">
+  <!-- ==================== 3. 단품 전용 스마트폰 화면 (#p=... QR 접속) ==================== -->
+  <div id="singleProductView">
+    <header class="sp-header">
+      <div class="maison-mark">
+        <svg class="maison-emblem" style="width:36px;height:36px;"><use href="#bgr-crest"/></svg>
+        <div class="maison-wordmark">
+          <span class="kr" style="color:#fff;font-size:20px;">봉 금 리 리</span>
+          <span class="en" style="color:#e5ca8f;">MAISON DE JOAILLERIE · 1982</span>
+        </div>
+      </div>
+    </header>
+    <div id="spWrap" class="sp-wrap">
+      <div class="status-empty">제품 정보를 불러오는 중입니다...</div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 하단 실시간 시세 자막 (매우 천천히 + 터치 시 일시정지) ==================== -->
+  <footer id="tickerBar" class="ticker-bar" title="터치하면 잠시 멈춥니다">
     <div class="ticker-label"><span class="live-dot"></span>실시간 시세</div>
     <div class="ticker-track-wrap">
-      <div id="tickerTrack" class="ticker-track">비손 금·은 시세를 불러오는 중입니다...</div>
+      <div id="tickerTrack" class="ticker-track">
+        <div class="ticker-group"><span>비손 금·은 시세를 불러오는 중입니다...</span></div>
+        <div class="ticker-group"><span>비손 금·은 시세를 불러오는 중입니다...</span></div>
+      </div>
     </div>
   </footer>
 
-  <!-- ==================== 4. 각종 팝업 모달 ==================== -->
-  <!-- 제품 상세 팝업 -->
+  <!-- ==================== 5. 팝업 모달 ==================== -->
+  <!-- 제품 상세 팝업 (대표이미지 1장만 표시) -->
   <div id="detailModal" class="overlay">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="detailTitle" class="serif">제품 상세</h3>
+        <h3 id="detailTitle" class="serif-en">제품 상세</h3>
         <button class="close-x" data-close="detailModal" type="button">×</button>
       </div>
       <div id="detailBody" class="modal-body"></div>
@@ -553,16 +947,16 @@
 
   <!-- 찜 목록 팝업 -->
   <div id="wishModal" class="overlay">
-    <div class="modal sm" style="max-width:560px;">
+    <div class="modal sm" style="max-width:620px;">
       <div class="modal-head">
         <h3>관심 상품 트레이 (♥)</h3>
         <button class="close-x" data-close="wishModal" type="button">×</button>
       </div>
       <div class="modal-body">
         <div id="wishList"></div>
-        <div style="display:flex;justify-content:space-between;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;margin-top:16px;">
           <button id="clearWishBtn" class="btn" type="button">전체 비우기</button>
-          <button class="btn btn-rose" data-close="wishModal" type="button">닫기</button>
+          <button class="btn btn-dark" data-close="wishModal" type="button">닫기</button>
         </div>
       </div>
     </div>
@@ -572,16 +966,16 @@
   <div id="vipModal" class="overlay">
     <div class="modal sm">
       <div class="modal-head">
-        <h3>VIP 전용관 입장</h3>
+        <h3>★ VIP 전용관 입장</h3>
         <button class="close-x" data-close="vipModal" type="button">×</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">VIP 비밀번호를 입력하면 전용 브랜드 및 직원용 재고 QR이 활성화됩니다.</p>
+        <p style="margin:0 0 14px;font-size:15.5px;color:var(--muted);">비밀번호를 입력하면 VIP 전용 브랜드와 직원용 재고 QR이 활성화됩니다.</p>
         <div class="form-row">
-          <input id="vipPinInput" type="password" inputmode="numeric" placeholder="비밀번호 4자리" style="letter-spacing:4px;font-size:17px;">
+          <input id="vipPinInput" type="password" inputmode="numeric" placeholder="비밀번호 4자리" style="letter-spacing:5px;font-size:20px;">
         </div>
-        <div id="vipErr" style="color:#dc2626;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <div id="vipErr" style="color:#dc2626;font-size:14px;min-height:20px;margin-bottom:10px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
           <button class="btn" data-close="vipModal" type="button">취소</button>
           <button id="vipSubmitBtn" class="btn btn-gold" type="button">입장하기</button>
         </div>
@@ -591,7 +985,7 @@
 
   <!-- 슬라이드쇼 & 패드 캐시 설정 팝업 -->
   <div id="optModal" class="overlay">
-    <div class="modal sm" style="max-width:500px;">
+    <div class="modal sm" style="max-width:540px;">
       <div class="modal-head">
         <h3>전시 · 슬라이드쇼 · 패드 캐시 설정</h3>
         <button class="close-x" data-close="optModal" type="button">×</button>
@@ -599,67 +993,146 @@
       <div class="modal-body">
         <div class="form-grid-2">
           <div class="form-row">
-            <label>슬라이드 전환 시간</label>
+            <label>제품 슬라이드 전환 시간</label>
             <select id="optSec">
-              <option value="5">5초</option>
+              <option value="6">6초</option>
               <option value="8" selected>8초 (추천)</option>
               <option value="10">10초</option>
+              <option value="12">12초</option>
               <option value="15">15초</option>
             </select>
           </div>
           <div class="form-row">
-            <label>슬라이드 순서</label>
-            <select id="optOrder">
-              <option value="random">무작위 (랜덤)</option>
-              <option value="newest">최신 등록순</option>
+            <label>봉금리리 안내 화보 노출 시간</label>
+            <select id="optInterludeSec">
+              <option value="8">8초</option>
+              <option value="12" selected>12초 (추천)</option>
+              <option value="15">15초</option>
+              <option value="20">20초</option>
             </select>
           </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-row">
+            <label>슬라이드 구성 방식</label>
+            <select id="optOrder">
+              <option value="smart">신상 30% · BEST 30% 추천비율</option>
+              <option value="random">전체 무작위 (랜덤)</option>
+              <option value="newest">최신 등록순</option>
+            </select>
+          </div>
+          <div class="form-row">
             <label>슬라이드 대상 종류</label>
             <select id="optCat"><option value="">전체 종류</option></select>
           </div>
+        </div>
+
+        <div class="form-grid-2">
           <div class="form-row">
-            <label>슬라이드 필터</label>
-            <select id="optFilter">
-              <option value="all">전체</option>
-              <option value="new">신상품(NEW)만</option>
-              <option value="best">인기상품(BEST)만</option>
+            <label>유튜브 광고 기본 재생시간</label>
+            <select id="optAdSec">
+              <option value="10">10초</option>
+              <option value="15" selected>15초 (추천)</option>
+              <option value="20">20초</option>
+              <option value="30">30초</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>유튜브 광고 노출 주기</label>
+            <select id="optAdEvery">
+              <option value="4">제품 4장마다</option>
+              <option value="6" selected>제품 6장마다 (추천)</option>
+              <option value="8">제품 8장마다</option>
+              <option value="10">제품 10장마다</option>
+              <option value="0">광고 끄기</option>
             </select>
           </div>
         </div>
 
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;">
-          <label><input id="optIncludeOrder" type="checkbox"> 주문가능(재고0) 포함</label>
-          <label><input id="optPadMode" type="checkbox"> 전시 패드 모드 (자동복귀·꺼짐방지)</label>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>슬라이드 필터</label>
+            <select id="optFilter">
+              <option value="all">전체 (위 구성 방식 적용)</option>
+              <option value="new">신상품(NEW)만</option>
+              <option value="best">인기상품(BEST)만</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>슬라이드 사진 표현 방식</label>
+            <select id="optPhotoFit">
+              <option value="smart" selected>스마트 전체 강조 (잘림 없음 · 추천)</option>
+              <option value="cover">화면 꽉 채우기 (일부 확대)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>음악 · 광고 사운드 설정</label>
+            <select id="optSoundMode">
+              <option value="all" selected>광고 소리 + 매장 BGM 모두 켜기</option>
+              <option value="ad_only">유튜브 광고 소리만 켜기 (BGM 끄기)</option>
+              <option value="mute">전체 음소거</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>사운드 음량</label>
+            <select id="optVolume">
+              <option value="30">30% (은은하게)</option>
+              <option value="55" selected>55% (매장 추천)</option>
+              <option value="75">75% (선명하게)</option>
+              <option value="100">100% (최대)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:15px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optJewelryOnly" type="checkbox" checked style="width:18px;height:18px;"> <strong>주얼리 제품만 표시</strong> (부자재·수리·문서사진 자동제외)</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optIncludeOrder" type="checkbox" style="width:18px;height:18px;"> 주문가능(재고0) 포함</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optPadMode" type="checkbox" style="width:18px;height:18px;"> 전시 패드 모드 (자동복귀·꺼짐방지)</label>
+        </div>
+
+        <div class="cat-check-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:14.5px;">전시 허용 품목 선택 (체크 해제 시 슬라이드·목록 제외)</strong>
+            <button id="resetCatFilterBtn" class="btn" style="padding:4px 10px;min-height:32px;font-size:12.5px;" type="button">주얼리 기본값 복원</button>
+          </div>
+          <div id="optCatChecklist" class="cat-check-grid"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);gap:8px;flex-wrap:wrap;">
+            <span id="hiddenCountText">숨김 처리된 사진: 0건</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="openCullBtn" class="btn btn-burgundy" style="padding:5px 12px;min-height:34px;font-size:13px;" type="button">🧹 태그·불량 사진 한눈에 골라 숨기기</button>
+              <button id="clearHiddenBtn" class="btn" style="padding:5px 10px;min-height:34px;font-size:12.5px;" type="button">숨김 초기화</button>
+            </div>
+          </div>
         </div>
 
         <!-- 패드 전용 로컬 이미지 캐시 관리 -->
         <div id="padCacheBox" class="cache-box">
-          <strong style="font-size:13.5px;">패드 로컬 이미지 저장 (수정·신규 자동반영 / 구이미지 정리)</strong>
-          <div id="cacheStats" style="font-size:12px;color:var(--muted);margin-top:4px;">저장된 이미지 확인 중...</div>
+          <strong style="font-size:15px;">패드 로컬 이미지 저장 (수정·신규 자동반영 / 구이미지 정리)</strong>
+          <div id="cacheStats" style="font-size:13.5px;color:var(--muted);margin-top:5px;">저장된 이미지 확인 중...</div>
           <div class="bar-bg"><div id="cacheBar" class="bar-fg"></div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="cacheStartBtn" class="btn btn-rose" type="button">신규·수정 이미지 저장 &amp; 정리</button>
+            <button id="cacheStartBtn" class="btn btn-gold" type="button">신규·수정 이미지 저장 &amp; 정리</button>
             <button id="cacheStopBtn" class="btn" type="button" style="display:none;">중지</button>
             <button id="cacheClearBtn" class="btn" type="button">캐시 비우기</button>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px;">
           <button id="openConnBtn" class="btn" type="button">시트 연결 변경</button>
           <div style="display:flex;gap:8px;">
             <button id="refreshDataBtn" class="btn" type="button">데이터 새로고침</button>
-            <button id="saveOptBtn" class="btn btn-rose" type="button">적용 후 닫기</button>
+            <button id="saveOptBtn" class="btn btn-dark" type="button">적용 후 닫기</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- QR 팝업 (카톡 채널 / 내 폰 보기 공용) -->
+  <!-- QR 팝업 (단품 폰으로 보기 / 카톡 문의 QR) -->
   <div id="qrModal" class="overlay">
     <div class="modal sm">
       <div class="modal-head">
@@ -668,20 +1141,20 @@
       </div>
       <div class="modal-body qr-center">
         <div id="qrBigBox" class="qr-big"></div>
-        <p id="qrModalDesc" style="font-size:13.5px;color:var(--muted);margin:14px 0;"></p>
-        <a id="qrModalLink" class="btn btn-kakao" target="_blank" rel="noopener" style="text-decoration:none;display:none;">바로 열기</a>
+        <p id="qrModalDesc" style="font-size:16px;color:var(--ink);margin:16px 0;line-height:1.55;font-weight:500;"></p>
+        <div id="qrActionRow" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
       </div>
     </div>
   </div>
 
-  <!-- 최초 1회 시트 연결 설정 (GitHub 코드에 URL/키 미노출) -->
+  <!-- 최초 1회 시트 연결 설정 -->
   <div id="connModal" class="overlay">
     <div class="modal sm">
       <div class="modal-head">
         <h3>봉금리리 카탈로그 최초 연결</h3>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">보안을 위해 연결 주소는 이 기기에만 저장됩니다. (1회만 입력)</p>
+        <p style="margin:0 0 14px;font-size:14.5px;color:var(--muted);">보안을 위해 연결 주소는 이 기기에만 저장됩니다. (1회만 입력)</p>
         <div class="form-row">
           <label>구글 Apps Script 웹 앱 URL (/exec)</label>
           <input id="connUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec">
@@ -691,26 +1164,68 @@
           <input id="connKeyInput" type="text" placeholder="bgr-2026-8810">
         </div>
         <div class="form-row">
-          <label><input id="connPadCheck" type="checkbox" checked> 이 기기를 매장 전시용 갤럭시탭으로 사용</label>
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--ink);">
+            <input id="connPadCheck" type="checkbox" checked style="width:18px;height:18px;"> 이 기기를 매장 전시용 갤럭시탭으로 사용
+          </label>
         </div>
-        <div id="connErr" style="color:#dc2626;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
-        <button id="connSaveBtn" class="btn btn-rose" style="width:100%;justify-content:center;padding:10px;" type="button">연결하고 시작하기</button>
+        <div id="connErr" style="color:#dc2626;font-size:14px;min-height:20px;margin-bottom:10px;"></div>
+        <button id="connSaveBtn" class="btn btn-gold" style="width:100%;padding:12px;" type="button">연결하고 시작하기</button>
       </div>
     </div>
   </div>
 
+
+  <!-- 태그·불량 사진 일괄 정리 팝업 (한 화면 30장 터치 숨김) -->
+  <div id="cullModal" class="overlay">
+    <div class="modal" style="max-width:1180px;">
+      <div class="modal-head">
+        <h3>🧹 태그·불량 사진 일괄 정리 (터치 한 번으로 숨김/복구)</h3>
+        <button class="close-x" data-close="cullModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="cull-toolbar">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <label class="order-check" style="min-height:38px;padding:5px 12px;font-size:14px;">
+              <input id="cullStockOnly" type="checkbox" checked> 재고 상품만 보기
+            </label>
+            <label class="order-check" style="min-height:38px;padding:5px 12px;font-size:14px;">
+              <input id="cullHiddenOnly" type="checkbox"> 숨김된 사진만 보기
+            </label>
+            <select id="cullCatSel" class="chip" style="min-height:38px;font-size:14px;">
+              <option value="">전체 품목</option>
+            </select>
+            <input id="cullSearch" type="search" placeholder="제품번호(ID) 검색" style="padding:7px 12px;border:1.5px solid #d7cec1;border-radius:999px;font-size:14px;width:160px;">
+          </div>
+          <div id="cullSummary" style="font-size:14.5px;font-weight:700;color:var(--burgundy);"></div>
+        </div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:12px;">
+          제품 태그만 찍힌 사진이나 흐린 사진을 <strong>터치하면 즉시 숨김</strong> 처리됩니다. 실수로 눌렀다면 한 번 더 터치해 복구하세요.
+        </div>
+        <div id="cullGrid" class="cull-grid"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+          <button id="cullMoreBtn" class="btn" type="button" style="display:none;">사진 120장 더 보기</button>
+          <button id="cullDoneBtn" class="btn btn-dark" type="button" style="margin-left:auto;">정리 완료 및 적용</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="soundUnlockBanner" class="sound-unlock-banner" type="button">🔊 여기를 한 번 터치하시면 매장 음악과 광고 소리가 켜집니다</button>
+  <div class="bgm-hidden-host" aria-hidden="true"><div id="bgmPlayerHost"></div></div>
   <div id="toast" class="toast"></div>
 
 <script>
 (function () {
-  const PAGE_SIZE = 32;
+  const PAGE_SIZE = 24;
   const IMG_CACHE_NAME = 'bgr-img-v1';
-  const AUTO_CACHE_LIMIT = 50; // 백그라운드 무인 자동 저장 최대 건수
+  const AUTO_CACHE_LIMIT = 50;
 
   let conn = { url: '', key: '', padMode: false };
+  let singleMode = { active: false, pid: '', ask: false };
   let settings = null;
   let prices = null;
   let allItems = [];
+  let adItems = [];
   let prevImgMap = new Map();
   let filteredItems = [];
   let renderedCount = 0;
@@ -722,15 +1237,32 @@
   let selCat = '';
   let onlyNew = false;
   let onlyBest = false;
+  let selMetal = '';
   let weightRange = '';
   let selGem = '';
   let includeOrderable = false;
 
-  // 슬라이드쇼 상태
-  let slideOpts = { sec: 8, order: 'random', cat: '', filter: 'all', includeOrder: false };
+  // 슬라이드쇼 상태 (신상 30%·BEST 30% + 안내 화보 12초 + 유튜브 광고 15초 + 사운드/BGM + 주얼리 전용 필터)
+  let slideOpts = { sec: 8, interludeSec: 12, adSec: 15, adEvery: 6, soundMode: 'all', volume: 55, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
+  let excludedCats = null; // null이면 자동 주얼리 판별 사용, Set이면 사용자 맞춤 제외 품목
+  let hiddenIds = new Set();
+  let badImgSessionSet = new Set();
+  let slideSkipStreak = 0;
   let slidePool = [];
   let slideIdx = 0;
+  let adIdx = 0;
+  let currentSlideItem = null;
   let slideCountSinceInterlude = 0;
+  let slideCountSinceAd = 0;
+
+  // 유튜브 플레이어 & 오디오 상태
+  let ytApiReady = Boolean(window.YT && window.YT.Player);
+  let adPlayer = null;
+  let bgmPlayer = null;
+  let bgmVideoId = '';
+  let userAudioUnlocked = false;
+  let isAdPlaying = false;
+  let pendingAdPlay = null;
   let slideTimer = null;
   let idleTimer = null;
   let wakeLock = null;
@@ -744,12 +1276,12 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(t._tm);
-    t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   function makeQrSvg(text, cellSize = 4) {
     if (!window.qrcode || !text) return '';
-    const qr = window.qrcode(0, 'M');
+    const qr = window.qrcode(0, 'L');
     qr.addData(String(text));
     qr.make();
     return qr.createSvgTag(cellSize, 2);
@@ -765,20 +1297,164 @@
     return v > 0 ? `${Number(v.toFixed(2))}돈` : '';
   }
 
+  function fmtProductId(id) {
+    return `NO. ${String(id || '').trim()}`;
+  }
+
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
-  // ==================== 연결 정보 로드 (Hash QR 우선 -> localStorage) ====================
+
+  // ==================== 주얼리 제품 전용 자동 판별 필터 ====================
+  const NON_JEWELRY_CAT_KEYWORDS = [
+    '케이스', '포장', '박스', '상자', '쇼핑백', '파우치', '부자재', '부속', '소모품',
+    '수리', '수선', 'a/s', 'as', '공임', '세공', '매입', '고금', '기타', '잡화',
+    '사은품', '증정', '보증서', '감정서', '증서', '라벨', '결제', '차액', '배송', '택배',
+    '트레이', '거치대', '진열', '샘플', '메모', '영수증', '시세', '서비스', '할인', '쿠폰',
+    '미분류', '안내', '공지', '테스트'
+  ];
+  const NON_JEWELRY_CODE_KEYWORDS = [
+    '케이스', '쇼핑백', '파우치', '보증서', '감정서', '영수증', '수리', '수선',
+    '고금', '매입', '택배', '배송', '포장', '부자재', '사은품', '차액', '결제', '테스트', '샘플'
+  ];
+  const BAD_IMG_URL_KEYWORDS = ['no_image', 'noimage', 'no-image', 'placeholder', 'default_img', 'blank.', 'empty.'];
+
+  function isNonJewelryCategoryName(cat) {
+    const s = String(cat || '').trim().toLowerCase();
+    if (!s) return true;
+    return NON_JEWELRY_CAT_KEYWORDS.some(k => s.includes(k));
+  }
+
+  function isCategoryExcluded(cat) {
+    const c = String(cat || '').trim();
+    if (excludedCats instanceof Set) {
+      return excludedCats.has(c || '(미분류)');
+    }
+    if (!slideOpts.jewelryOnly) return false;
+    return isNonJewelryCategoryName(c);
+  }
+
+  function isJewelryProduct(it, forSlide = false) {
+    if (!it || !it[0]) return false;
+    const id = String(it[0]);
+    if (hiddenIds.has(id)) return false;
+    if (forSlide && badImgSessionSet.has(id)) return false;
+
+    const imgUrl = String(it[7] || '').trim();
+    if (!imgUrl) return false;
+    const urlLow = imgUrl.toLowerCase();
+    if (BAD_IMG_URL_KEYWORDS.some(k => urlLow.includes(k))) return false;
+
+    if (isCategoryExcluded(it[2])) return false;
+
+    if (slideOpts.jewelryOnly) {
+      const codeLow = String(it[1] || '').trim().toLowerCase();
+      if (NON_JEWELRY_CODE_KEYWORDS.some(k => codeLow.includes(k))) return false;
+
+      // 금속구성·중량(돈)·스톤구성이 모두 비어 있는 무스펙 항목(메모·안내판·부자재 등) 제외
+      const hasMetal = Boolean(String(it[4] || '').trim());
+      const hasDon = Number(it[5]) > 0;
+      const hasStone = Boolean(String(it[6] || '').trim());
+      if (!hasMetal && !hasDon && !hasStone) return false;
+    }
+    return true;
+  }
+
+  function saveFilterPrefs() {
+    localStorage.setItem('bgr_hidden_ids', JSON.stringify([...hiddenIds]));
+    if (excludedCats instanceof Set) {
+      localStorage.setItem('bgr_excluded_cats', JSON.stringify([...excludedCats]));
+    } else {
+      localStorage.removeItem('bgr_excluded_cats');
+    }
+  }
+
+  function hideProductForever(it) {
+    if (!it || !it[0]) return;
+    const id = String(it[0]);
+    hiddenIds.add(id);
+    wishlist.delete(id);
+    $('wishCount').textContent = wishlist.size;
+    saveFilterPrefs();
+    showToast(`🚫 ${fmtProductId(id)} 사진을 전시에서 숨겼습니다. (설정에서 복구 가능)`);
+    applyFilters();
+    if ($('slideshowView').classList.contains('active')) {
+      buildSlidePool();
+      showNextSlide();
+    }
+  }
+
+  function getKakaoChatUrl() {
+    const base = ((settings && settings.kakaoUrl) || 'https://pf.kakao.com/_fxcGvX').replace(/\/+$/, '');
+    return base.endsWith('/chat') ? base : (base + '/chat');
+  }
+
+  function buildInquiryText(it) {
+    const specs = [it[2], it[4], fmtDon(it[5])].filter(Boolean).join(' · ');
+    return `[봉금리리 제품 문의] 제품번호 ${fmtProductId(it[0])}${specs ? ' (' + specs + ')' : ''} 가격 및 제작 문의드립니다.`;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function buildSingleProductUrl(pid, ask = false) {
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: conn.url, k: conn.key, p: String(pid), a: ask ? 1 : 0 }))));
+    return `${location.origin}${location.pathname}#p=${payload}`;
+  }
+
+  // ==================== 전체화면 제어 ====================
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenButtons() {
+    const txt = isFullscreen() ? '✕ 전체화면 해제' : '⛶ 전체화면';
+    $('slideFullscreenBtn').textContent = txt;
+    $('magFullscreenBtn').textContent = txt;
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!isFullscreen()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      }
+    } catch (_) {
+      showToast('브라우저 메뉴에서 [홈 화면에 추가]로 실행하면 완전 전체화면이 됩니다.');
+    }
+    updateFullscreenButtons();
+  }
+
+  document.addEventListener('fullscreenchange', updateFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+
+  // ==================== 연결 정보 로드 (단품 QR #p= 우선 -> localStorage) ====================
   function loadConnection() {
-    if (location.hash && location.hash.startsWith('#c=')) {
+    if (location.hash && location.hash.startsWith('#p=')) {
       try {
         const json = decodeURIComponent(escape(atob(location.hash.slice(3))));
         const parsed = JSON.parse(json);
-        if (parsed.u && parsed.k) {
+        if (parsed.u && parsed.k && parsed.p) {
           conn = { url: parsed.u, key: parsed.k, padMode: false };
-          localStorage.setItem('bgr_conn', JSON.stringify(conn));
-          history.replaceState(null, '', location.pathname);
+          singleMode = { active: true, pid: String(parsed.p), ask: Boolean(parsed.a) };
           return true;
         }
       } catch (_) {}
@@ -797,22 +1473,53 @@
     try {
       const saved = JSON.parse(localStorage.getItem('bgr_slide_opts') || 'null');
       if (saved) Object.assign(slideOpts, saved);
+      if (!slideOpts.interludeSec) slideOpts.interludeSec = 12;
+      if (!slideOpts.adSec) slideOpts.adSec = 15;
+      if (slideOpts.adEvery === undefined || slideOpts.adEvery === null) slideOpts.adEvery = 6;
+      if (!slideOpts.soundMode) slideOpts.soundMode = 'all';
+      if (!slideOpts.volume) slideOpts.volume = 55;
+      if (slideOpts.jewelryOnly === undefined) slideOpts.jewelryOnly = true;
+      if (!slideOpts.photoFit) slideOpts.photoFit = 'smart';
+      if (!slideOpts.order) slideOpts.order = 'smart';
+    } catch (_) {}
+    try {
+      const h = JSON.parse(localStorage.getItem('bgr_hidden_ids') || '[]');
+      if (Array.isArray(h)) hiddenIds = new Set(h.map(String));
+    } catch (_) {}
+    try {
+      const ec = JSON.parse(localStorage.getItem('bgr_excluded_cats') || 'null');
+      if (Array.isArray(ec)) excludedCats = new Set(ec.map(String));
     } catch (_) {}
   }
 
-  // ==================== API 호출 및 이미지 변경 감지 ====================
+  // ==================== API 호출 ====================
   async function fetchCatalog(vipPin = '', silent = false) {
-    if (!silent) {
+    if (!silent && !singleMode.active) {
       $('statusEmpty').style.display = 'block';
-      $('statusEmpty').textContent = vipPin ? 'VIP 전용관 데이터를 불러오는 중...' : '봉금리리 카탈로그를 불러오는 중...';
+      $('statusEmpty').textContent = vipPin ? 'VIP 전용관 컬렉션을 불러오는 중...' : '봉금리리 컬렉션을 불러오는 중...';
     }
     const qs = new URLSearchParams({ api: 'catalog', k: conn.key });
-    if (vipPin) qs.set('vipPin', vipPin);
+    if (vipPin && !singleMode.active) qs.set('vipPin', vipPin);
 
     const res = await fetch(`${conn.url}?${qs.toString()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '데이터 로드 실패');
+
+    settings = data.settings;
+    prices = data.prices;
+
+    // 단품 스마트폰 모드: 해당 제품 1개만 남기고 나머지 목록 즉시 폐기
+    if (singleMode.active) {
+      const target = (data.items || []).find(it => String(it[0]) === singleMode.pid) || null;
+      allItems = target ? [target] : [];
+      $('magazineView').style.display = 'none';
+      $('slideshowView').classList.remove('active');
+      $('singleProductView').classList.add('active');
+      renderTicker();
+      renderSingleProductView(target);
+      return { changedImgCount: 0, addedCount: 0 };
+    }
 
     const incomingItems = data.items || [];
     let changedImgCount = 0;
@@ -822,7 +1529,7 @@
 
     for (const it of incomingItems) {
       const key = it[0];
-      const imgSig = `${it[7]}|${it[8]}`;
+      const imgSig = String(it[7] || '');
       nextImgMap.set(key, imgSig);
       if (hadPrev) {
         if (!prevImgMap.has(key)) addedCount++;
@@ -833,13 +1540,21 @@
 
     isVip = Boolean(data.isVip);
     currentVipPin = isVip ? vipPin : '';
-    settings = data.settings;
-    prices = data.prices;
     allItems = incomingItems;
+    adItems = Array.isArray(data.ads) ? data.ads : [];
 
-    if (!localStorage.getItem('bgr_slide_opts') && settings.slideSec) {
-      slideOpts.sec = settings.slideSec;
+    bgmVideoId = (settings && settings.bgmVideoId) || '';
+    if (!localStorage.getItem('bgr_slide_opts')) {
+      if (settings.slideSec) slideOpts.sec = settings.slideSec;
+      if (settings.adSec) slideOpts.adSec = settings.adSec;
+      if (settings.adEvery !== undefined) slideOpts.adEvery = settings.adEvery;
+      if (settings.features) {
+        if (!settings.features.adSound && !settings.features.bgm) slideOpts.soundMode = 'mute';
+        else if (!settings.features.bgm) slideOpts.soundMode = 'ad_only';
+        else slideOpts.soundMode = 'all';
+      }
     }
+    updateSoundButtons();
 
     applySettingsToUi();
     renderTicker();
@@ -852,20 +1567,95 @@
     if (!silent) {
       applyFilters();
     } else if (changedImgCount > 0 || addedCount > 0) {
-      if (inSlide) {
-        buildSlidePool();
-      } else if (!modalOpen) {
-        applyFilters();
-      }
+      if (inSlide) buildSlidePool();
+      else if (!modalOpen) applyFilters();
       showToast(`카탈로그 자동 갱신: 이미지 수정 ${changedImgCount}건 · 신규 ${addedCount}건`);
     }
 
-    // 패드 모드: 오래된 구버전 이미지 캐시 자동 정리 + 소량(50장 이하) 신규/수정 이미지 무인 저장
     if (conn.padMode && allItems.length > 0) {
       syncPadCacheQuietly();
     }
 
     return { changedImgCount, addedCount };
+  }
+
+  // ==================== 단품 전용 스마트폰 화면 렌더링 ====================
+  function renderSingleProductView(it) {
+    const wrap = $('spWrap');
+    if (!it) {
+      wrap.innerHTML = `
+        <div class="sp-card" style="padding:36px 22px;text-align:center;">
+          <h2 style="margin:0 0 10px;font-size:21px;">제품을 확인할 수 없습니다</h2>
+          <p style="color:var(--muted);font-size:16px;line-height:1.6;">
+            VIP 전용 상품이거나 품절된 제품입니다.<br>봉금리리 매장에 직접 문의해 주세요.
+          </p>
+          <a class="btn btn-kakao" style="margin-top:14px;text-decoration:none;width:100%;" href="${escapeHtml(getKakaoChatUrl())}" target="_blank" rel="noopener">💬 카카오톡 봉금리리 문의하기</a>
+        </div>
+      `;
+      return;
+    }
+
+    const badges = [];
+    if (it[9]) badges.push('<span class="badge badge-new">✦ NEW 신상품</span>');
+    if (it[10]) badges.push('<span class="badge badge-best">★ BEST 인기상품</span>');
+    if (it[3] <= 0) badges.push('<span class="badge badge-order">주문 제작 가능</span>');
+    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`));
+
+    const donTxt = fmtDon(it[5]);
+    const inquiryText = buildInquiryText(it);
+    const chatUrl = getKakaoChatUrl();
+
+    wrap.innerHTML = `
+      <div class="sp-card">
+        <div id="spPhoto" class="sp-photo" title="터치하여 확대">
+          <img src="${escapeHtml(it[7])}" alt="${escapeHtml(fmtProductId(it[0]))}">
+        </div>
+        <div style="text-align:center;font-size:13.5px;color:var(--muted);padding:8px 0 0;">사진을 터치하시면 크게 확대됩니다</div>
+        <div class="sp-body">
+          <div class="badge-row">${badges.join('')}</div>
+          <div style="margin-top:10px;font-size:15px;font-weight:800;color:var(--gold);letter-spacing:1px;">${escapeHtml(it[2] || 'FINE JEWELRY')}</div>
+          <div class="sp-id">${escapeHtml(fmtProductId(it[0]))}</div>
+          ${donTxt ? `<div class="sp-don">${donTxt}</div>` : ''}
+          <table class="spec-list">
+            <tr><th>제품번호</th><td><strong>${escapeHtml(fmtProductId(it[0]))}</strong></td></tr>
+            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : '<strong>주문 제작 가능</strong>'}</td></tr>
+            <tr><th>금속구성</th><td>${escapeHtml(it[4] || '-')}</td></tr>
+            <tr><th>스톤구성</th><td>${escapeHtml(it[6] || '-')}</td></tr>
+            <tr><th>가격안내</th><td style="color:var(--burgundy);font-weight:700;">당일 시세 적용 · 카카오톡 또는 매장으로 문의해 주세요</td></tr>
+          </table>
+
+          <div class="sp-ask-box">
+            <p>아래 버튼을 누르면 <strong>제품번호(${escapeHtml(fmtProductId(it[0]))})</strong>가 자동 복사되고<br>봉금리리 카카오톡 1:1 채팅으로 바로 연결됩니다.</p>
+            <button id="spKakaoAskBtn" class="btn btn-kakao" style="width:100%;padding:14px;font-size:18px;" type="button">💬 카톡으로 ${escapeHtml(fmtProductId(it[0]))} 문의하기</button>
+            <button id="spCopyOnlyBtn" class="btn" style="width:100%;margin-top:8px;" type="button">📋 문의 문구만 먼저 복사하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-store-box">
+        <strong style="color:var(--gold-light);font-size:18px;">${escapeHtml((settings && settings.storeName) || '봉금리리')} · SINCE 1982</strong><br>
+        ${escapeHtml((settings && settings.address) || '대구 중구 큰장로26길 65 동산상가 1층 8열 188호')}<br>
+        영업시간: ${escapeHtml((settings && settings.hours) || '월~토 10:00~18:00 / 일 12:00~18:00')}<br>
+        전화문의: <a href="tel:${escapeHtml(((settings && settings.phone) || '053-253-8731').replace(/[^0-9]/g, ''))}" style="color:var(--gold-light);font-weight:700;">${escapeHtml((settings && settings.phone) || '053-253-8731')}</a>
+      </div>
+    `;
+
+    $('spPhoto').onclick = () => $('spPhoto').classList.toggle('zoomed');
+    $('spCopyOnlyBtn').onclick = async () => {
+      await copyText(inquiryText);
+      showToast(`${fmtProductId(it[0])} 문의 문구가 복사되었습니다!`);
+    };
+    $('spKakaoAskBtn').onclick = async () => {
+      await copyText(inquiryText);
+      showToast(`${fmtProductId(it[0])} 복사 완료! 카톡 채팅창에 '붙여넣기' 해주세요.`);
+      setTimeout(() => { window.open(chatUrl, '_blank', 'noopener'); }, 450);
+    };
+
+    if (singleMode.ask) {
+      copyText(inquiryText).then(ok => {
+        if (ok) showToast(`${fmtProductId(it[0])} 복사됨 · 아래 노란 버튼을 눌러 카톡 문의하세요!`);
+      });
+    }
   }
 
   async function refreshPricesOnly() {
@@ -891,14 +1681,13 @@
     $('tickerBar').classList.toggle('hidden', !f.ticker);
     $('wishBtn').style.display = f.wishlist ? 'inline-flex' : 'none';
     $('kakaoBtn').style.display = f.kakao ? 'inline-flex' : 'none';
-    $('mobileQrBtn').style.display = (f.mobileQr && conn.padMode) ? 'inline-flex' : 'none';
     $('weightChips').style.display = f.weightFilter ? 'inline-flex' : 'none';
     $('orderableLabel').style.display = f.orderableOption ? 'inline-flex' : 'none';
     $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
 
-    $('ilName').textContent = `${settings.storeName} JEWELRY`;
+    $('ilName').textContent = settings.storeName || '봉금리리';
     $('ilSub').textContent = settings.subtitle;
-    $('ilAddr').textContent = settings.address;
+    $('ilAddr').textContent = `주소: ${settings.address}`;
     $('ilHours').textContent = `영업시간: ${settings.hours}`;
     $('ilPhone').textContent = `문의전화: ${settings.phone}`;
     if (f.kakao && settings.kakaoUrl) {
@@ -931,27 +1720,48 @@
     (settings.notices || []).forEach(n => {
       parts.push(`<span class="t-notice">✦ ${escapeHtml(n)}</span>`);
     });
-    const html = parts.join('<span style="color:#5c4545;">•</span>');
-    $('tickerTrack').innerHTML = html + '<span style="width:60px;display:inline-block;"></span>' + html;
+    const inner = parts.join('<span style="color:#6d5b44;">◆</span>');
+    $('tickerTrack').innerHTML = `<div class="ticker-group">${inner}</div><div class="ticker-group">${inner}</div>`;
   }
 
-  // ==================== 필터 & 매거진 렌더링 ====================
+  // ==================== 필터 & 매거진 렌더링 (제품이름 비노출 -> 제품ID 표시) ====================
+  function renderCatChecklist() {
+    const allCounts = new Map();
+    for (const it of allItems) {
+      const c = String(it[2] || '').trim() || '(미분류)';
+      allCounts.set(c, (allCounts.get(c) || 0) + 1);
+    }
+    const sortedAll = [...allCounts.entries()].sort((a, b) => b[1] - a[1]);
+    $('optCatChecklist').innerHTML = sortedAll.map(([cat, cnt]) => {
+      const excluded = isCategoryExcluded(cat === '(미분류)' ? '' : cat);
+      return `<label class="cat-pill-chk ${excluded ? 'off' : ''}">
+        <input type="checkbox" data-cat-chk="${escapeHtml(cat)}" ${excluded ? '' : 'checked'}>
+        ${escapeHtml(cat)} (${cnt})
+      </label>`;
+    }).join('');
+    $('hiddenCountText').textContent = `VIP 수동 숨김 사진: ${hiddenIds.size}건`;
+  }
+
   function populateCategoriesAndGems() {
     const counts = new Map();
     for (const it of allItems) {
+      if (!isJewelryProduct(it, false)) continue;
       if (it[2]) counts.set(it[2], (counts.get(it[2]) || 0) + 1);
     }
     const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    if (selCat && !counts.has(selCat)) selCat = '';
 
     const tabs = [`<button class="cat-tab ${selCat === '' ? 'active' : ''}" data-cat="">전체</button>`];
-    const optCats = ['<option value="">전체 종류</option>'];
+    const optCats = ['<option value="">전체 주얼리 종류</option>'];
     for (const [cat, cnt] of sorted) {
       tabs.push(`<button class="cat-tab ${selCat === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`);
       optCats.push(`<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${cnt})</option>`);
     }
     $('catTabs').innerHTML = tabs.join('');
     $('optCat').innerHTML = optCats.join('');
+    if (slideOpts.cat && !counts.has(slideOpts.cat)) slideOpts.cat = '';
     $('optCat').value = slideOpts.cat;
+    renderCatChecklist();
 
     const kws = (settings && settings.allowedKeywords) || [];
     const gemOpts = ['<option value="">보석·소재 전체</option>'];
@@ -971,14 +1781,17 @@
 
     const res = [];
     for (const it of allItems) {
+      if (!isJewelryProduct(it, false)) continue;
       if (!includeOrderable && it[3] <= 0) continue;
       if (selCat && it[2] !== selCat) continue;
       if (onlyNew && !it[9]) continue;
       if (onlyBest && !it[10]) continue;
+      if (selMetal && !String(it[4] || '').toLowerCase().includes(selMetal)) continue;
       if (minD !== null && (it[5] <= 0 || it[5] < minD || it[5] > maxD)) continue;
       if (selGem && !(it[11] || []).includes(selGem)) continue;
       if (tokens.length > 0) {
-        const hay = `${it[1]} ${it[2]} ${it[4]} ${it[6]} ${(it[11] || []).join(' ')}`.toLowerCase();
+        // 제품이름(it[1]) 대신 제품ID(it[0]), 종류, 금속, 스톤, 키워드로 검색
+        const hay = `${it[0]} no.${it[0]} ${it[2]} ${it[4]} ${it[6]} ${(it[11] || []).join(' ')}`.toLowerCase();
         if (!tokens.every(t => hay.includes(t))) continue;
       }
       res.push(it);
@@ -1013,25 +1826,27 @@
       card.onclick = () => openDetail(it);
 
       const badges = [];
-      if (it[9]) badges.push('<span class="badge badge-new">NEW</span>');
-      if (it[10]) badges.push('<span class="badge badge-best">BEST</span>');
+      if (it[9]) badges.push('<span class="badge badge-new">✦ NEW</span>');
+      if (it[10]) badges.push('<span class="badge badge-best">★ BEST</span>');
       if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
-      if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP</span>');
+      if (isVip && it[15]) badges.push('<span class="badge badge-vip">★ VIP</span>');
 
       const tagsHtml = (it[11] || []).slice(0, 3)
-        .map(t => `<span class="badge badge-gem-light">${escapeHtml(t)}</span>`).join('');
+        .map(t => `<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`).join('');
       const donTxt = fmtDon(it[5]);
       const liked = wishlist.has(it[0]);
 
       card.innerHTML = `
         <div class="card-thumb">
-          <img src="${escapeHtml(it[7])}" data-pid="${escapeHtml(it[0])}" loading="lazy" decoding="async" alt="${escapeHtml(it[1])}">
+          <img src="${escapeHtml(it[7])}" data-pid="${escapeHtml(it[0])}" loading="lazy" decoding="async" alt="${escapeHtml(fmtProductId(it[0]))}">
           <div class="card-badges">${badges.join('')}</div>
           ${showWish ? `<button class="heart-btn ${liked ? 'liked' : ''}" data-hid="${escapeHtml(it[0])}" type="button">${liked ? '♥' : '♡'}</button>` : ''}
         </div>
         <div class="card-body">
-          <div class="card-cat">${escapeHtml(it[2] || 'JEWELRY')}</div>
-          <div class="card-title">${escapeHtml(it[1])}</div>
+          <div class="card-top-meta">
+            <span class="card-cat">${escapeHtml(it[2] || 'JEWELRY')}</span>
+            <span class="card-id">${escapeHtml(fmtProductId(it[0]))}</span>
+          </div>
           ${donTxt ? `<div class="card-don">${donTxt}</div>` : ''}
           <div class="card-metal">${escapeHtml(it[4] || it[6] || '')}</div>
           ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
@@ -1053,84 +1868,81 @@
     $('loadMoreWrap').style.display = renderedCount < filteredItems.length ? 'block' : 'none';
   }
 
-  // ==================== 상세 모달 (확대 + VIP 전용 재고 QR + 사진 강제 갱신) ====================
+  // ==================== 상세 모달 (원래 보던 대표이미지 1장만 표시 + 단품 QR + 카톡 제품ID 문의) ====================
   function openDetail(it) {
-    $('detailTitle').textContent = `${it[2] ? '[' + it[2] + '] ' : ''}${it[1]}`;
-    const photos = [it[7]];
-    if (it[8]) {
-      it[8].split('|').map(s => s.trim()).filter(Boolean).forEach(u => {
-        if (!photos.includes(u)) photos.push(u);
-      });
-    }
+    $('detailTitle').textContent = `${it[2] ? '[' + it[2] + '] ' : ''}${fmtProductId(it[0])}`;
 
     const badges = [];
-    if (it[9]) badges.push('<span class="badge badge-new">NEW 신상품</span>');
-    if (it[10]) badges.push('<span class="badge badge-best">BEST 인기상품</span>');
-    if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
-    if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP 전용</span>');
-    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">${escapeHtml(t)}</span>`));
-
-    const strip = photos.length > 1
-      ? `<div class="thumb-strip">${photos.map((u, idx) => `<img src="${escapeHtml(u)}" class="${idx === 0 ? 'active' : ''}" data-p="${escapeHtml(u)}">`).join('')}</div>`
-      : '';
+    if (it[9]) badges.push('<span class="badge badge-lg badge-new">✦ NEW 신상품</span>');
+    if (it[10]) badges.push('<span class="badge badge-lg badge-best">★ BEST 인기상품</span>');
+    if (it[3] <= 0) badges.push('<span class="badge badge-lg badge-order">주문 제작 가능</span>');
+    if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
+    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`));
 
     const donTxt = fmtDon(it[5]);
     const liked = wishlist.has(it[0]);
+    const isVipBrandItem = Boolean(isVip && it[15]);
 
     let vipHtml = '';
     if (isVip) {
       const codes = it[13] || [];
       const qrHtml = codes.length > 0
         ? `<div class="qr-cards">${codes.map(c => `<div class="qr-chip">${makeQrSvg(c, 3)}<strong>${escapeHtml(c)}</strong></div>`).join('')}</div>`
-        : `<div style="font-size:12.5px;color:#7c5611;">매장 재고 QR 없음 (${it[3] > 0 ? '재고 QR 동기화 필요' : '주문가능 상품'})</div>`;
+        : `<div style="font-size:14.5px;color:#6e4e18;">매장 재고 QR 없음 (${it[3] > 0 ? '재고 QR 동기화 필요' : '주문가능 상품'})</div>`;
       vipHtml = `
         <div class="vip-qr-box">
           <div class="vip-qr-box-head">
             <h4>★ VIP 직원용 재고 확인 ${it[14] ? `· 보관위치: ${escapeHtml(it[14])}` : ''}</h4>
-            <button id="forcePhotoBtn" class="btn" style="padding:4px 10px;font-size:11.5px;" type="button">↻ 사진 강제 갱신</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="forcePhotoBtn" class="btn" style="padding:5px 11px;min-height:36px;font-size:13px;" type="button">↻ 사진 갱신</button>
+              <button id="detailHideBtn" class="btn btn-burgundy" style="padding:5px 11px;min-height:36px;font-size:13px;" type="button">🚫 태그·비제품 숨김</button>
+            </div>
           </div>
           ${qrHtml}
         </div>
       `;
     }
 
+    const showPhoneQrBtn = settings && settings.features.mobileQr && !isVipBrandItem;
+
     $('detailBody').innerHTML = `
       <div class="detail-grid">
         <div>
           <div id="zoomStage" class="zoom-stage" title="클릭하여 확대">
-            <img id="detailMainImg" src="${escapeHtml(photos[0])}" alt="${escapeHtml(it[1])}">
+            <img id="detailMainImg" src="${escapeHtml(it[7])}" alt="${escapeHtml(fmtProductId(it[0]))}">
           </div>
-          <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;">사진을 터치하면 크게 확대됩니다</div>
-          ${strip}
+          <div style="text-align:center;font-size:14px;color:var(--muted);margin-top:8px;">사진을 터치하시면 크게 확대됩니다</div>
         </div>
         <div>
           <div class="badge-row" style="margin-bottom:8px;">${badges.join('')}</div>
+          <div class="detail-id-big">${escapeHtml(fmtProductId(it[0]))}</div>
           ${donTxt ? `<div class="detail-don-big">${donTxt}</div>` : '<div style="height:8px;"></div>'}
           <table class="spec-list">
-            <tr><th>제품이름</th><td><strong>${escapeHtml(it[1])}</strong></td></tr>
+            <tr><th>제품번호</th><td><strong>${escapeHtml(fmtProductId(it[0]))}</strong></td></tr>
             <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : '<strong>주문 제작 가능</strong>'}</td></tr>
             <tr><th>금속구성</th><td>${escapeHtml(it[4] || '-')}</td></tr>
             <tr><th>스톤구성</th><td>${escapeHtml(it[6] || '-')}</td></tr>
-            <tr><th>가격안내</th><td style="color:var(--rose-deep);font-weight:600;">당일 시세 적용 · 매장 직원에게 문의해 주세요</td></tr>
+            <tr><th>가격안내</th><td style="color:var(--burgundy);font-weight:700;">당일 시세 적용 · 매장 직원에게 문의해 주세요</td></tr>
           </table>
           ${vipHtml}
-          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
-            ${settings && settings.features.wishlist ? `<button id="detailWishBtn" class="btn btn-rose" type="button">${liked ? '♥ 찜 해제' : '♡ 관심 상품 담기'}</button>` : ''}
-            ${settings && settings.features.kakao ? `<button id="detailKakaoBtn" class="btn btn-kakao" type="button">카톡 채널 문의</button>` : ''}
+          <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
+            ${settings && settings.features.wishlist ? `<button id="detailWishBtn" class="btn btn-burgundy" type="button">${liked ? '♥ 찜 해제' : '♡ 관심 상품 담기'}</button>` : ''}
+            ${showPhoneQrBtn ? `<button id="detailPhoneQrBtn" class="btn btn-dark" type="button">📱 내 폰으로 이 제품 보기</button>` : ''}
+            ${settings && settings.features.kakao ? `<button id="detailKakaoBtn" class="btn btn-kakao" type="button">💬 카톡으로 이 제품 문의</button>` : ''}
           </div>
         </div>
       </div>
     `;
 
     $('zoomStage').onclick = () => $('zoomStage').classList.toggle('zoomed');
-    $('detailBody').querySelectorAll('.thumb-strip img').forEach(img => {
-      img.onclick = () => {
-        $('detailMainImg').src = img.dataset.p;
-        $('zoomStage').classList.remove('zoomed');
-        $('detailBody').querySelectorAll('.thumb-strip img').forEach(x => x.classList.remove('active'));
-        img.classList.add('active');
+
+    const dhBtn = $('detailHideBtn');
+    if (dhBtn) {
+      dhBtn.onclick = () => {
+        $('detailModal').classList.remove('open');
+        hideProductForever(it);
       };
-    });
+    }
 
     const fpBtn = $('forcePhotoBtn');
     if (fpBtn) {
@@ -1138,7 +1950,7 @@
         fpBtn.disabled = true;
         fpBtn.textContent = '갱신 중...';
         try {
-          await forceRefreshPhotos(it, photos);
+          await forceRefreshPhoto(it);
           showToast('이 제품의 최신 이미지를 다시 불러왔습니다.');
         } catch (_) {
           showToast('이미지 갱신에 실패했습니다.');
@@ -1156,38 +1968,46 @@
         dwBtn.textContent = wishlist.has(it[0]) ? '♥ 찜 해제' : '♡ 관심 상품 담기';
       };
     }
+
+    const dpBtn = $('detailPhoneQrBtn');
+    if (dpBtn) dpBtn.onclick = () => openSingleProductQrModal(it, false);
+
     const dkBtn = $('detailKakaoBtn');
-    if (dkBtn) dkBtn.onclick = openKakaoModal;
+    if (dkBtn) {
+      dkBtn.onclick = () => {
+        if (conn.padMode && !isVipBrandItem) {
+          openSingleProductQrModal(it, true);
+        } else {
+          openProductKakaoDirect(it);
+        }
+      };
+    }
 
     $('detailModal').classList.add('open');
   }
 
-  async function forceRefreshPhotos(it, photos) {
+  async function forceRefreshPhoto(it) {
+    const url = it[7];
     const bust = Date.now();
-    if ('caches' in window) {
+    if ('caches' in window && url) {
       const cache = await caches.open(IMG_CACHE_NAME);
-      for (const url of photos) {
-        await cache.delete(url);
+      await cache.delete(url);
+      try {
+        const freshUrl = url + (url.includes('?') ? '&' : '?') + 'refresh=' + bust;
+        let res = null;
         try {
-          const freshUrl = url + (url.includes('?') ? '&' : '?') + 'refresh=' + bust;
-          let res = null;
-          try {
-            res = await fetch(freshUrl, { mode: 'cors', cache: 'reload' });
-            if (!res.ok) res = null;
-          } catch (_) {
-            res = await fetch(freshUrl, { mode: 'no-cors', cache: 'reload' });
-          }
-          if (res) await cache.put(url, res);
-        } catch (_) {}
-      }
+          res = await fetch(freshUrl, { mode: 'cors', cache: 'reload' });
+          if (!res.ok) res = null;
+        } catch (_) {
+          res = await fetch(freshUrl, { mode: 'no-cors', cache: 'reload' });
+        }
+        if (res) await cache.put(url, res);
+      } catch (_) {}
     }
+    const busted = url + (url.includes('?') ? '&' : '?') + 'refresh=' + bust;
     const mainImg = $('detailMainImg');
-    if (mainImg && photos[0]) {
-      mainImg.src = photos[0] + (photos[0].includes('?') ? '&' : '?') + 'refresh=' + bust;
-    }
-    document.querySelectorAll(`img[data-pid="${CSS.escape(it[0])}"]`).forEach(el => {
-      el.src = it[7] + (it[7].includes('?') ? '&' : '?') + 'refresh=' + bust;
-    });
+    if (mainImg) mainImg.src = busted;
+    document.querySelectorAll(`img[data-pid="${CSS.escape(it[0])}"]`).forEach(el => { el.src = busted; });
   }
 
   // ==================== 찜하기 트레이 ====================
@@ -1206,7 +2026,7 @@
   function openWishModal() {
     const items = allItems.filter(it => wishlist.has(it[0]));
     if (items.length === 0) {
-      $('wishList').innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">마음에 드는 제품에 하트(♡)를 눌러 담아보세요.<br>직원에게 보여주시면 바로 실물을 안내해 드립니다.</div>';
+      $('wishList').innerHTML = '<div style="text-align:center;padding:34px;color:var(--muted);font-size:16.5px;line-height:1.6;">마음에 드는 제품에 하트(♡)를 눌러 담아보세요.<br>직원에게 보여주시면 바로 실물을 안내해 드립니다.</div>';
     } else {
       $('wishList').innerHTML = items.map(it => {
         const vipQr = isVip && (it[13] || []).length > 0
@@ -1217,8 +2037,8 @@
           <div class="wish-item">
             <img src="${escapeHtml(it[7])}" alt="">
             <div class="wish-info">
-              <div style="font-weight:700;font-size:14.5px;">${escapeHtml(it[1])} ${it[3] <= 0 ? '<span class="badge badge-order" style="font-size:10px;">주문가능</span>' : ''}</div>
-              <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(it[2])} · ${fmtDon(it[5]) || '중량 문의'}${loc}</div>
+              <div style="font-weight:800;font-size:18px;font-family:'Cinzel',serif;">${escapeHtml(fmtProductId(it[0]))} ${it[3] <= 0 ? '<span class="badge badge-order" style="font-size:12px;padding:3px 9px;">주문가능</span>' : ''}</div>
+              <div style="font-size:15px;color:var(--muted);margin-top:3px;">${escapeHtml(it[2])} · ${fmtDon(it[5]) || '중량 문의'}${loc}</div>
               ${vipQr}
             </div>
             <button class="btn" data-rmwish="${escapeHtml(it[0])}" type="button">삭제</button>
@@ -1237,28 +2057,295 @@
     $('wishModal').classList.add('open');
   }
 
-  // ==================== 슬라이드쇼 엔진 ====================
+  // ==================== 슬라이드쇼 엔진 (신상 30% · BEST 30% · 일반 40% 스마트 비율) ====================
+  function shuffleCopy(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildWeightedSmartPool(pool) {
+    const newList = shuffleCopy(pool.filter(it => it[9]));
+    const bestList = shuffleCopy(pool.filter(it => it[10] && !it[9]));
+    const bestAll = shuffleCopy(pool.filter(it => it[10]));
+    const regList = shuffleCopy(pool.filter(it => !it[9] && !it[10]));
+    const fallbackAll = shuffleCopy(pool);
+
+    const bestBucket = bestList.length > 0 ? bestList : bestAll;
+    const regBucket = regList.length > 0 ? regList : fallbackAll;
+
+    // 10슬롯 패턴: NEW 3개(30%), BEST 3개(30%), 일반 4개(40%)
+    const pattern = ['new', 'reg', 'best', 'reg', 'new', 'best', 'reg', 'new', 'best', 'reg'];
+    const targetLen = Math.min(Math.max(pool.length, 60), 300);
+
+    let ni = 0, bi = 0, ri = 0, fi = 0;
+    const out = [];
+
+    const pickFrom = (bucket, idxObj, key) => {
+      if (bucket.length === 0) return null;
+      const item = bucket[idxObj[key] % bucket.length];
+      idxObj[key]++;
+      return item;
+    };
+
+    const cursors = { n: 0, b: 0, r: 0, f: 0 };
+    for (let i = 0; i < targetLen; i++) {
+      const slot = pattern[i % pattern.length];
+      let chosen = null;
+      if (slot === 'new' && newList.length > 0) chosen = pickFrom(newList, cursors, 'n');
+      else if (slot === 'best' && bestBucket.length > 0) chosen = pickFrom(bestBucket, cursors, 'b');
+      else if (regBucket.length > 0) chosen = pickFrom(regBucket, cursors, 'r');
+
+      if (!chosen) chosen = pickFrom(fallbackAll, cursors, 'f');
+
+      // 바로 직전 슬라이드와 동일 제품 연속 방지
+      if (out.length > 0 && chosen && out[out.length - 1][0] === chosen[0] && fallbackAll.length > 1) {
+        chosen = pickFrom(fallbackAll, cursors, 'f');
+      }
+      if (chosen) out.push(chosen);
+    }
+    return out;
+  }
+
   function buildSlidePool() {
     let pool = allItems.filter(it => {
+      if (!isJewelryProduct(it, true)) return false;
       if (!slideOpts.includeOrder && it[3] <= 0) return false;
       if (slideOpts.cat && it[2] !== slideOpts.cat) return false;
       if (slideOpts.filter === 'new' && !it[9]) return false;
       if (slideOpts.filter === 'best' && !it[10]) return false;
-      return Boolean(it[7]);
+      return true;
     });
-    if (pool.length === 0) pool = allItems.filter(it => Boolean(it[7]));
+    if (pool.length === 0) pool = allItems.filter(it => isJewelryProduct(it, true));
+    if (pool.length === 0) pool = allItems.filter(it => Boolean(it[7]) && !hiddenIds.has(String(it[0])));
 
-    if (slideOpts.order === 'random') {
-      pool = pool.slice();
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
+    if (slideOpts.filter === 'all' && slideOpts.order === 'smart') {
+      slidePool = buildWeightedSmartPool(pool);
+    } else if (slideOpts.order === 'newest') {
+      slidePool = pool.slice().sort((a, b) => (b[12] || '').localeCompare(a[12] || ''));
     } else {
-      pool = pool.slice().sort((a, b) => (b[12] || '').localeCompare(a[12] || ''));
+      slidePool = shuffleCopy(pool);
     }
-    slidePool = pool;
     slideIdx = 0;
+  }
+
+  // ==================== 유튜브 IFrame Player API + 매장 BGM 사운드 제어 ====================
+  window.onYouTubeIframeAPIReady = function () {
+    ytApiReady = true;
+    if (pendingAdPlay) {
+      const p = pendingAdPlay;
+      pendingAdPlay = null;
+      playYoutubeAd(p.vid, p.startSec);
+    }
+    if (shouldPlayBgmNow()) syncBgmPlayback();
+  };
+
+  function isSoundAllowed() {
+    return slideOpts.soundMode !== 'mute';
+  }
+
+  function isBgmEnabled() {
+    return Boolean(
+      slideOpts.soundMode === 'all' &&
+      bgmVideoId &&
+      settings && settings.features && settings.features.bgm !== false &&
+      navigator.onLine !== false &&
+      !singleMode.active
+    );
+  }
+
+  function shouldPlayBgmNow() {
+    return Boolean(isBgmEnabled() && userAudioUnlocked && !isAdPlaying);
+  }
+
+  function updateSoundButtons() {
+    let label = '🔇 음소거';
+    if (slideOpts.soundMode === 'all') label = userAudioUnlocked ? '🎵 음악 ON' : '🔊 소리 켜기';
+    else if (slideOpts.soundMode === 'ad_only') label = userAudioUnlocked ? '🔊 광고소리 ON' : '🔊 소리 켜기';
+    $('slideSoundBtn').textContent = label;
+    $('magSoundBtn').textContent = label;
+
+    const needBanner = Boolean(
+      isSoundAllowed() && !userAudioUnlocked &&
+      !singleMode.active &&
+      $('slideshowView').classList.contains('active')
+    );
+    $('soundUnlockBanner').classList.toggle('show', needBanner);
+  }
+
+  function unlockAudioAndApply(quiet = false) {
+    if (!userAudioUnlocked) {
+      userAudioUnlocked = true;
+      updateSoundButtons();
+      if (!quiet && isSoundAllowed()) {
+        showToast(slideOpts.soundMode === 'all' ? '🎵 매장 배경음악과 광고 소리가 켜졌습니다.' : '🔊 유튜브 광고 소리가 켜졌습니다.');
+      }
+    }
+    applyLiveAudioStates();
+  }
+
+  function applyLiveAudioStates() {
+    const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
+    // 광고 플레이어 음량/음소거 즉시 반영
+    if (adPlayer && typeof adPlayer.unMute === 'function') {
+      try {
+        if (isSoundAllowed() && userAudioUnlocked) {
+          adPlayer.unMute();
+          adPlayer.setVolume(vol);
+        } else {
+          adPlayer.mute();
+        }
+      } catch (_) {}
+    }
+    syncBgmPlayback();
+    updateSoundButtons();
+  }
+
+  function syncBgmPlayback() {
+    if (!ytApiReady) return;
+    if (!shouldPlayBgmNow()) {
+      if (bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
+        try { bgmPlayer.pauseVideo(); } catch (_) {}
+      }
+      return;
+    }
+    const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
+    if (!bgmPlayer) {
+      bgmPlayer = new YT.Player('bgmPlayerHost', {
+        width: '220',
+        height: '140',
+        videoId: bgmVideoId,
+        playerVars: {
+          autoplay: 1,
+          mute: 0,
+          controls: 0,
+          loop: 1,
+          playlist: bgmVideoId,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: e => {
+            try {
+              e.target.setVolume(Math.round(vol * 0.72));
+              if (shouldPlayBgmNow()) {
+                e.target.unMute();
+                e.target.playVideo();
+              } else {
+                e.target.pauseVideo();
+              }
+            } catch (_) {}
+          },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.ENDED && shouldPlayBgmNow()) {
+              try { e.target.playVideo(); } catch (_) {}
+            }
+          }
+        }
+      });
+    } else if (typeof bgmPlayer.playVideo === 'function') {
+      try {
+        bgmPlayer.unMute();
+        bgmPlayer.setVolume(Math.round(vol * 0.72));
+        bgmPlayer.playVideo();
+      } catch (_) {}
+    }
+  }
+
+  function playYoutubeAd(vid, startSec) {
+    const wantUnmute = Boolean(isSoundAllowed() && userAudioUnlocked);
+    const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
+
+    if (!ytApiReady || !window.YT || !window.YT.Player) {
+      pendingAdPlay = { vid, startSec };
+      // YT API 아직 로딩 전이면 1회성 iframe 폴백
+      const params = new URLSearchParams({
+        autoplay: '1',
+        mute: wantUnmute ? '0' : '1',
+        controls: '0',
+        rel: '0',
+        modestbranding: '1',
+        playsinline: '1',
+        iv_load_policy: '3',
+        disablekb: '1',
+        fs: '0',
+        loop: '1',
+        playlist: vid
+      });
+      if (startSec > 0) params.set('start', String(startSec));
+      $('adPlayerHost').innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?${params.toString()}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      return;
+    }
+
+    if (adPlayer && typeof adPlayer.loadVideoById === 'function') {
+      try {
+        if (wantUnmute) { adPlayer.unMute(); adPlayer.setVolume(vol); }
+        else adPlayer.mute();
+        adPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
+        adPlayer.playVideo();
+        return;
+      } catch (_) {}
+    }
+
+    $('adPlayerHost').innerHTML = '';
+    adPlayer = new YT.Player('adPlayerHost', {
+      width: '100%',
+      height: '100%',
+      videoId: vid,
+      playerVars: {
+        autoplay: 1,
+        mute: wantUnmute ? 0 : 1,
+        controls: 0,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        iv_load_policy: '3',
+        disablekb: '1',
+        fs: 0,
+        start: startSec || 0,
+        loop: 1,
+        playlist: vid
+      },
+      events: {
+        onReady: e => {
+          try {
+            if (isSoundAllowed() && userAudioUnlocked) {
+              e.target.unMute();
+              e.target.setVolume(Math.max(10, Math.min(100, Number(slideOpts.volume) || 55)));
+            } else {
+              e.target.mute();
+            }
+            e.target.playVideo();
+          } catch (_) {}
+        },
+        onError: () => {
+          // 임베드 차단·삭제된 영상은 에러 화면 없이 0.3초 만에 다음 제품 슬라이드로 자동 건너뜀
+          if (isAdPlaying && $('slideshowView').classList.contains('active')) {
+            clearTimeout(slideTimer);
+            slideTimer = setTimeout(() => {
+              hideAdSlide();
+              showNextSlide();
+            }, 300);
+          }
+        }
+      }
+    });
+  }
+
+  function hideAdSlide() {
+    isAdPlaying = false;
+    pendingAdPlay = null;
+    $('adSlideCard').classList.remove('active');
+    if (adPlayer && typeof adPlayer.stopVideo === 'function') {
+      try { adPlayer.stopVideo(); } catch (_) {}
+    } else {
+      const host = $('adPlayerHost');
+      if (host && host.querySelector('iframe')) host.innerHTML = '';
+    }
+    syncBgmPlayback();
   }
 
   function startSlideshow() {
@@ -1266,61 +2353,157 @@
     buildSlidePool();
     $('slideshowView').classList.add('active');
     slideCountSinceInterlude = 0;
+    slideCountSinceAd = 0;
+    hideAdSlide();
+    $('interludeCard').classList.remove('active');
+    updateSoundButtons();
     showNextSlide();
     requestWakeLock();
   }
 
   function stopSlideshow() {
     clearTimeout(slideTimer);
+    hideAdSlide();
     $('slideshowView').classList.remove('active');
     $('interludeCard').classList.remove('active');
+    updateSoundButtons();
     resetIdleTimer();
   }
 
   function showNextSlide() {
     clearTimeout(slideTimer);
+    hideAdSlide();
+    $('interludeCard').classList.remove('active');
     if (!$('slideshowView').classList.contains('active') || slidePool.length === 0) return;
 
-    const showInterlude = settings && settings.features.interlude &&
-      slideCountSinceInterlude > 0 && (slideCountSinceInterlude % settings.interludeEvery === 0);
+    // 1) 유튜브 브랜드 캠페인 광고 슬라이드 체크
+    const adEvery = Number(slideOpts.adEvery);
+    const canShowAd = Boolean(
+      settings && settings.features && settings.features.adSlide &&
+      adItems.length > 0 && adEvery > 0 && navigator.onLine !== false
+    );
+    if (canShowAd && slideCountSinceAd >= adEvery) {
+      slideCountSinceAd = 0;
+      const ad = adItems[adIdx % adItems.length];
+      adIdx++;
+      const vid = ad[0];
+      const title = ad[1] || 'HIGH JEWELRY CAMPAIGN';
+      const startSec = Math.max(0, Number(ad[2]) || 0);
+      const durSec = Math.max(5, Number(ad[3]) || Number(slideOpts.adSec) || 15);
+      const adMs = durSec * 1000;
 
-    if (showInterlude) {
-      slideCountSinceInterlude = 0;
-      $('interludeCard').classList.add('active');
-      animateProgress(4500);
+      // 광고 재생 중에는 매장 BGM 자동 일시정지 (소리 겹침 방지)
+      isAdPlaying = true;
+      syncBgmPlayback();
+
+      $('adTitleText').textContent = title;
+      $('adSlideCard').classList.add('active');
+      playYoutubeAd(vid, startSec);
+      animateProgress(adMs);
       slideTimer = setTimeout(() => {
-        $('interludeCard').classList.remove('active');
+        hideAdSlide();
         showNextSlide();
-      }, 4500);
+      }, adMs);
       return;
     }
 
+    // 2) 봉금리리 메종 브랜드 화보 간지 체크
+    const interludeEvery = (settings && settings.interludeEvery) || 8;
+    const showInterlude = settings && settings.features.interlude &&
+      slideCountSinceInterlude >= interludeEvery;
+
+    if (showInterlude) {
+      slideCountSinceInterlude = 0;
+      const interludeMs = (Number(slideOpts.interludeSec) || 12) * 1000;
+      $('interludeCard').classList.add('active');
+      animateProgress(interludeMs);
+      slideTimer = setTimeout(() => {
+        $('interludeCard').classList.remove('active');
+        showNextSlide();
+      }, interludeMs);
+      return;
+    }
+
+    // 3) 일반/신상/BEST 제품 슬라이드
     const it = slidePool[slideIdx % slidePool.length];
+    currentSlideItem = it;
     slideIdx++;
     slideCountSinceInterlude++;
+    slideCountSinceAd++;
 
     const sx = ((slideIdx % 5) - 2);
     const sy = (((slideIdx >> 1) % 3) - 1);
     $('slideStage').style.transform = `translate(${sx}px, ${sy}px)`;
 
+    const frameEl = $('slidePhotoFrame');
+    const bgEl = $('slideBgImg');
     const imgEl = $('slideImg');
+    const sheenEl = $('slideSheen');
+    const thisId = String(it[0]);
+    const useCover = slideOpts.photoFit === 'cover';
+
+    frameEl.classList.toggle('fit-cover', useCover);
+    bgEl.style.display = useCover ? 'none' : 'block';
+    if (!useCover) bgEl.src = it[7];
+
+    imgEl.onload = () => {
+      if (!currentSlideItem || String(currentSlideItem[0]) !== thisId) return;
+      if (!$('slideshowView').classList.contains('active')) return;
+      const nw = imgEl.naturalWidth || 0;
+      const nh = imgEl.naturalHeight || 0;
+      const ratio = nh > 0 ? (nw / nh) : 1;
+      // 영수증·문서·배너처럼 극단적 비율이거나 초저해상도 아이콘 이미지 자동 스킵
+      if (slideOpts.jewelryOnly && (nw < 140 || nh < 140 || ratio < 0.45 || ratio > 2.2)) {
+        badImgSessionSet.add(thisId);
+        if (slideSkipStreak < 12) {
+          slideSkipStreak++;
+          clearTimeout(slideTimer);
+          showNextSlide();
+          return;
+        }
+      }
+      slideSkipStreak = 0;
+
+      // 사진 비율(세로/정사각/가로)에 맞춰 제품 전체가 잘림 없이 가장 돋보이게 자동 프레이밍
+      frameEl.classList.remove('ratio-portrait', 'ratio-square', 'ratio-landscape');
+      if (ratio < 0.85) frameEl.classList.add('ratio-portrait');
+      else if (ratio > 1.18) frameEl.classList.add('ratio-landscape');
+      else frameEl.classList.add('ratio-square');
+    };
+    imgEl.onerror = () => {
+      if (!currentSlideItem || String(currentSlideItem[0]) !== thisId) return;
+      if (!$('slideshowView').classList.contains('active')) return;
+      badImgSessionSet.add(thisId);
+      if (slideSkipStreak < 12) {
+        slideSkipStreak++;
+        clearTimeout(slideTimer);
+        showNextSlide();
+      }
+    };
     imgEl.style.animation = 'none';
+    sheenEl.classList.remove('run');
     void imgEl.offsetWidth;
     imgEl.src = it[7];
-    imgEl.style.animation = `kenBurns ${slideOpts.sec + 2}s ease-out forwards`;
+    imgEl.style.animation = `showcaseFloat ${slideOpts.sec + 2}s ease-out forwards`;
+    if (!useCover) sheenEl.classList.add('run');
 
     const badges = [];
-    if (it[9]) badges.push('<span class="badge badge-new">NEW 신상품</span>');
-    if (it[10]) badges.push('<span class="badge badge-best">BEST 인기상품</span>');
-    if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
-    if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP</span>');
+    if (it[9]) badges.push('<span class="badge badge-lg badge-new">✦ NEW 신상품</span>');
+    if (it[10]) badges.push('<span class="badge badge-lg badge-best">★ BEST 인기상품</span>');
+    if (it[3] <= 0) badges.push('<span class="badge badge-lg badge-order">주문 제작 가능</span>');
+    if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
     $('slideBadges').innerHTML = badges.join('');
 
     $('slideType').textContent = it[2] || 'FINE JEWELRY';
-    $('slideName').textContent = it[1];
+    $('slideId').textContent = fmtProductId(it[0]);
     $('slideDon').textContent = fmtDon(it[5]);
     $('slideMeta').textContent = [it[4], it[6]].filter(Boolean).join(' · ');
-    $('slideGemTags').innerHTML = (it[11] || []).map(t => `<span class="badge badge-gem">#${escapeHtml(t)}</span>`).join('');
+    $('slideGemTags').innerHTML = (it[11] || []).map(t => `<span class="badge badge-gem-dark">#${escapeHtml(t)}</span>`).join('');
+
+    // VIP 전용 브랜드 상품은 고객 스마트폰 공유 버튼 자동 숨김 + VIP 모드에서만 숨기기 버튼 표시
+    const canShare = Boolean(settings && settings.features.mobileQr && !(isVip && it[15]));
+    $('slidePhoneQrBtn').style.display = canShare ? 'inline-flex' : 'none';
+    $('slideHideBtn').style.display = isVip ? 'inline-flex' : 'none';
 
     const nextIt = slidePool[slideIdx % slidePool.length];
     if (nextIt && nextIt[7]) { const pre = new Image(); pre.src = nextIt[7]; }
@@ -1383,6 +2566,7 @@
 
   function updateVipUi() {
     $('vipStatusBtn').classList.toggle('on', isVip);
+    $('vipCullQuickBtn').classList.toggle('on', isVip);
     $('slideVipBadge').style.display = isVip ? 'inline-flex' : 'none';
   }
 
@@ -1399,7 +2583,7 @@
 
   function resetIdleTimer() {
     clearTimeout(idleTimer);
-    if (!conn.padMode) return;
+    if (!conn.padMode || singleMode.active) return;
     if ($('slideshowView').classList.contains('active')) return;
     const sec = (settings && settings.idleSec) || 90;
     idleTimer = setTimeout(async () => {
@@ -1409,10 +2593,10 @@
         $('wishCount').textContent = '0';
       }
       if (isVip) await lockVipMode(false);
-      selCat = ''; onlyNew = false; onlyBest = false; weightRange = ''; selGem = ''; includeOrderable = false;
+      selCat = ''; onlyNew = false; onlyBest = false; selMetal = ''; weightRange = ''; selGem = ''; includeOrderable = false;
       $('qInput').value = ''; $('chkOrderable').checked = false;
       $('chipNew').classList.remove('active'); $('chipBest').classList.remove('active');
-      document.querySelectorAll('.w-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.w-chip, .m-chip').forEach(c => c.classList.remove('active'));
       applyFilters();
       startSlideshow();
     }, sec * 1000);
@@ -1423,17 +2607,11 @@
     try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
   }
 
-  // ==================== 패드 로컬 이미지 증분 캐시 & 구버전 자동 정리 ====================
+  // ==================== 패드 로컬 이미지 증분 캐시 & 구버전 정리 ====================
   function collectValidImageUrls() {
     const valid = new Set();
     for (const it of allItems) {
       if (it[7]) valid.add(it[7]);
-      if (it[8]) {
-        it[8].split('|').forEach(u => {
-          const t = u.trim();
-          if (t) valid.add(t);
-        });
-      }
     }
     return valid;
   }
@@ -1578,49 +2756,274 @@
     }
   }
 
-  // ==================== 카톡 / 내 폰 보기 QR 모달 ====================
-  function openKakaoModal() {
+  // ==================== QR & 카톡 문의 모달 ====================
+  function openKakaoChannelModal() {
     const url = (settings && settings.kakaoUrl) || 'https://pf.kakao.com/_fxcGvX';
     $('qrModalTitle').textContent = '카카오톡 봉금리리 채널';
     $('qrBigBox').innerHTML = makeQrSvg(url, 5);
-    $('qrModalDesc').textContent = '스마트폰 카메라로 QR을 비추면 봉금리리 카카오톡 채널로 연결됩니다.';
-    $('qrModalLink').href = url;
-    $('qrModalLink').textContent = '카카오톡 채널 바로 열기';
-    $('qrModalLink').style.display = 'inline-flex';
+    $('qrModalDesc').innerHTML = '스마트폰 카메라로 QR을 비추면<br><strong>봉금리리 카카오톡 채널</strong>로 바로 연결됩니다.';
+    $('qrActionRow').innerHTML = `<a class="btn btn-kakao" href="${escapeHtml(getKakaoChatUrl())}" target="_blank" rel="noopener" style="text-decoration:none;">💬 1:1 채팅 바로 열기</a>`;
     $('qrModal').classList.add('open');
   }
 
-  function openMobileQrModal() {
-    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: conn.url, k: conn.key }))));
-    const mobileUrl = `${location.origin}${location.pathname}#c=${payload}`;
-    $('qrModalTitle').textContent = '내 스마트폰으로 카탈로그 보기';
-    $('qrBigBox').innerHTML = makeQrSvg(mobileUrl, 4);
-    $('qrModalDesc').textContent = 'QR을 스캔하면 내 휴대폰에서도 봉금리리 카탈로그를 편하게 보실 수 있습니다. (VIP 브랜드 제외)';
-    $('qrModalLink').style.display = 'none';
+  function openSingleProductQrModal(it, isKakaoAsk) {
+    const url = buildSingleProductUrl(it[0], isKakaoAsk);
+    const idLabel = fmtProductId(it[0]);
+    $('qrModalTitle').textContent = isKakaoAsk
+      ? `카톡 문의 (${idLabel})`
+      : `내 폰으로 보기 (${idLabel})`;
+    $('qrBigBox').innerHTML = makeQrSvg(url, 4);
+    $('qrModalDesc').innerHTML = isKakaoAsk
+      ? `스마트폰 카메라로 QR을 찍으시면 <strong>${escapeHtml(idLabel)}</strong> 화면이 열리고<br>제품번호가 자동 복사되어 카톡 1:1 문의가 바로 가능합니다.`
+      : `스마트폰 카메라로 QR을 비추시면<br><strong>${escapeHtml(idLabel)}</strong> 이 제품 하나만 휴대폰에서 편하게 보실 수 있습니다.`;
+    $('qrActionRow').innerHTML = isKakaoAsk
+      ? `<button id="qrCopyIdBtn" class="btn btn-kakao" type="button">📋 문의 문구 복사 (${escapeHtml(idLabel)})</button>`
+      : '';
+    const cb = $('qrCopyIdBtn');
+    if (cb) {
+      cb.onclick = async () => {
+        await copyText(buildInquiryText(it));
+        showToast(`${idLabel} 문의 문구가 복사되었습니다.`);
+      };
+    }
     $('qrModal').classList.add('open');
+  }
+
+  async function openProductKakaoDirect(it) {
+    const text = buildInquiryText(it);
+    await copyText(text);
+    const idLabel = fmtProductId(it[0]);
+    showToast(`${idLabel} 복사 완료! 카톡 채팅창에 '붙여넣기' 해주세요.`);
+    setTimeout(() => { window.open(getKakaoChatUrl(), '_blank', 'noopener'); }, 450);
   }
 
   // ==================== 이벤트 연결 ====================
   bindLogoLongPress($('magLogoHold'), $('magHoldRing'));
   bindLogoLongPress($('slideLogoHold'), $('slideHoldRing'));
 
+  function cycleSoundButton() {
+    if (!userAudioUnlocked && isSoundAllowed()) {
+      unlockAudioAndApply(false);
+      return;
+    }
+    const order = ['all', 'ad_only', 'mute'];
+    const curIdx = order.indexOf(slideOpts.soundMode);
+    slideOpts.soundMode = order[(curIdx + 1) % order.length];
+    localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+    userAudioUnlocked = true;
+    applyLiveAudioStates();
+    const msgs = {
+      all: '🎵 매장 BGM + 유튜브 광고 소리가 모두 켜졌습니다.',
+      ad_only: '🔊 유튜브 광고 소리만 켜졌습니다 (매장 BGM 꺼짐).',
+      mute: '🔇 전체 음소거 상태입니다.'
+    };
+    showToast(msgs[slideOpts.soundMode]);
+  }
+
+  $('slideSoundBtn').onclick = e => { e.stopPropagation(); cycleSoundButton(); };
+  $('magSoundBtn').onclick = cycleSoundButton;
+  $('soundUnlockBanner').onclick = e => { e.stopPropagation(); unlockAudioAndApply(false); };
+
+  // 첫 화면 터치 시 사운드 자동 해제 (브라우저 자동재생 정책 대응)
+  window.addEventListener('pointerdown', () => {
+    if (!userAudioUnlocked && isSoundAllowed() && !singleMode.active) {
+      unlockAudioAndApply(true);
+    }
+  }, { once: true, passive: true });
+
+  $('slideFullscreenBtn').onclick = e => { e.stopPropagation(); toggleFullscreen(); };
+  $('magFullscreenBtn').onclick = toggleFullscreen;
+
+  $('fontToggleBtn').onclick = () => {
+    const on = document.body.classList.toggle('extra-large');
+    $('fontToggleBtn').classList.toggle('active-toggle', on);
+    $('fontToggleBtn').textContent = on ? '가 보통 글씨' : '가+ 아주 큰 글씨';
+    localStorage.setItem('bgr_extra_large', on ? '1' : '0');
+  };
+  if (localStorage.getItem('bgr_extra_large') === '1') {
+    document.body.classList.add('extra-large');
+    $('fontToggleBtn').classList.add('active-toggle');
+    $('fontToggleBtn').textContent = '가 보통 글씨';
+  }
+
+  // 하단 시세 자막 터치 시 일시정지 토글 (50대+ 가독성 배려)
+  $('tickerBar').onclick = () => {
+    const paused = $('tickerBar').classList.toggle('paused');
+    showToast(paused ? '시세 자막이 잠시 멈췄습니다. 다시 누르면 흐릅니다.' : '시세 자막을 다시 재생합니다.');
+  };
+
+  $('slidePhoneQrBtn').onclick = e => {
+    e.stopPropagation();
+    if (!currentSlideItem) return;
+    clearTimeout(slideTimer);
+    openSingleProductQrModal(currentSlideItem, false);
+  };
+
+  $('slideHideBtn').onclick = e => {
+    e.stopPropagation();
+    if (!currentSlideItem || !isVip) return;
+    hideProductForever(currentSlideItem);
+  };
+
+  $('resetCatFilterBtn').onclick = () => {
+    excludedCats = null;
+    $('optJewelryOnly').checked = true;
+    slideOpts.jewelryOnly = true;
+    saveFilterPrefs();
+    renderCatChecklist();
+    showToast('주얼리 품목 기본 필터로 복원했습니다.');
+  };
+
+  $('clearHiddenBtn').onclick = () => {
+    if (hiddenIds.size === 0) { showToast('숨김 처리된 사진이 없습니다.'); return; }
+    if (!confirm(`수동 숨김 처리한 ${hiddenIds.size}건의 사진을 모두 다시 표시할까요?`)) return;
+    hiddenIds.clear();
+    badImgSessionSet.clear();
+    saveFilterPrefs();
+    renderCatChecklist();
+    populateCategoriesAndGems();
+    applyFilters();
+    showToast('숨김 목록을 초기화했습니다.');
+  };
+
+  $('optCatChecklist').onchange = e => {
+    const chk = e.target.closest('input[data-cat-chk]');
+    if (!chk) return;
+    const label = chk.closest('.cat-pill-chk');
+    if (label) label.classList.toggle('off', !chk.checked);
+  };
+
   $('slideStage').onclick = stopSlideshow;
   $('interludeCard').onclick = stopSlideshow;
+  $('adTouchShield').onclick = stopSlideshow;
+  $('adSkipBtn').onclick = e => { e.stopPropagation(); showNextSlide(); };
   $('enterMagBtn').onclick = stopSlideshow;
   $('startSlideBtn').onclick = startSlideshow;
   $('wishBtn').onclick = openWishModal;
-  $('kakaoBtn').onclick = openKakaoModal;
-  $('mobileQrBtn').onclick = openMobileQrModal;
+  $('kakaoBtn').onclick = openKakaoChannelModal;
   $('vipStatusBtn').onclick = () => lockVipMode(true);
   $('slideVipBadge').onclick = e => { e.stopPropagation(); lockVipMode(true); };
 
+
+  // ==================== 태그·불량 사진 고속 일괄 정리 모달 ====================
+  let cullList = [];
+  let cullRendered = 0;
+  const CULL_PAGE = 120;
+
+  function openCullModal() {
+    $('optModal').classList.remove('open');
+    // 품목 선택 옵션 갱신
+    const counts = new Map();
+    for (const it of allItems) {
+      if (it[2]) counts.set(it[2], (counts.get(it[2]) || 0) + 1);
+    }
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    $('cullCatSel').innerHTML = '<option value="">전체 품목</option>' +
+      sorted.map(([c, cnt]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${cnt})</option>`).join('');
+    $('cullSearch').value = '';
+    $('cullHiddenOnly').checked = false;
+    $('cullStockOnly').checked = true;
+    rebuildCullGrid();
+    $('cullModal').classList.add('open');
+  }
+
+  function rebuildCullGrid() {
+    const stockOnly = $('cullStockOnly').checked;
+    const hiddenOnly = $('cullHiddenOnly').checked;
+    const cat = $('cullCatSel').value;
+    const q = $('cullSearch').value.trim().toLowerCase();
+
+    cullList = allItems.filter(it => {
+      if (!it[7]) return false;
+      const id = String(it[0]);
+      const isHid = hiddenIds.has(id);
+      if (hiddenOnly && !isHid) return false;
+      if (!hiddenOnly && isCategoryExcluded(it[2])) return false;
+      if (stockOnly && it[3] <= 0) return false;
+      if (cat && it[2] !== cat) return false;
+      if (q && !id.toLowerCase().includes(q) && !String(it[2] || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    cullRendered = 0;
+    $('cullGrid').innerHTML = '';
+    updateCullSummary();
+    renderMoreCull();
+  }
+
+  function updateCullSummary() {
+    $('cullSummary').textContent = `대상 ${cullList.length.toLocaleString()}점 · 현재 숨김 ${hiddenIds.size.toLocaleString()}점`;
+    $('hiddenCountText').textContent = `숨김 처리된 사진: ${hiddenIds.size}건`;
+  }
+
+  function renderMoreCull() {
+    const end = Math.min(cullRendered + CULL_PAGE, cullList.length);
+    const frag = document.createDocumentFragment();
+    for (let i = cullRendered; i < end; i++) {
+      const it = cullList[i];
+      const id = String(it[0]);
+      const isHid = hiddenIds.has(id);
+      const div = document.createElement('div');
+      div.className = 'cull-card' + (isHid ? ' is-hidden' : '');
+      div.innerHTML = `
+        <img src="${escapeHtml(it[7])}" loading="lazy" decoding="async" alt="${escapeHtml(id)}">
+        <div class="cull-stamp"><span>🚫 숨김됨</span></div>
+        <div class="cull-foot">
+          <span>NO.${escapeHtml(id)}</span>
+          <span style="color:var(--muted);font-weight:600;">${escapeHtml(it[2] || '')}</span>
+        </div>
+      `;
+      div.onclick = () => {
+        if (hiddenIds.has(id)) {
+          hiddenIds.delete(id);
+          div.classList.remove('is-hidden');
+        } else {
+          hiddenIds.add(id);
+          wishlist.delete(id);
+          $('wishCount').textContent = wishlist.size;
+          div.classList.add('is-hidden');
+        }
+        saveFilterPrefs();
+        updateCullSummary();
+      };
+      frag.appendChild(div);
+    }
+    $('cullGrid').appendChild(frag);
+    cullRendered = end;
+    $('cullMoreBtn').style.display = cullRendered < cullList.length ? 'inline-flex' : 'none';
+  }
+
+  $('vipCullQuickBtn').onclick = openCullModal;
+  $('openCullBtn').onclick = openCullModal;
+  $('cullStockOnly').onchange = rebuildCullGrid;
+  $('cullHiddenOnly').onchange = rebuildCullGrid;
+  $('cullCatSel').onchange = rebuildCullGrid;
+  let cullTm = null;
+  $('cullSearch').oninput = () => { clearTimeout(cullTm); cullTm = setTimeout(rebuildCullGrid, 150); };
+  $('cullMoreBtn').onclick = renderMoreCull;
+  $('cullDoneBtn').onclick = () => {
+    $('cullModal').classList.remove('open');
+    populateCategoriesAndGems();
+    applyFilters();
+    if ($('slideshowView').classList.contains('active')) startSlideshow();
+    showToast(`사진 정리 완료! (숨김 ${hiddenIds.size}건 반영됨)`);
+  };
+
   const openOptions = () => {
     $('optSec').value = String(slideOpts.sec);
-    $('optOrder').value = slideOpts.order;
+    $('optInterludeSec').value = String(slideOpts.interludeSec || 12);
+    $('optAdSec').value = String(slideOpts.adSec || 15);
+    $('optAdEvery').value = String(slideOpts.adEvery !== undefined ? slideOpts.adEvery : 6);
+    $('optSoundMode').value = slideOpts.soundMode || 'all';
+    $('optVolume').value = String(slideOpts.volume || 55);
+    $('optOrder').value = slideOpts.order || 'smart';
     $('optCat').value = slideOpts.cat;
     $('optFilter').value = slideOpts.filter;
+    $('optPhotoFit').value = slideOpts.photoFit || 'smart';
+    $('optJewelryOnly').checked = slideOpts.jewelryOnly !== false;
     $('optIncludeOrder').checked = slideOpts.includeOrder;
     $('optPadMode').checked = conn.padMode;
+    renderCatChecklist();
     $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
     if (conn.padMode) updateCacheStats();
     $('optModal').classList.add('open');
@@ -1630,16 +3033,35 @@
 
   $('saveOptBtn').onclick = () => {
     slideOpts.sec = Number($('optSec').value) || 8;
+    slideOpts.interludeSec = Number($('optInterludeSec').value) || 12;
+    slideOpts.adSec = Number($('optAdSec').value) || 15;
+    slideOpts.adEvery = Number($('optAdEvery').value);
+    slideOpts.soundMode = $('optSoundMode').value;
+    slideOpts.volume = Number($('optVolume').value) || 55;
     slideOpts.order = $('optOrder').value;
     slideOpts.cat = $('optCat').value;
     slideOpts.filter = $('optFilter').value;
+    slideOpts.photoFit = $('optPhotoFit').value || 'smart';
+    slideOpts.jewelryOnly = $('optJewelryOnly').checked;
     slideOpts.includeOrder = $('optIncludeOrder').checked;
     localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+
+    const chks = $('optCatChecklist').querySelectorAll('input[data-cat-chk]');
+    if (chks.length > 0) {
+      const nextEx = new Set();
+      chks.forEach(c => { if (!c.checked) nextEx.add(c.dataset.catChk); });
+      excludedCats = nextEx;
+      saveFilterPrefs();
+    }
+    populateCategoriesAndGems();
+    applyFilters();
 
     conn.padMode = $('optPadMode').checked;
     localStorage.setItem('bgr_conn', JSON.stringify(conn));
     applySettingsToUi();
     $('optModal').classList.remove('open');
+    userAudioUnlocked = true;
+    applyLiveAudioStates();
     if ($('slideshowView').classList.contains('active')) startSlideshow();
     showToast('설정이 적용되었습니다.');
   };
@@ -1699,7 +3121,7 @@
     try {
       await fetchCatalog(pin);
       $('vipModal').classList.remove('open');
-      showToast('VIP 전용관이 열렸습니다.');
+      showToast('★ VIP 전용관이 열렸습니다.');
       if ($('slideshowView').classList.contains('active')) startSlideshow();
     } catch (err) {
       $('vipErr').textContent = err.message;
@@ -1723,6 +3145,13 @@
   };
   $('chipNew').onclick = () => { onlyNew = !onlyNew; $('chipNew').classList.toggle('active', onlyNew); applyFilters(); };
   $('chipBest').onclick = () => { onlyBest = !onlyBest; $('chipBest').classList.toggle('active', onlyBest); applyFilters(); };
+  document.querySelectorAll('.m-chip').forEach(ch => {
+    ch.onclick = () => {
+      selMetal = selMetal === ch.dataset.m ? '' : ch.dataset.m;
+      document.querySelectorAll('.m-chip').forEach(x => x.classList.toggle('active', x.dataset.m === selMetal));
+      applyFilters();
+    };
+  });
   document.querySelectorAll('.w-chip').forEach(ch => {
     ch.onclick = () => {
       weightRange = weightRange === ch.dataset.w ? '' : ch.dataset.w;
@@ -1737,11 +3166,20 @@
   $('moreBtn').onclick = renderMore;
 
   document.querySelectorAll('[data-close]').forEach(b => {
-    b.onclick = () => $(b.dataset.close).classList.remove('open');
+    b.onclick = () => {
+      const id = b.dataset.close;
+      $(id).classList.remove('open');
+      if (id === 'qrModal' && $('slideshowView').classList.contains('active')) showNextSlide();
+    };
   });
   document.querySelectorAll('.overlay').forEach(ov => {
     if (ov.id === 'connModal') return;
-    ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
+    ov.onclick = e => {
+      if (e.target === ov) {
+        ov.classList.remove('open');
+        if (ov.id === 'qrModal' && $('slideshowView').classList.contains('active')) showNextSlide();
+      }
+    };
   });
 
   ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
@@ -1755,23 +3193,24 @@
     }, { rootMargin: '300px' }).observe($('sentinel'));
   }
 
-  // 서비스 워커 등록 (로컬 이미지 캐시용)
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // 시세 10분마다 / 카탈로그(수정 이미지 포함) 30분마다 자동 갱신
   setInterval(refreshPricesOnly, 10 * 60 * 1000);
   setInterval(() => {
-    if (conn.url && conn.key) fetchCatalog(currentVipPin, true).catch(() => {});
+    if (conn.url && conn.key && !singleMode.active) fetchCatalog(currentVipPin, true).catch(() => {});
   }, 30 * 60 * 1000);
 
-  // 앱 시작
   loadSlideOpts();
   if (loadConnection()) {
     fetchCatalog('').then(() => {
-      if (conn.padMode) startSlideshow();
+      if (conn.padMode && !singleMode.active) startSlideshow();
     }).catch(err => {
+      if (singleMode.active) {
+        $('spWrap').innerHTML = `<div class="status-empty">불러오기 오류: ${escapeHtml(err.message)}</div>`;
+        return;
+      }
       $('statusEmpty').textContent = '연결 오류: ' + err.message;
       $('connUrlInput').value = conn.url;
       $('connKeyInput').value = conn.key;

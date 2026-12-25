@@ -1,11 +1,11 @@
 {
-  "name": "봉금리리 JEWELRY 디지털 카탈로그",
+  "name": "봉금리리 MAISON DE JOAILLERIE",
   "short_name": "봉금리리",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#171212",
-  "theme_color": "#c86d69",
+  "background_color": "#0d0b0a",
+  "theme_color": "#0d0b0a",
   "icons": [
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
