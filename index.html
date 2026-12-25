@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#c86d69">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --rose: #c86d69;
+      --rose-deep: #9e4745;
+      --rose-soft: #f5e6e4;
+      --ivory: #faf6f2;
+      --card: #ffffff;
+      --ink: #262120;
+      --muted: #7a6e6b;
+      --line: #eadfd9;
+      --gold: #c59b48;
+      --gold-soft: #fdf6e7;
+      --dark: #161111;
+      --ticker-h: 44px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--ivory); color: var(--ink);
+      font-family: 'Noto Sans KR', -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+    .serif { font-family: 'Noto Serif KR', 'Cormorant Garamond', serif; }
+
+    /* ==================== 슬라이드쇼 전시 화면 (가로 최적화) ==================== */
+    #slideshowView {
+      position: fixed; inset: 0 0 var(--ticker-h) 0; z-index: 30;
+      background: radial-gradient(circle at 28% 50%, #2b1d1d 0%, #140f0f 75%);
+      color: #fff; display: none; flex-direction: column; overflow: hidden;
+    }
+    #slideshowView.active { display: flex; }
+
+    .slide-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+    .slide-top > * { pointer-events: auto; }
+    .slide-brand-pill {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(20,15,15,0.58); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 6px 16px 6px 8px; user-select: none; cursor: pointer; position: relative;
+    }
+    .slide-brand-pill img {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .slide-brand-text strong { font-size: 15px; letter-spacing: 2px; display: block; line-height: 1.1; }
+    .slide-brand-text span { font-size: 10px; color: #e2c5c3; letter-spacing: 1.5px; }
+    .slide-top-btns { display: flex; gap: 8px; }
+    .glass-btn {
+      background: rgba(20,15,15,0.58); color: #f8f1ef; backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 8px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .glass-btn.rose { background: rgba(200,109,105,0.88); border-color: rgba(255,255,255,0.28); }
+
+    .slide-stage {
+      flex: 1; display: grid; grid-template-columns: 1.35fr 1fr;
+      align-items: center; cursor: pointer; position: relative;
+      transition: transform 1.2s ease;
+    }
+    @media (max-width: 820px) {
+      .slide-stage { grid-template-columns: 1fr; grid-template-rows: 1.15fr 1fr; }
+    }
+    .slide-photo-box {
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; padding: 68px 24px 28px 36px;
+    }
+    @media (max-width: 820px) { .slide-photo-box { padding: 68px 18px 12px; } }
+    .slide-photo-frame {
+      width: 100%; height: 100%; max-width: 680px; max-height: 680px;
+      border-radius: 20px; overflow: hidden; position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.1);
+      background: #221a1a;
+    }
+    .slide-photo-frame img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      animation: kenBurns 12s ease-out forwards;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1.0); opacity: 0.35; }
+      12% { opacity: 1; }
+      to { transform: scale(1.07); opacity: 1; }
+    }
+
+    .slide-info {
+      padding: 40px 44px 30px 18px; display: flex; flex-direction: column;
+      justify-content: center; gap: 14px;
+    }
+    @media (max-width: 820px) { .slide-info { padding: 12px 22px 24px; gap: 8px; } }
+    .badge-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .badge-new { background: var(--rose); color: #fff; }
+    .badge-best { background: var(--gold); color: #fff; }
+    .badge-order { background: #475569; color: #fff; }
+    .badge-vip { background: #1e1b18; color: #f6d38b; border: 1px solid #c59b48; }
+    .badge-gem { background: rgba(255,255,255,0.12); color: #f6e4e2; border: 1px solid rgba(255,255,255,0.22); }
+    .badge-gem-light { background: var(--rose-soft); color: var(--rose-deep); border: 1px solid #e6c8c6; }
+
+    .slide-type { font-size: 14px; color: #e2b8b5; letter-spacing: 2px; font-weight: 600; }
+    .slide-name { font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; margin: 0; line-height: 1.2; letter-spacing: 0.5px; }
+    .slide-don {
+      font-size: clamp(22px, 2.5vw, 32px); color: #f3d59b; font-weight: 700;
+      display: flex; align-items: baseline; gap: 10px;
+    }
+    .slide-meta { font-size: 15px; color: #d8cecc; line-height: 1.65; }
+    .slide-hint {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 8px;
+      color: #cbbab7; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 14px;
+    }
+    .slide-progress {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.12);
+    }
+    .slide-progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold)); width: 0%; }
+
+    /* 봉금리리 브랜드 화보 간지 카드 */
+    .interlude-card {
+      position: absolute; inset: 0; z-index: 8; display: none;
+      background: linear-gradient(135deg, #e0a7a4 0%, #c86d69 55%, #b25653 100%);
+      align-items: center; justify-content: center; padding: 40px; cursor: pointer;
+    }
+    .interlude-card.active { display: flex; animation: fadeIn 0.7s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .interlude-inner {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center;
+      max-width: 960px; width: 100%; color: #fff;
+    }
+    @media (max-width: 820px) { .interlude-inner { grid-template-columns: 1fr; text-align: center; gap: 20px; } }
+    .interlude-logo {
+      width: 100%; max-width: 390px; border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(90,25,25,0.3); margin: 0 auto; display: block;
+    }
+    .interlude-info h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: 3px; }
+    .interlude-info p { margin: 6px 0; font-size: 15px; color: #fff4f2; line-height: 1.6; }
+    .interlude-qr-row {
+      margin-top: 18px; display: inline-flex; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      padding: 10px 16px; border-radius: 14px;
+    }
+    .interlude-qr-box { background: #fff; padding: 6px; border-radius: 8px; width: 78px; height: 78px; }
+    .interlude-qr-box svg { width: 100%; height: 100%; display: block; }
+
+    /* ==================== 매거진 탐색 화면 ==================== */
+    #magazineView {
+      min-height: 100vh; padding-bottom: calc(var(--ticker-h) + 32px);
+    }
+    .mag-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 246, 242, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .mag-bar {
+      max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .logo-hold {
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      user-select: none; -webkit-user-select: none; position: relative;
+    }
+    .logo-hold img { height: 42px; width: auto; border-radius: 8px; border: 1px solid var(--line); }
+    .logo-title strong { font-size: 17px; letter-spacing: 2px; color: var(--rose-deep); display: block; line-height: 1.1; }
+    .logo-title span { font-size: 10.5px; color: var(--muted); letter-spacing: 1px; }
+    .hold-ring {
+      position: absolute; bottom: -4px; left: 0; height: 3px; width: 0%;
+      background: var(--gold); border-radius: 3px; transition: width 0.05s linear;
+    }
+    .vip-pill {
+      display: none; background: #1e1b18; color: #f6d38b; border: 1px solid var(--gold);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .vip-pill.on { display: inline-flex; align-items: center; gap: 4px; }
+
+    .mag-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn-rose { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-kakao { background: #fee500; border-color: #eed600; color: #191919; }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    /* 카테고리 & 필터 바 */
+    .filter-strip {
+      max-width: 1360px; margin: 0 auto; padding: 0 18px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .cat-tab.active { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .sub-filter-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .chip-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .chip.new-chip.active { background: var(--rose); border-color: var(--rose); }
+    .chip.best-chip.active { background: var(--gold); border-color: var(--gold); }
+    .order-check {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+      color: var(--ink); font-weight: 600; cursor: pointer; padding: 4px 10px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    }
+    .search-inline { display: flex; align-items: center; gap: 6px; }
+    .search-inline input {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      font-size: 13px; width: 190px; background: #fff; outline: none;
+    }
+    .search-inline input:focus { border-color: var(--rose); }
+    .count-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    /* 매거진 카드 그리드 */
+    .mag-main { max-width: 1360px; margin: 0 auto; padding: 14px 18px 24px; }
+    .grid {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(120,60,55,0.1); }
+    .card-thumb {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f3ece8; overflow: hidden;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-badges {
+      position: absolute; top: 9px; left: 9px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 76%;
+    }
+    .card-badges .badge { padding: 3px 8px; font-size: 10.5px; }
+    .heart-btn {
+      position: absolute; top: 8px; right: 8px; width: 34px; height: 34px;
+      border-radius: 50%; border: none; background: rgba(255,255,255,0.88);
+      color: #a1928f; font-size: 17px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .heart-btn.liked { color: #e11d48; background: #fff; }
+    .card-body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .card-cat { font-size: 11px; color: var(--rose); font-weight: 700; letter-spacing: 0.5px; }
+    .card-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-don { font-size: 14px; font-weight: 700; color: #9a6e1f; }
+    .card-metal { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+    .card-tags .badge { font-size: 10.5px; padding: 2px 7px; }
+
+    .status-empty { text-align: center; padding: 64px 20px; color: var(--muted); font-size: 15px; }
+    .load-more-wrap { text-align: center; margin-top: 20px; }
+
+    /* ==================== CNN 스타일 하단 실시간 시세 자막 ==================== */
+    .ticker-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--ticker-h); z-index: 60;
+      background: #1a1212; color: #fff; border-top: 2px solid var(--rose);
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .ticker-bar.hidden { display: none; }
+    .ticker-label {
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+      height: 100%; padding: 0 16px; display: flex; align-items: center; gap: 7px;
+      font-weight: 700; font-size: 12.5px; letter-spacing: 0.6px; flex-shrink: 0; z-index: 2;
+      box-shadow: 4px 0 14px rgba(0,0,0,0.4);
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #fef08a;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .ticker-track-wrap { flex: 1; overflow: hidden; white-space: nowrap; }
+    .ticker-track {
+      display: inline-flex; align-items: center; gap: 36px;
+      padding-left: 100%; animation: marquee 34s linear infinite;
+      font-size: 14px; font-weight: 500;
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    .t-item { display: inline-flex; align-items: center; gap: 7px; }
+    .t-name { color: #e2c8c6; font-size: 12.5px; }
+    .t-val { font-weight: 700; color: #fff; }
+    .t-up { color: #fb7185; font-size: 12px; font-weight: 700; }
+    .t-down { color: #60a5fa; font-size: 12px; font-weight: 700; }
+    .t-notice { color: #f6d38b; font-weight: 500; }
+
+    /* ==================== 모달 공통 ==================== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(20,14,14,0.68);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 860px; max-height: 90vh;
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.38);
+    }
+    .modal.sm { max-width: 440px; }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; background: var(--ivory);
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .close-x {
+      border: none; background: #ede3de; color: var(--ink);
+      width: 34px; height: 34px; border-radius: 50%; font-size: 19px; cursor: pointer;
+    }
+    .modal-body { overflow-y: auto; padding: 18px; }
+
+    /* 상세 팝업 */
+    .detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; }
+    @media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+    .zoom-stage {
+      width: 100%; aspect-ratio: 1 / 1; background: #f6efeb; border-radius: 14px;
+      overflow: hidden; border: 1px solid var(--line); position: relative; cursor: zoom-in;
+    }
+    .zoom-stage img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s ease; }
+    .zoom-stage.zoomed { cursor: zoom-out; }
+    .zoom-stage.zoomed img { transform: scale(1.9); }
+    .thumb-strip { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+    .thumb-strip img {
+      width: 60px; height: 60px; object-fit: cover; border-radius: 8px;
+      border: 2px solid transparent; cursor: pointer; flex-shrink: 0;
+    }
+    .thumb-strip img.active { border-color: var(--rose); }
+    .detail-don-big { font-size: 24px; font-weight: 700; color: #9a6e1f; margin: 8px 0 14px; }
+    .spec-list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .spec-list th, .spec-list td { padding: 9px 6px; border-bottom: 1px solid #f2ebe7; text-align: left; vertical-align: top; }
+    .spec-list th { width: 82px; color: var(--muted); font-weight: 600; }
+
+    /* VIP 전용 재고 QR 박스 */
+    .vip-qr-box {
+      margin-top: 16px; background: var(--gold-soft); border: 1.5px solid #e5c47c;
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .vip-qr-box-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .vip-qr-box h4 { margin: 0; font-size: 13px; color: #7c5611; }
+    .qr-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+    .qr-chip {
+      background: #fff; border: 1px solid #e5c47c; border-radius: 10px;
+      padding: 8px; text-align: center; width: 106px;
+    }
+    .qr-chip svg { width: 84px; height: 84px; display: block; margin: 0 auto 4px; }
+    .qr-chip strong { font-size: 14px; letter-spacing: 1px; color: #1e1b18; }
+
+    /* 찜 목록 */
+    .wish-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .wish-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+    .wish-info { flex: 1; min-width: 0; }
+    .wish-qr-mini { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .wish-qr-mini .qr-chip { width: 78px; padding: 5px; }
+    .wish-qr-mini .qr-chip svg { width: 62px; height: 62px; }
+    .wish-qr-mini .qr-chip strong { font-size: 12px; }
+
+    /* 설정 폼 */
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .form-row input[type="text"], .form-row input[type="password"], .form-row select {
+      width: 100%; padding: 9px 11px; border: 1px solid #d6c8c3; border-radius: 10px; font-size: 13.5px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cache-box {
+      background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px;
+    }
+    .bar-bg { background: #e6dad5; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .bar-fg { background: var(--rose); height: 100%; width: 0%; transition: width 0.25s; }
+    .qr-center { text-align: center; padding: 10px 0; }
+    .qr-center .qr-big { display: inline-block; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .qr-center .qr-big svg { width: 210px; height: 210px; display: block; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--ticker-h) + 18px); transform: translateX(-50%);
+      background: rgba(26,18,18,0.92); color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 13px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. 슬라이드쇼 전시 화면 ==================== -->
+  <section id="slideshowView">
+    <div class="slide-top">
+      <div id="slideLogoHold" class="slide-brand-pill" oncontextmenu="return false">
+        <img src="./icon-512.png" alt="봉금리리" onerror="this.style.display='none'">
+        <div class="slide-brand-text">
+          <strong class="serif">봉금리리</strong>
+          <span>JEWELRY · SINCE 1982</span>
+        </div>
+        <div id="slideHoldRing" class="hold-ring"></div>
+      </div>
+      <div class="slide-top-btns">
+        <button id="slideVipBadge" class="glass-btn" style="display:none;border-color:#c59b48;color:#f6d38b;">VIP 활성</button>
+        <button id="slideOptBtn" class="glass-btn">슬라이드 옵션</button>
+        <button id="enterMagBtn" class="glass-btn rose">카탈로그 둘러보기</button>
+      </div>
+    </div>
+
+    <div id="slideStage" class="slide-stage">
+      <div class="slide-photo-box">
+        <div class="slide-photo-frame">
+          <img id="slideImg" alt="제품 사진">
+        </div>
+      </div>
+      <div class="slide-info">
+        <div id="slideBadges" class="badge-row"></div>
+        <div id="slideType" class="slide-type"></div>
+        <h2 id="slideName" class="slide-name serif"></h2>
+        <div id="slideDon" class="slide-don"></div>
+        <div id="slideMeta" class="slide-meta"></div>
+        <div id="slideGemTags" class="badge-row"></div>
+        <div class="slide-hint">화면을 터치하면 잡지처럼 전체 카탈로그를 보실 수 있습니다</div>
+      </div>
+    </div>
+
+    <!-- 봉금리리 브랜드 화보 간지 -->
+    <div id="interludeCard" class="interlude-card">
+      <div class="interlude-inner">
+        <img class="interlude-logo" src="./logo-white.jpg" alt="봉금리리 CI" onerror="this.style.display='none'">
+        <div class="interlude-info">
+          <h2 id="ilName" class="serif">봉금리리 JEWELRY</h2>
+          <p id="ilSub" style="font-size:17px;font-weight:600;"></p>
+          <p id="ilAddr"></p>
+          <p id="ilHours"></p>
+          <p id="ilPhone"></p>
+          <div id="ilKakaoWrap" class="interlude-qr-row">
+            <div id="ilKakaoQr" class="interlude-qr-box"></div>
+            <div>
+              <strong style="font-size:14px;">카카오톡 봉금리리 채널</strong><br>
+              <span style="font-size:12.5px;color:#ffe4e1;">QR을 스캔해 신상품과 시세를 받아보세요</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-progress"><div id="slideProgFill" class="slide-progress-fill"></div></div>
+  </section>
+
+  <!-- ==================== 2. 매거진 탐색 화면 ==================== -->
+  <div id="magazineView">
+    <header class="mag-header">
+      <div class="mag-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="magLogoHold" class="logo-hold" oncontextmenu="return false">
+            <img src="./logo.jpg" alt="봉금리리" onerror="this.style.display='none'">
+            <div class="logo-title">
+              <strong class="serif">봉금리리</strong>
+              <span>JEWELRY · SINCE 1982</span>
+            </div>
+            <div id="magHoldRing" class="hold-ring"></div>
+          </div>
+          <button id="vipStatusBtn" class="vip-pill" type="button">★ VIP 모드 (잠금)</button>
+        </div>
+
+        <div class="mag-actions">
+          <button id="startSlideBtn" class="btn btn-rose" type="button">슬라이드쇼</button>
+          <button id="wishBtn" class="btn" type="button">♥ 찜 (<span id="wishCount">0</span>)</button>
+          <button id="kakaoBtn" class="btn btn-kakao" type="button">카톡 채널</button>
+          <button id="mobileQrBtn" class="btn" type="button">내 폰 보기</button>
+          <button id="openOptBtn" class="btn" type="button">⚙ 설정</button>
+        </div>
+      </div>
+
+      <div class="filter-strip">
+        <div id="catTabs" class="cat-tabs"></div>
+        <div class="sub-filter-row">
+          <div class="chip-wrap">
+            <button id="chipNew" class="chip new-chip" type="button">NEW 신상품</button>
+            <button id="chipBest" class="chip best-chip" type="button">BEST 인기</button>
+            <span id="weightChips" class="chip-wrap">
+              <button class="chip w-chip" data-w="0-0.5" type="button">~0.5돈</button>
+              <button class="chip w-chip" data-w="0.5-1" type="button">0.5~1돈</button>
+              <button class="chip w-chip" data-w="1-3" type="button">1~3돈</button>
+              <button class="chip w-chip" data-w="3-999" type="button">3돈~</button>
+            </span>
+            <select id="gemSel" class="chip" style="padding-right:8px;">
+              <option value="">보석·소재 전체</option>
+            </select>
+            <label id="orderableLabel" class="order-check">
+              <input id="chkOrderable" type="checkbox"> 주문가능 포함
+            </label>
+          </div>
+
+          <div class="search-inline">
+            <input id="qInput" type="search" placeholder="제품이름 · 소재 · 키워드">
+            <span id="countLabel" class="count-label">불러오는 중...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mag-main">
+      <div id="statusEmpty" class="status-empty">봉금리리 카탈로그를 불러오는 중입니다...</div>
+      <div id="grid" class="grid"></div>
+      <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
+        <button id="moreBtn" class="btn" type="button">더 보기</button>
+      </div>
+      <div id="sentinel" style="height:1px;"></div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. CNN 스타일 하단 실시간 시세 자막 ==================== -->
+  <footer id="tickerBar" class="ticker-bar">
+    <div class="ticker-label"><span class="live-dot"></span>실시간 시세</div>
+    <div class="ticker-track-wrap">
+      <div id="tickerTrack" class="ticker-track">비손 금·은 시세를 불러오는 중입니다...</div>
+    </div>
+  </footer>
+
+  <!-- ==================== 4. 각종 팝업 모달 ==================== -->
+  <!-- 제품 상세 팝업 -->
+  <div id="detailModal" class="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detailTitle" class="serif">제품 상세</h3>
+        <button class="close-x" data-close="detailModal" type="button">×</button>
+      </div>
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 찜 목록 팝업 -->
+  <div id="wishModal" class="overlay">
+    <div class="modal sm" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>관심 상품 트레이 (♥)</h3>
+        <button class="close-x" data-close="wishModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="wishList"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;">
+          <button id="clearWishBtn" class="btn" type="button">전체 비우기</button>
+          <button class="btn btn-rose" data-close="wishModal" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP 비밀번호 팝업 -->
+  <div id="vipModal" class="overlay">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3>VIP 전용관 입장</h3>
+        <button class="close-x" data-close="vipModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">VIP 비밀번호를 입력하면 전용 브랜드 및 직원용 재고 QR이 활성화됩니다.</p>
+        <div class="form-row">
+          <input id="vipPinInput" type="password" inputmode="numeric" placeholder="비밀번호 4자리" style="letter-spacing:4px;font-size:17px;">
+        </div>
+        <div id="vipErr" style="color:#dc2626;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn" data-close="vipModal" type="button">취소</button>
+          <button id="vipSubmitBtn" class="btn btn-gold" type="button">입장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 슬라이드쇼 & 패드 캐시 설정 팝업 -->
+  <div id="optModal" class="overlay">
+    <div class="modal sm" style="max-width:500px;">
+      <div class="modal-head">
+        <h3>전시 · 슬라이드쇼 · 패드 캐시 설정</h3>
+        <button class="close-x" data-close="optModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>슬라이드 전환 시간</label>
+            <select id="optSec">
+              <option value="5">5초</option>
+              <option value="8" selected>8초 (추천)</option>
+              <option value="10">10초</option>
+              <option value="15">15초</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>슬라이드 순서</label>
+            <select id="optOrder">
+              <option value="random">무작위 (랜덤)</option>
+              <option value="newest">최신 등록순</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>슬라이드 대상 종류</label>
+            <select id="optCat"><option value="">전체 종류</option></select>
+          </div>
+          <div class="form-row">
+            <label>슬라이드 필터</label>
+            <select id="optFilter">
+              <option value="all">전체</option>
+              <option value="new">신상품(NEW)만</option>
+              <option value="best">인기상품(BEST)만</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;">
+          <label><input id="optIncludeOrder" type="checkbox"> 주문가능(재고0) 포함</label>
+          <label><input id="optPadMode" type="checkbox"> 전시 패드 모드 (자동복귀·꺼짐방지)</label>
+        </div>
+
+        <!-- 패드 전용 로컬 이미지 캐시 관리 -->
+        <div id="padCacheBox" class="cache-box">
+          <strong style="font-size:13.5px;">패드 로컬 이미지 저장 (수정·신규 자동반영 / 구이미지 정리)</strong>
+          <div id="cacheStats" style="font-size:12px;color:var(--muted);margin-top:4px;">저장된 이미지 확인 중...</div>
+          <div class="bar-bg"><div id="cacheBar" class="bar-fg"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="cacheStartBtn" class="btn btn-rose" type="button">신규·수정 이미지 저장 &amp; 정리</button>
+            <button id="cacheStopBtn" class="btn" type="button" style="display:none;">중지</button>
+            <button id="cacheClearBtn" class="btn" type="button">캐시 비우기</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);">
+          <button id="openConnBtn" class="btn" type="button">시트 연결 변경</button>
+          <div style="display:flex;gap:8px;">
+            <button id="refreshDataBtn" class="btn" type="button">데이터 새로고침</button>
+            <button id="saveOptBtn" class="btn btn-rose" type="button">적용 후 닫기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR 팝업 (카톡 채널 / 내 폰 보기 공용) -->
+  <div id="qrModal" class="overlay">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3 id="qrModalTitle">QR 코드</h3>
+        <button class="close-x" data-close="qrModal" type="button">×</button>
+      </div>
+      <div class="modal-body qr-center">
+        <div id="qrBigBox" class="qr-big"></div>
+        <p id="qrModalDesc" style="font-size:13.5px;color:var(--muted);margin:14px 0;"></p>
+        <a id="qrModalLink" class="btn btn-kakao" target="_blank" rel="noopener" style="text-decoration:none;display:none;">바로 열기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최초 1회 시트 연결 설정 (GitHub 코드에 URL/키 미노출) -->
+  <div id="connModal" class="overlay">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3>봉금리리 카탈로그 최초 연결</h3>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">보안을 위해 연결 주소는 이 기기에만 저장됩니다. (1회만 입력)</p>
+        <div class="form-row">
+          <label>구글 Apps Script 웹 앱 URL (/exec)</label>
+          <input id="connUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="form-row">
+          <label>전시 접속 키 (Code.gs의 DISPLAY_KEY)</label>
+          <input id="connKeyInput" type="text" placeholder="bgr-2026-8810">
+        </div>
+        <div class="form-row">
+          <label><input id="connPadCheck" type="checkbox" checked> 이 기기를 매장 전시용 갤럭시탭으로 사용</label>
+        </div>
+        <div id="connErr" style="color:#dc2626;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+        <button id="connSaveBtn" class="btn btn-rose" style="width:100%;justify-content:center;padding:10px;" type="button">연결하고 시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  const PAGE_SIZE = 32;
+  const IMG_CACHE_NAME = 'bgr-img-v1';
+  const AUTO_CACHE_LIMIT = 50; // 백그라운드 무인 자동 저장 최대 건수
+
+  let conn = { url: '', key: '', padMode: false };
+  let settings = null;
+  let prices = null;
+  let allItems = [];
+  let prevImgMap = new Map();
+  let filteredItems = [];
+  let renderedCount = 0;
+  let isVip = false;
+  let currentVipPin = '';
+  let wishlist = new Set();
+
+  // 필터 상태
+  let selCat = '';
+  let onlyNew = false;
+  let onlyBest = false;
+  let weightRange = '';
+  let selGem = '';
+  let includeOrderable = false;
+
+  // 슬라이드쇼 상태
+  let slideOpts = { sec: 8, order: 'random', cat: '', filter: 'all', includeOrder: false };
+  let slidePool = [];
+  let slideIdx = 0;
+  let slideCountSinceInterlude = 0;
+  let slideTimer = null;
+  let idleTimer = null;
+  let wakeLock = null;
+  let cacheAbort = false;
+  let isCachingNow = false;
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function makeQrSvg(text, cellSize = 4) {
+    if (!window.qrcode || !text) return '';
+    const qr = window.qrcode(0, 'M');
+    qr.addData(String(text));
+    qr.make();
+    return qr.createSvgTag(cellSize, 2);
+  }
+
+  function fmtNum(n) {
+    const v = Number(n) || 0;
+    return v ? v.toLocaleString('ko-KR') : '-';
+  }
+
+  function fmtDon(don) {
+    const v = Number(don) || 0;
+    return v > 0 ? `${Number(v.toFixed(2))}돈` : '';
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // ==================== 연결 정보 로드 (Hash QR 우선 -> localStorage) ====================
+  function loadConnection() {
+    if (location.hash && location.hash.startsWith('#c=')) {
+      try {
+        const json = decodeURIComponent(escape(atob(location.hash.slice(3))));
+        const parsed = JSON.parse(json);
+        if (parsed.u && parsed.k) {
+          conn = { url: parsed.u, key: parsed.k, padMode: false };
+          localStorage.setItem('bgr_conn', JSON.stringify(conn));
+          history.replaceState(null, '', location.pathname);
+          return true;
+        }
+      } catch (_) {}
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('bgr_conn') || 'null');
+      if (saved && saved.url && saved.key) {
+        conn = saved;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function loadSlideOpts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bgr_slide_opts') || 'null');
+      if (saved) Object.assign(slideOpts, saved);
+    } catch (_) {}
+  }
+
+  // ==================== API 호출 및 이미지 변경 감지 ====================
+  async function fetchCatalog(vipPin = '', silent = false) {
+    if (!silent) {
+      $('statusEmpty').style.display = 'block';
+      $('statusEmpty').textContent = vipPin ? 'VIP 전용관 데이터를 불러오는 중...' : '봉금리리 카탈로그를 불러오는 중...';
+    }
+    const qs = new URLSearchParams({ api: 'catalog', k: conn.key });
+    if (vipPin) qs.set('vipPin', vipPin);
+
+    const res = await fetch(`${conn.url}?${qs.toString()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '데이터 로드 실패');
+
+    const incomingItems = data.items || [];
+    let changedImgCount = 0;
+    let addedCount = 0;
+    const hadPrev = prevImgMap.size > 0;
+    const nextImgMap = new Map();
+
+    for (const it of incomingItems) {
+      const key = it[0];
+      const imgSig = `${it[7]}|${it[8]}`;
+      nextImgMap.set(key, imgSig);
+      if (hadPrev) {
+        if (!prevImgMap.has(key)) addedCount++;
+        else if (prevImgMap.get(key) !== imgSig) changedImgCount++;
+      }
+    }
+    prevImgMap = nextImgMap;
+
+    isVip = Boolean(data.isVip);
+    currentVipPin = isVip ? vipPin : '';
+    settings = data.settings;
+    prices = data.prices;
+    allItems = incomingItems;
+
+    if (!localStorage.getItem('bgr_slide_opts') && settings.slideSec) {
+      slideOpts.sec = settings.slideSec;
+    }
+
+    applySettingsToUi();
+    renderTicker();
+    populateCategoriesAndGems();
+    updateVipUi();
+
+    const modalOpen = Boolean(document.querySelector('.overlay.open'));
+    const inSlide = $('slideshowView').classList.contains('active');
+
+    if (!silent) {
+      applyFilters();
+    } else if (changedImgCount > 0 || addedCount > 0) {
+      if (inSlide) {
+        buildSlidePool();
+      } else if (!modalOpen) {
+        applyFilters();
+      }
+      showToast(`카탈로그 자동 갱신: 이미지 수정 ${changedImgCount}건 · 신규 ${addedCount}건`);
+    }
+
+    // 패드 모드: 오래된 구버전 이미지 캐시 자동 정리 + 소량(50장 이하) 신규/수정 이미지 무인 저장
+    if (conn.padMode && allItems.length > 0) {
+      syncPadCacheQuietly();
+    }
+
+    return { changedImgCount, addedCount };
+  }
+
+  async function refreshPricesOnly() {
+    if (!conn.url || !conn.key) return;
+    try {
+      const qs = new URLSearchParams({ api: 'prices', k: conn.key });
+      const res = await fetch(`${conn.url}?${qs.toString()}`);
+      const data = await res.json();
+      if (data && data.ok) {
+        prices = data.prices;
+        if (settings) {
+          settings.notices = data.notices || [];
+          settings.features.ticker = data.tickerEnabled;
+        }
+        renderTicker();
+      }
+    } catch (_) {}
+  }
+
+  function applySettingsToUi() {
+    if (!settings) return;
+    const f = settings.features || {};
+    $('tickerBar').classList.toggle('hidden', !f.ticker);
+    $('wishBtn').style.display = f.wishlist ? 'inline-flex' : 'none';
+    $('kakaoBtn').style.display = f.kakao ? 'inline-flex' : 'none';
+    $('mobileQrBtn').style.display = (f.mobileQr && conn.padMode) ? 'inline-flex' : 'none';
+    $('weightChips').style.display = f.weightFilter ? 'inline-flex' : 'none';
+    $('orderableLabel').style.display = f.orderableOption ? 'inline-flex' : 'none';
+    $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
+
+    $('ilName').textContent = `${settings.storeName} JEWELRY`;
+    $('ilSub').textContent = settings.subtitle;
+    $('ilAddr').textContent = settings.address;
+    $('ilHours').textContent = `영업시간: ${settings.hours}`;
+    $('ilPhone').textContent = `문의전화: ${settings.phone}`;
+    if (f.kakao && settings.kakaoUrl) {
+      $('ilKakaoWrap').style.display = 'inline-flex';
+      $('ilKakaoQr').innerHTML = makeQrSvg(settings.kakaoUrl, 3);
+    } else {
+      $('ilKakaoWrap').style.display = 'none';
+    }
+  }
+
+  function renderTicker() {
+    if (!settings || !settings.features.ticker) return;
+    const parts = [];
+    if (prices && !prices.error) {
+      const addP = (label, val, diff, unit = '원') => {
+        if (!val) return;
+        let diffHtml = '';
+        if (diff > 0) diffHtml = `<span class="t-up">▲${fmtNum(diff)}</span>`;
+        else if (diff < 0) diffHtml = `<span class="t-down">▼${fmtNum(Math.abs(diff))}</span>`;
+        parts.push(`<span class="t-item"><span class="t-name">${label}</span><span class="t-val">${fmtNum(val)}${unit}</span>${diffHtml}</span>`);
+      };
+      addP('순금 판매 (3.75g)', prices.goldSell, prices.goldSellDiff);
+      addP('순금 매입 (3.75g)', prices.goldBuy, prices.goldBuyDiff);
+      addP('고금 매입', prices.oldGoldBuy, prices.oldGoldBuyDiff);
+      addP('은그래뉼 판매 (3.75g)', prices.silverSell, prices.silverSellDiff);
+      if (prices.updatedAt) {
+        parts.push(`<span class="t-item"><span class="t-name">기준 ${prices.updatedAt}</span></span>`);
+      }
+    }
+    (settings.notices || []).forEach(n => {
+      parts.push(`<span class="t-notice">✦ ${escapeHtml(n)}</span>`);
+    });
+    const html = parts.join('<span style="color:#5c4545;">•</span>');
+    $('tickerTrack').innerHTML = html + '<span style="width:60px;display:inline-block;"></span>' + html;
+  }
+
+  // ==================== 필터 & 매거진 렌더링 ====================
+  function populateCategoriesAndGems() {
+    const counts = new Map();
+    for (const it of allItems) {
+      if (it[2]) counts.set(it[2], (counts.get(it[2]) || 0) + 1);
+    }
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+
+    const tabs = [`<button class="cat-tab ${selCat === '' ? 'active' : ''}" data-cat="">전체</button>`];
+    const optCats = ['<option value="">전체 종류</option>'];
+    for (const [cat, cnt] of sorted) {
+      tabs.push(`<button class="cat-tab ${selCat === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`);
+      optCats.push(`<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${cnt})</option>`);
+    }
+    $('catTabs').innerHTML = tabs.join('');
+    $('optCat').innerHTML = optCats.join('');
+    $('optCat').value = slideOpts.cat;
+
+    const kws = (settings && settings.allowedKeywords) || [];
+    const gemOpts = ['<option value="">보석·소재 전체</option>'];
+    kws.forEach(k => gemOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`));
+    $('gemSel').innerHTML = gemOpts.join('');
+    $('gemSel').value = selGem;
+  }
+
+  function applyFilters() {
+    const q = $('qInput').value.trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/) : [];
+    let minD = null, maxD = null;
+    if (weightRange) {
+      const [a, b] = weightRange.split('-').map(Number);
+      minD = a; maxD = b;
+    }
+
+    const res = [];
+    for (const it of allItems) {
+      if (!includeOrderable && it[3] <= 0) continue;
+      if (selCat && it[2] !== selCat) continue;
+      if (onlyNew && !it[9]) continue;
+      if (onlyBest && !it[10]) continue;
+      if (minD !== null && (it[5] <= 0 || it[5] < minD || it[5] > maxD)) continue;
+      if (selGem && !(it[11] || []).includes(selGem)) continue;
+      if (tokens.length > 0) {
+        const hay = `${it[1]} ${it[2]} ${it[4]} ${it[6]} ${(it[11] || []).join(' ')}`.toLowerCase();
+        if (!tokens.every(t => hay.includes(t))) continue;
+      }
+      res.push(it);
+    }
+
+    res.sort((a, b) => (b[12] || '').localeCompare(a[12] || '') || Number(b[0]) - Number(a[0]));
+    filteredItems = res;
+    renderedCount = 0;
+    $('grid').innerHTML = '';
+    $('countLabel').textContent = `${filteredItems.length.toLocaleString()}점`;
+
+    if (filteredItems.length === 0) {
+      $('statusEmpty').style.display = 'block';
+      $('statusEmpty').textContent = '선택하신 조건의 제품이 없습니다.';
+      $('loadMoreWrap').style.display = 'none';
+      return;
+    }
+    $('statusEmpty').style.display = 'none';
+    renderMore();
+  }
+
+  function renderMore() {
+    if (renderedCount >= filteredItems.length) return;
+    const end = Math.min(renderedCount + PAGE_SIZE, filteredItems.length);
+    const frag = document.createDocumentFragment();
+    const showWish = settings && settings.features.wishlist;
+
+    for (let i = renderedCount; i < end; i++) {
+      const it = filteredItems[i];
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.onclick = () => openDetail(it);
+
+      const badges = [];
+      if (it[9]) badges.push('<span class="badge badge-new">NEW</span>');
+      if (it[10]) badges.push('<span class="badge badge-best">BEST</span>');
+      if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
+      if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP</span>');
+
+      const tagsHtml = (it[11] || []).slice(0, 3)
+        .map(t => `<span class="badge badge-gem-light">${escapeHtml(t)}</span>`).join('');
+      const donTxt = fmtDon(it[5]);
+      const liked = wishlist.has(it[0]);
+
+      card.innerHTML = `
+        <div class="card-thumb">
+          <img src="${escapeHtml(it[7])}" data-pid="${escapeHtml(it[0])}" loading="lazy" decoding="async" alt="${escapeHtml(it[1])}">
+          <div class="card-badges">${badges.join('')}</div>
+          ${showWish ? `<button class="heart-btn ${liked ? 'liked' : ''}" data-hid="${escapeHtml(it[0])}" type="button">${liked ? '♥' : '♡'}</button>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-cat">${escapeHtml(it[2] || 'JEWELRY')}</div>
+          <div class="card-title">${escapeHtml(it[1])}</div>
+          ${donTxt ? `<div class="card-don">${donTxt}</div>` : ''}
+          <div class="card-metal">${escapeHtml(it[4] || it[6] || '')}</div>
+          ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+        </div>
+      `;
+
+      const hBtn = card.querySelector('.heart-btn');
+      if (hBtn) {
+        hBtn.onclick = e => {
+          e.stopPropagation();
+          toggleWish(it[0], hBtn);
+        };
+      }
+      frag.appendChild(card);
+    }
+
+    $('grid').appendChild(frag);
+    renderedCount = end;
+    $('loadMoreWrap').style.display = renderedCount < filteredItems.length ? 'block' : 'none';
+  }
+
+  // ==================== 상세 모달 (확대 + VIP 전용 재고 QR + 사진 강제 갱신) ====================
+  function openDetail(it) {
+    $('detailTitle').textContent = `${it[2] ? '[' + it[2] + '] ' : ''}${it[1]}`;
+    const photos = [it[7]];
+    if (it[8]) {
+      it[8].split('|').map(s => s.trim()).filter(Boolean).forEach(u => {
+        if (!photos.includes(u)) photos.push(u);
+      });
+    }
+
+    const badges = [];
+    if (it[9]) badges.push('<span class="badge badge-new">NEW 신상품</span>');
+    if (it[10]) badges.push('<span class="badge badge-best">BEST 인기상품</span>');
+    if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
+    if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP 전용</span>');
+    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">${escapeHtml(t)}</span>`));
+
+    const strip = photos.length > 1
+      ? `<div class="thumb-strip">${photos.map((u, idx) => `<img src="${escapeHtml(u)}" class="${idx === 0 ? 'active' : ''}" data-p="${escapeHtml(u)}">`).join('')}</div>`
+      : '';
+
+    const donTxt = fmtDon(it[5]);
+    const liked = wishlist.has(it[0]);
+
+    let vipHtml = '';
+    if (isVip) {
+      const codes = it[13] || [];
+      const qrHtml = codes.length > 0
+        ? `<div class="qr-cards">${codes.map(c => `<div class="qr-chip">${makeQrSvg(c, 3)}<strong>${escapeHtml(c)}</strong></div>`).join('')}</div>`
+        : `<div style="font-size:12.5px;color:#7c5611;">매장 재고 QR 없음 (${it[3] > 0 ? '재고 QR 동기화 필요' : '주문가능 상품'})</div>`;
+      vipHtml = `
+        <div class="vip-qr-box">
+          <div class="vip-qr-box-head">
+            <h4>★ VIP 직원용 재고 확인 ${it[14] ? `· 보관위치: ${escapeHtml(it[14])}` : ''}</h4>
+            <button id="forcePhotoBtn" class="btn" style="padding:4px 10px;font-size:11.5px;" type="button">↻ 사진 강제 갱신</button>
+          </div>
+          ${qrHtml}
+        </div>
+      `;
+    }
+
+    $('detailBody').innerHTML = `
+      <div class="detail-grid">
+        <div>
+          <div id="zoomStage" class="zoom-stage" title="클릭하여 확대">
+            <img id="detailMainImg" src="${escapeHtml(photos[0])}" alt="${escapeHtml(it[1])}">
+          </div>
+          <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;">사진을 터치하면 크게 확대됩니다</div>
+          ${strip}
+        </div>
+        <div>
+          <div class="badge-row" style="margin-bottom:8px;">${badges.join('')}</div>
+          ${donTxt ? `<div class="detail-don-big">${donTxt}</div>` : '<div style="height:8px;"></div>'}
+          <table class="spec-list">
+            <tr><th>제품이름</th><td><strong>${escapeHtml(it[1])}</strong></td></tr>
+            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : '<strong>주문 제작 가능</strong>'}</td></tr>
+            <tr><th>금속구성</th><td>${escapeHtml(it[4] || '-')}</td></tr>
+            <tr><th>스톤구성</th><td>${escapeHtml(it[6] || '-')}</td></tr>
+            <tr><th>가격안내</th><td style="color:var(--rose-deep);font-weight:600;">당일 시세 적용 · 매장 직원에게 문의해 주세요</td></tr>
+          </table>
+          ${vipHtml}
+          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+            ${settings && settings.features.wishlist ? `<button id="detailWishBtn" class="btn btn-rose" type="button">${liked ? '♥ 찜 해제' : '♡ 관심 상품 담기'}</button>` : ''}
+            ${settings && settings.features.kakao ? `<button id="detailKakaoBtn" class="btn btn-kakao" type="button">카톡 채널 문의</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+
+    $('zoomStage').onclick = () => $('zoomStage').classList.toggle('zoomed');
+    $('detailBody').querySelectorAll('.thumb-strip img').forEach(img => {
+      img.onclick = () => {
+        $('detailMainImg').src = img.dataset.p;
+        $('zoomStage').classList.remove('zoomed');
+        $('detailBody').querySelectorAll('.thumb-strip img').forEach(x => x.classList.remove('active'));
+        img.classList.add('active');
+      };
+    });
+
+    const fpBtn = $('forcePhotoBtn');
+    if (fpBtn) {
+      fpBtn.onclick = async () => {
+        fpBtn.disabled = true;
+        fpBtn.textContent = '갱신 중...';
+        try {
+          await forceRefreshPhotos(it, photos);
+          showToast('이 제품의 최신 이미지를 다시 불러왔습니다.');
+        } catch (_) {
+          showToast('이미지 갱신에 실패했습니다.');
+        } finally {
+          fpBtn.disabled = false;
+          fpBtn.textContent = '↻ 사진 강제 갱신';
+        }
+      };
+    }
+
+    const dwBtn = $('detailWishBtn');
+    if (dwBtn) {
+      dwBtn.onclick = () => {
+        toggleWish(it[0]);
+        dwBtn.textContent = wishlist.has(it[0]) ? '♥ 찜 해제' : '♡ 관심 상품 담기';
+      };
+    }
+    const dkBtn = $('detailKakaoBtn');
+    if (dkBtn) dkBtn.onclick = openKakaoModal;
+
+    $('detailModal').classList.add('open');
+  }
+
+  async function forceRefreshPhotos(it, photos) {
+    const bust = Date.now();
+    if ('caches' in window) {
+      const cache = await caches.open(IMG_CACHE_NAME);
+      for (const url of photos) {
+        await cache.delete(url);
+        try {
+          const freshUrl = url + (url.includes('?') ? '&' : '?') + 'refresh=' + bust;
+          let res = null;
+          try {
+            res = await fetch(freshUrl, { mode: 'cors', cache: 'reload' });
+            if (!res.ok) res = null;
+          } catch (_) {
+            res = await fetch(freshUrl, { mode: 'no-cors', cache: 'reload' });
+          }
+          if (res) await cache.put(url, res);
+        } catch (_) {}
+      }
+    }
+    const mainImg = $('detailMainImg');
+    if (mainImg && photos[0]) {
+      mainImg.src = photos[0] + (photos[0].includes('?') ? '&' : '?') + 'refresh=' + bust;
+    }
+    document.querySelectorAll(`img[data-pid="${CSS.escape(it[0])}"]`).forEach(el => {
+      el.src = it[7] + (it[7].includes('?') ? '&' : '?') + 'refresh=' + bust;
+    });
+  }
+
+  // ==================== 찜하기 트레이 ====================
+  function toggleWish(id, btnEl) {
+    if (wishlist.has(id)) wishlist.delete(id);
+    else wishlist.add(id);
+    $('wishCount').textContent = wishlist.size;
+    if (btnEl) {
+      const liked = wishlist.has(id);
+      btnEl.classList.toggle('liked', liked);
+      btnEl.textContent = liked ? '♥' : '♡';
+    }
+    showToast(wishlist.has(id) ? '관심 상품 트레이에 담았습니다.' : '관심 상품에서 제외했습니다.');
+  }
+
+  function openWishModal() {
+    const items = allItems.filter(it => wishlist.has(it[0]));
+    if (items.length === 0) {
+      $('wishList').innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);">마음에 드는 제품에 하트(♡)를 눌러 담아보세요.<br>직원에게 보여주시면 바로 실물을 안내해 드립니다.</div>';
+    } else {
+      $('wishList').innerHTML = items.map(it => {
+        const vipQr = isVip && (it[13] || []).length > 0
+          ? `<div class="wish-qr-mini">${it[13].map(c => `<div class="qr-chip">${makeQrSvg(c, 2)}<strong>${escapeHtml(c)}</strong></div>`).join('')}</div>`
+          : '';
+        const loc = isVip && it[14] ? ` · 위치: ${escapeHtml(it[14])}` : '';
+        return `
+          <div class="wish-item">
+            <img src="${escapeHtml(it[7])}" alt="">
+            <div class="wish-info">
+              <div style="font-weight:700;font-size:14.5px;">${escapeHtml(it[1])} ${it[3] <= 0 ? '<span class="badge badge-order" style="font-size:10px;">주문가능</span>' : ''}</div>
+              <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(it[2])} · ${fmtDon(it[5]) || '중량 문의'}${loc}</div>
+              ${vipQr}
+            </div>
+            <button class="btn" data-rmwish="${escapeHtml(it[0])}" type="button">삭제</button>
+          </div>
+        `;
+      }).join('');
+      $('wishList').querySelectorAll('[data-rmwish]').forEach(b => {
+        b.onclick = () => {
+          wishlist.delete(b.dataset.rmwish);
+          $('wishCount').textContent = wishlist.size;
+          openWishModal();
+          applyFilters();
+        };
+      });
+    }
+    $('wishModal').classList.add('open');
+  }
+
+  // ==================== 슬라이드쇼 엔진 ====================
+  function buildSlidePool() {
+    let pool = allItems.filter(it => {
+      if (!slideOpts.includeOrder && it[3] <= 0) return false;
+      if (slideOpts.cat && it[2] !== slideOpts.cat) return false;
+      if (slideOpts.filter === 'new' && !it[9]) return false;
+      if (slideOpts.filter === 'best' && !it[10]) return false;
+      return Boolean(it[7]);
+    });
+    if (pool.length === 0) pool = allItems.filter(it => Boolean(it[7]));
+
+    if (slideOpts.order === 'random') {
+      pool = pool.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    } else {
+      pool = pool.slice().sort((a, b) => (b[12] || '').localeCompare(a[12] || ''));
+    }
+    slidePool = pool;
+    slideIdx = 0;
+  }
+
+  function startSlideshow() {
+    if (allItems.length === 0) return;
+    buildSlidePool();
+    $('slideshowView').classList.add('active');
+    slideCountSinceInterlude = 0;
+    showNextSlide();
+    requestWakeLock();
+  }
+
+  function stopSlideshow() {
+    clearTimeout(slideTimer);
+    $('slideshowView').classList.remove('active');
+    $('interludeCard').classList.remove('active');
+    resetIdleTimer();
+  }
+
+  function showNextSlide() {
+    clearTimeout(slideTimer);
+    if (!$('slideshowView').classList.contains('active') || slidePool.length === 0) return;
+
+    const showInterlude = settings && settings.features.interlude &&
+      slideCountSinceInterlude > 0 && (slideCountSinceInterlude % settings.interludeEvery === 0);
+
+    if (showInterlude) {
+      slideCountSinceInterlude = 0;
+      $('interludeCard').classList.add('active');
+      animateProgress(4500);
+      slideTimer = setTimeout(() => {
+        $('interludeCard').classList.remove('active');
+        showNextSlide();
+      }, 4500);
+      return;
+    }
+
+    const it = slidePool[slideIdx % slidePool.length];
+    slideIdx++;
+    slideCountSinceInterlude++;
+
+    const sx = ((slideIdx % 5) - 2);
+    const sy = (((slideIdx >> 1) % 3) - 1);
+    $('slideStage').style.transform = `translate(${sx}px, ${sy}px)`;
+
+    const imgEl = $('slideImg');
+    imgEl.style.animation = 'none';
+    void imgEl.offsetWidth;
+    imgEl.src = it[7];
+    imgEl.style.animation = `kenBurns ${slideOpts.sec + 2}s ease-out forwards`;
+
+    const badges = [];
+    if (it[9]) badges.push('<span class="badge badge-new">NEW 신상품</span>');
+    if (it[10]) badges.push('<span class="badge badge-best">BEST 인기상품</span>');
+    if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
+    if (isVip && it[15]) badges.push('<span class="badge badge-vip">VIP</span>');
+    $('slideBadges').innerHTML = badges.join('');
+
+    $('slideType').textContent = it[2] || 'FINE JEWELRY';
+    $('slideName').textContent = it[1];
+    $('slideDon').textContent = fmtDon(it[5]);
+    $('slideMeta').textContent = [it[4], it[6]].filter(Boolean).join(' · ');
+    $('slideGemTags').innerHTML = (it[11] || []).map(t => `<span class="badge badge-gem">#${escapeHtml(t)}</span>`).join('');
+
+    const nextIt = slidePool[slideIdx % slidePool.length];
+    if (nextIt && nextIt[7]) { const pre = new Image(); pre.src = nextIt[7]; }
+
+    const ms = slideOpts.sec * 1000;
+    animateProgress(ms);
+    slideTimer = setTimeout(showNextSlide, ms);
+  }
+
+  function animateProgress(ms) {
+    const bar = $('slideProgFill');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    void bar.offsetWidth;
+    bar.style.transition = `width ${ms}ms linear`;
+    bar.style.width = '100%';
+  }
+
+  // ==================== VIP 3초 롱프레스 & 자동 잠금 ====================
+  function bindLogoLongPress(el, ringEl) {
+    let startAt = 0;
+    let raf = null;
+    const DURATION = 3000;
+
+    const tick = () => {
+      const elapsed = Date.now() - startAt;
+      const pct = Math.min(100, (elapsed / DURATION) * 100);
+      ringEl.style.width = pct + '%';
+      if (elapsed >= DURATION) {
+        cancel();
+        if (isVip) {
+          lockVipMode(true);
+        } else {
+          $('vipPinInput').value = '';
+          $('vipErr').textContent = '';
+          $('vipModal').classList.add('open');
+          setTimeout(() => $('vipPinInput').focus(), 80);
+        }
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const start = e => {
+      if (e.button && e.button !== 0) return;
+      startAt = Date.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+    const cancel = () => {
+      cancelAnimationFrame(raf);
+      ringEl.style.width = '0%';
+    };
+
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', cancel);
+    el.addEventListener('pointerleave', cancel);
+    el.addEventListener('pointercancel', cancel);
+  }
+
+  function updateVipUi() {
+    $('vipStatusBtn').classList.toggle('on', isVip);
+    $('slideVipBadge').style.display = isVip ? 'inline-flex' : 'none';
+  }
+
+  async function lockVipMode(notify = false) {
+    if (!isVip) return;
+    isVip = false;
+    currentVipPin = '';
+    updateVipUi();
+    allItems = allItems.filter(it => !it[15]).map(it => { it[13] = []; it[14] = ''; return it; });
+    applyFilters();
+    if (notify) showToast('VIP 모드가 잠금 처리되었습니다.');
+    try { await fetchCatalog('', true); } catch (_) {}
+  }
+
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    if (!conn.padMode) return;
+    if ($('slideshowView').classList.contains('active')) return;
+    const sec = (settings && settings.idleSec) || 90;
+    idleTimer = setTimeout(async () => {
+      document.querySelectorAll('.overlay.open').forEach(m => m.classList.remove('open'));
+      if (wishlist.size > 0) {
+        wishlist.clear();
+        $('wishCount').textContent = '0';
+      }
+      if (isVip) await lockVipMode(false);
+      selCat = ''; onlyNew = false; onlyBest = false; weightRange = ''; selGem = ''; includeOrderable = false;
+      $('qInput').value = ''; $('chkOrderable').checked = false;
+      $('chipNew').classList.remove('active'); $('chipBest').classList.remove('active');
+      document.querySelectorAll('.w-chip').forEach(c => c.classList.remove('active'));
+      applyFilters();
+      startSlideshow();
+    }, sec * 1000);
+  }
+
+  async function requestWakeLock() {
+    if (!conn.padMode || !('wakeLock' in navigator)) return;
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+  }
+
+  // ==================== 패드 로컬 이미지 증분 캐시 & 구버전 자동 정리 ====================
+  function collectValidImageUrls() {
+    const valid = new Set();
+    for (const it of allItems) {
+      if (it[7]) valid.add(it[7]);
+      if (it[8]) {
+        it[8].split('|').forEach(u => {
+          const t = u.trim();
+          if (t) valid.add(t);
+        });
+      }
+    }
+    return valid;
+  }
+
+  async function pruneObsoleteCache() {
+    if (!('caches' in window) || allItems.length === 0) return 0;
+    const valid = collectValidImageUrls();
+    const cache = await caches.open(IMG_CACHE_NAME);
+    const keys = await cache.keys();
+    let removed = 0;
+    for (const req of keys) {
+      if (!valid.has(req.url)) {
+        await cache.delete(req);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  async function cacheSingleUrl(cache, url) {
+    let res = null;
+    try {
+      res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) res = null;
+    } catch (_) {
+      res = await fetch(url, { mode: 'no-cors' });
+    }
+    if (res) {
+      await cache.put(url, res);
+      return true;
+    }
+    return false;
+  }
+
+  async function syncPadCacheQuietly() {
+    if (!('caches' in window) || isCachingNow) return;
+    isCachingNow = true;
+    try {
+      await pruneObsoleteCache();
+      const cache = await caches.open(IMG_CACHE_NAME);
+      const existing = new Set((await cache.keys()).map(k => k.url));
+      const missingInStock = [];
+      const seen = new Set();
+      for (const it of allItems) {
+        if (it[3] > 0 && it[7] && !existing.has(it[7]) && !seen.has(it[7])) {
+          seen.add(it[7]);
+          missingInStock.push(it[7]);
+        }
+      }
+      if (missingInStock.length > 0 && missingInStock.length <= AUTO_CACHE_LIMIT) {
+        for (const u of missingInStock) {
+          if (cacheAbort) break;
+          try { await cacheSingleUrl(cache, u); } catch (_) {}
+          await new Promise(r => setTimeout(r, 350));
+        }
+      }
+    } catch (_) {
+    } finally {
+      isCachingNow = false;
+    }
+  }
+
+  async function updateCacheStats() {
+    if (!('caches' in window)) {
+      $('cacheStats').textContent = '이 브라우저는 로컬 캐시를 지원하지 않습니다.';
+      return;
+    }
+    const cache = await caches.open(IMG_CACHE_NAME);
+    const keys = await cache.keys();
+    const cachedSet = new Set(keys.map(k => k.url));
+    const inStockUrls = allItems.filter(it => it[3] > 0 && it[7]).map(it => it[7]);
+    const cachedInStock = inStockUrls.filter(u => cachedSet.has(u)).length;
+    $('cacheStats').textContent = `현재 패드 저장: ${keys.length.toLocaleString()}장 (재고상품 ${cachedInStock.toLocaleString()}/${inStockUrls.length.toLocaleString()}장 완료)`;
+    const pct = inStockUrls.length ? Math.min(100, (cachedInStock / inStockUrls.length) * 100) : 0;
+    $('cacheBar').style.width = `${pct.toFixed(1)}%`;
+  }
+
+  async function startIncrementalCache() {
+    if (!('caches' in window) || isCachingNow) return;
+    isCachingNow = true;
+    cacheAbort = false;
+    $('cacheStartBtn').style.display = 'none';
+    $('cacheStopBtn').style.display = 'inline-flex';
+
+    try {
+      $('cacheStats').textContent = '수정·삭제된 구버전 이미지 정리 중...';
+      const removed = await pruneObsoleteCache();
+
+      const cache = await caches.open(IMG_CACHE_NAME);
+      const existing = new Set((await cache.keys()).map(k => k.url));
+
+      const ordered = [
+        ...allItems.filter(it => it[3] > 0 && it[7]).map(it => it[7]),
+        ...allItems.filter(it => it[3] <= 0 && it[7]).map(it => it[7])
+      ];
+      const uniqueMissing = [];
+      const seen = new Set();
+      for (const u of ordered) {
+        if (!existing.has(u) && !seen.has(u)) {
+          seen.add(u);
+          uniqueMissing.push(u);
+        }
+      }
+
+      if (uniqueMissing.length === 0) {
+        await updateCacheStats();
+        showToast(removed > 0 ? `구이미지 ${removed}장 정리 완료 (모두 최신 상태)` : '모든 이미지가 이미 최신 상태로 저장되어 있습니다.');
+        return;
+      }
+
+      let done = 0;
+      let failed = 0;
+      for (let i = 0; i < uniqueMissing.length; i++) {
+        if (cacheAbort) break;
+        const url = uniqueMissing[i];
+        try {
+          const ok = await cacheSingleUrl(cache, url);
+          if (ok) done++; else failed++;
+        } catch (err) {
+          if (err && err.name === 'QuotaExceededError') {
+            showToast('패드 저장 공간 한도에 도달해 중단했습니다.');
+            break;
+          }
+          failed++;
+        }
+
+        if ((i + 1) % 5 === 0 || i === uniqueMissing.length - 1) {
+          const pct = ((i + 1) / uniqueMissing.length) * 100;
+          $('cacheBar').style.width = `${pct.toFixed(1)}%`;
+          $('cacheStats').textContent = `신규·수정 이미지 저장 중: ${(i + 1).toLocaleString()} / ${uniqueMissing.length.toLocaleString()}장 (성공 ${done}, 실패 ${failed})`;
+        }
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      await updateCacheStats();
+      const tail = removed > 0 ? ` · 구이미지 ${removed}장 정리` : '';
+      showToast(cacheAbort ? `중지됨 (${done}장 저장${tail})` : `신규·수정 ${done}장 저장 완료${tail}`);
+    } finally {
+      isCachingNow = false;
+      $('cacheStartBtn').style.display = 'inline-flex';
+      $('cacheStopBtn').style.display = 'none';
+    }
+  }
+
+  // ==================== 카톡 / 내 폰 보기 QR 모달 ====================
+  function openKakaoModal() {
+    const url = (settings && settings.kakaoUrl) || 'https://pf.kakao.com/_fxcGvX';
+    $('qrModalTitle').textContent = '카카오톡 봉금리리 채널';
+    $('qrBigBox').innerHTML = makeQrSvg(url, 5);
+    $('qrModalDesc').textContent = '스마트폰 카메라로 QR을 비추면 봉금리리 카카오톡 채널로 연결됩니다.';
+    $('qrModalLink').href = url;
+    $('qrModalLink').textContent = '카카오톡 채널 바로 열기';
+    $('qrModalLink').style.display = 'inline-flex';
+    $('qrModal').classList.add('open');
+  }
+
+  function openMobileQrModal() {
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: conn.url, k: conn.key }))));
+    const mobileUrl = `${location.origin}${location.pathname}#c=${payload}`;
+    $('qrModalTitle').textContent = '내 스마트폰으로 카탈로그 보기';
+    $('qrBigBox').innerHTML = makeQrSvg(mobileUrl, 4);
+    $('qrModalDesc').textContent = 'QR을 스캔하면 내 휴대폰에서도 봉금리리 카탈로그를 편하게 보실 수 있습니다. (VIP 브랜드 제외)';
+    $('qrModalLink').style.display = 'none';
+    $('qrModal').classList.add('open');
+  }
+
+  // ==================== 이벤트 연결 ====================
+  bindLogoLongPress($('magLogoHold'), $('magHoldRing'));
+  bindLogoLongPress($('slideLogoHold'), $('slideHoldRing'));
+
+  $('slideStage').onclick = stopSlideshow;
+  $('interludeCard').onclick = stopSlideshow;
+  $('enterMagBtn').onclick = stopSlideshow;
+  $('startSlideBtn').onclick = startSlideshow;
+  $('wishBtn').onclick = openWishModal;
+  $('kakaoBtn').onclick = openKakaoModal;
+  $('mobileQrBtn').onclick = openMobileQrModal;
+  $('vipStatusBtn').onclick = () => lockVipMode(true);
+  $('slideVipBadge').onclick = e => { e.stopPropagation(); lockVipMode(true); };
+
+  const openOptions = () => {
+    $('optSec').value = String(slideOpts.sec);
+    $('optOrder').value = slideOpts.order;
+    $('optCat').value = slideOpts.cat;
+    $('optFilter').value = slideOpts.filter;
+    $('optIncludeOrder').checked = slideOpts.includeOrder;
+    $('optPadMode').checked = conn.padMode;
+    $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
+    if (conn.padMode) updateCacheStats();
+    $('optModal').classList.add('open');
+  };
+  $('openOptBtn').onclick = openOptions;
+  $('slideOptBtn').onclick = e => { e.stopPropagation(); openOptions(); };
+
+  $('saveOptBtn').onclick = () => {
+    slideOpts.sec = Number($('optSec').value) || 8;
+    slideOpts.order = $('optOrder').value;
+    slideOpts.cat = $('optCat').value;
+    slideOpts.filter = $('optFilter').value;
+    slideOpts.includeOrder = $('optIncludeOrder').checked;
+    localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+
+    conn.padMode = $('optPadMode').checked;
+    localStorage.setItem('bgr_conn', JSON.stringify(conn));
+    applySettingsToUi();
+    $('optModal').classList.remove('open');
+    if ($('slideshowView').classList.contains('active')) startSlideshow();
+    showToast('설정이 적용되었습니다.');
+  };
+
+  $('cacheStartBtn').onclick = startIncrementalCache;
+  $('cacheStopBtn').onclick = () => { cacheAbort = true; };
+  $('cacheClearBtn').onclick = async () => {
+    if (!confirm('패드에 저장된 캐시 이미지를 모두 지울까요?')) return;
+    await caches.delete(IMG_CACHE_NAME);
+    await updateCacheStats();
+    showToast('패드 이미지 캐시를 비웠습니다.');
+  };
+
+  $('refreshDataBtn').onclick = async () => {
+    $('optModal').classList.remove('open');
+    try {
+      const { changedImgCount, addedCount } = await fetchCatalog(currentVipPin, false);
+      const extra = (changedImgCount || addedCount) ? ` (수정 ${changedImgCount} · 신규 ${addedCount})` : '';
+      showToast('최신 시트 데이터로 갱신했습니다.' + extra);
+    } catch (err) {
+      showToast('갱신 실패: ' + err.message);
+    }
+  };
+
+  $('openConnBtn').onclick = () => {
+    $('optModal').classList.remove('open');
+    $('connUrlInput').value = conn.url;
+    $('connKeyInput').value = conn.key;
+    $('connPadCheck').checked = conn.padMode;
+    $('connModal').classList.add('open');
+  };
+
+  $('connSaveBtn').onclick = async () => {
+    const u = $('connUrlInput').value.trim();
+    const k = $('connKeyInput').value.trim();
+    if (!u.startsWith('https://script.google.com/')) {
+      $('connErr').textContent = '올바른 구글 Apps Script 웹 앱 URL(/exec)을 입력하세요.';
+      return;
+    }
+    if (!k) { $('connErr').textContent = '전시 접속 키를 입력하세요.'; return; }
+    $('connErr').textContent = '연결 확인 중...';
+    conn = { url: u, key: k, padMode: $('connPadCheck').checked };
+    try {
+      await fetchCatalog('');
+      localStorage.setItem('bgr_conn', JSON.stringify(conn));
+      $('connModal').classList.remove('open');
+      if (conn.padMode) startSlideshow();
+    } catch (err) {
+      $('connErr').textContent = '연결 실패: ' + err.message;
+    }
+  };
+
+  $('vipSubmitBtn').onclick = async () => {
+    const pin = $('vipPinInput').value.trim();
+    if (!pin) return;
+    $('vipErr').textContent = '확인 중...';
+    try {
+      await fetchCatalog(pin);
+      $('vipModal').classList.remove('open');
+      showToast('VIP 전용관이 열렸습니다.');
+      if ($('slideshowView').classList.contains('active')) startSlideshow();
+    } catch (err) {
+      $('vipErr').textContent = err.message;
+    }
+  };
+  $('vipPinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('vipSubmitBtn').click(); });
+
+  $('clearWishBtn').onclick = () => {
+    wishlist.clear();
+    $('wishCount').textContent = '0';
+    openWishModal();
+    applyFilters();
+  };
+
+  $('catTabs').onclick = e => {
+    const btn = e.target.closest('.cat-tab');
+    if (!btn) return;
+    selCat = btn.dataset.cat;
+    $('catTabs').querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+    applyFilters();
+  };
+  $('chipNew').onclick = () => { onlyNew = !onlyNew; $('chipNew').classList.toggle('active', onlyNew); applyFilters(); };
+  $('chipBest').onclick = () => { onlyBest = !onlyBest; $('chipBest').classList.toggle('active', onlyBest); applyFilters(); };
+  document.querySelectorAll('.w-chip').forEach(ch => {
+    ch.onclick = () => {
+      weightRange = weightRange === ch.dataset.w ? '' : ch.dataset.w;
+      document.querySelectorAll('.w-chip').forEach(x => x.classList.toggle('active', x.dataset.w === weightRange));
+      applyFilters();
+    };
+  });
+  $('gemSel').onchange = () => { selGem = $('gemSel').value; applyFilters(); };
+  $('chkOrderable').onchange = () => { includeOrderable = $('chkOrderable').checked; applyFilters(); };
+  let qTm = null;
+  $('qInput').oninput = () => { clearTimeout(qTm); qTm = setTimeout(applyFilters, 140); };
+  $('moreBtn').onclick = renderMore;
+
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.onclick = () => $(b.dataset.close).classList.remove('open');
+  });
+  document.querySelectorAll('.overlay').forEach(ov => {
+    if (ov.id === 'connModal') return;
+    ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
+  });
+
+  ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) renderMore();
+    }, { rootMargin: '300px' }).observe($('sentinel'));
+  }
+
+  // 서비스 워커 등록 (로컬 이미지 캐시용)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // 시세 10분마다 / 카탈로그(수정 이미지 포함) 30분마다 자동 갱신
+  setInterval(refreshPricesOnly, 10 * 60 * 1000);
+  setInterval(() => {
+    if (conn.url && conn.key) fetchCatalog(currentVipPin, true).catch(() => {});
+  }, 30 * 60 * 1000);
+
+  // 앱 시작
+  loadSlideOpts();
+  if (loadConnection()) {
+    fetchCatalog('').then(() => {
+      if (conn.padMode) startSlideshow();
+    }).catch(err => {
+      $('statusEmpty').textContent = '연결 오류: ' + err.message;
+      $('connUrlInput').value = conn.url;
+      $('connKeyInput').value = conn.key;
+      $('connModal').classList.add('open');
+    });
+  } else {
+    $('connModal').classList.add('open');
+  }
+})();
+</script>
+</body>
+</html>
