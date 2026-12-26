@@ -1,4 +1,4 @@
-const APP_CACHE = 'bgr-app-v12';
+const APP_CACHE = 'bgr-app-v14';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
   './', './index.html', './manifest.json', './icon-512.png',

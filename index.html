@@ -1059,11 +1059,12 @@
           </div>
           <div id="slideHoldRing" class="hold-ring"></div>
         </div>
-        <button id="slideVipRibbon" class="vip-slide-ribbon" type="button" title="터치하면 VIP 모드에서 나갑니다">★ VIP 전용관 (모아·심플·제이슨)</button>
+        <button id="slideVipRibbon" class="vip-slide-ribbon" type="button" title="터치하면 VIP 모드에서 나갑니다">★ VIP 전용관</button>
       </div>
       <div class="slide-top-btns">
         <button id="slideVipBadge" class="glass-btn" style="display:none;background:linear-gradient(135deg,#9b1f2b,#71141d);border-color:#f0cf7b;color:#fff6e0;" type="button">✕ VIP 나가기</button>
         <button id="slideSoundBtn" class="glass-btn" type="button">🔊 소리 ON</button>
+        <button id="slideNextBgmBtn" class="glass-btn" type="button" title="다음 배경음악으로 변경">⏭ 다음 음악</button>
         <button id="slideFullscreenBtn" class="glass-btn" type="button">⛶ 전체화면</button>
         <button id="slideOptBtn" class="glass-btn" type="button">⚙ 옵션</button>
         <button id="enterMagBtn" class="glass-btn gold" type="button">카탈로그 보기</button>
@@ -1179,7 +1180,7 @@
             </div>
             <div id="magHoldRing" class="hold-ring"></div>
           </div>
-          <span class="vip-tag-inline">★ VIP (모아·심플·제이슨)</span>
+          <span class="vip-tag-inline">★ VIP 전용관</span>
           <button id="vipExitBarBtn" class="vip-exit-btn" type="button">✕ VIP 나가기</button>
         </div>
 
@@ -1193,6 +1194,7 @@
               <button id="vipMenuExitBtn" class="menu-item-btn vip-only vip-exit-item" type="button">✕ VIP 모드 나가기 (일반 전환)</button>
               <button id="vipCullQuickBtn" class="menu-item-btn vip-only" type="button">🧹 태그·불량 사진 정리</button>
               <button id="magSoundBtn" class="menu-item-btn" type="button">🔊 소리 ON</button>
+              <button id="magNextBgmBtn" class="menu-item-btn" type="button">⏭ 다음 배경음악</button>
               <button id="magFullscreenBtn" class="menu-item-btn" type="button">⛶ 전체화면</button>
               <button id="fontToggleBtn" class="menu-item-btn" type="button">가+ 아주 큰 글씨</button>
               <button id="kakaoBtn" class="menu-item-btn kakao" type="button">💬 카톡 채널</button>
@@ -1272,8 +1274,8 @@
     <div class="ticker-label"><span class="live-dot"></span>실시간 시세</div>
     <div class="ticker-track-wrap">
       <div id="tickerTrack" class="ticker-track">
-        <div class="ticker-group"><span>비손 금·은 시세를 불러오는 중입니다...</span></div>
-        <div class="ticker-group"><span>비손 금·은 시세를 불러오는 중입니다...</span></div>
+        <div class="ticker-group"><span>비손 금 시세를 불러오는 중입니다...</span></div>
+        <div class="ticker-group"><span>비손 금 시세를 불러오는 중입니다...</span></div>
       </div>
     </div>
   </footer>
@@ -1467,6 +1469,33 @@
 
         <div class="form-grid-2">
           <div class="form-row">
+            <label>배경음악(BGM) 자동 전환 주기</label>
+            <select id="optBgmRotate">
+              <option value="15">15분마다 자동 전환</option>
+              <option value="30" selected>30분마다 자동 전환 (추천)</option>
+              <option value="60">1시간마다 자동 전환</option>
+              <option value="120">2시간마다 자동 전환</option>
+              <option value="0">한 곡 끝날 때만 다음 곡</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>현재 재생 중인 배경음악</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <div id="optCurrentBgm" style="flex:1;padding:8px 10px;background:var(--alabaster);border:1px solid var(--line);border-radius:10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">자동 전환 대기 중</div>
+              <button id="optNextBgmBtn" class="btn btn-slim" type="button" style="flex-shrink:0;">⏭ 다음</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;font-size:14px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="optBgmTimeMood" type="checkbox" checked style="width:17px;height:17px;">
+            <strong>시간대별 분위기 자동 전환</strong> (오전 ~13시 산뜻한 연주 → 오후 13시~ 차분한 라운지)
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
             <label>광고 영상 음량 (BGM 대비 부드럽게)</label>
             <select id="optAdVolRatio">
               <option value="0.35">매우 은은하게 (35%)</option>
@@ -1526,7 +1555,7 @@
         </div>
 
         <div id="optVipExitWrap" style="display:none;margin-top:14px;padding:12px 14px;background:#fdf0f1;border:1.5px solid #e5b3b8;border-radius:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:14.5px;font-weight:800;color:#7c1d26;">★ 현재 VIP 전용관 (모아·심플·제이슨) 실행 중</span>
+          <span style="font-size:14.5px;font-weight:800;color:#7c1d26;">★ 현재 VIP 전용관 모드 실행 중</span>
           <button id="optVipExitBtn" class="btn btn-burgundy" style="min-height:38px;padding:6px 15px;" type="button">✕ VIP 모드 나가기</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px;">
@@ -1653,7 +1682,7 @@
   let includeOrderable = false;
 
   // 슬라이드쇼 상태 (신상 30%·BEST 30% + 안내 화보 12초 + 유튜브 광고 15초 + 사운드/BGM + 주얼리 전용 필터)
-  let slideOpts = { ver: 9, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
+  let slideOpts = { ver: 13, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmRotateMin: 30, bgmTimeMood: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
   let excludedCats = null; // null이면 자동 주얼리 판별 사용, Set이면 사용자 맞춤 제외 품목
   let hiddenIds = new Set();
   let badImgSessionSet = new Set();
@@ -1672,6 +1701,28 @@
   let adPlayer = null;
   let bgmPlayer = null;
   let bgmVideoId = '';
+  let bgmPlaylist = [];
+  let bgmIdx = 0;
+  let bgmRotateTimer = null;
+  let bgmWatcherInterval = null;
+  let bgmLastSwitchTs = 0;
+  let bgmCurrentPeriod = ''; // 'morning' | 'afternoon' | 'all' | 'custom'
+  let bgmPendingSwitch = false;
+  let bgmAwaitingFadeIn = false;
+  let bgmFadeInFallbackTimer = null;
+  let bgmErrStreak = 0;
+
+  // 봉금리리 매장 시간대별·분위기별 자동 전환 BGM 리스트 (7가지 장르)
+  const DEFAULT_BGM_PLAYLIST = [
+    { id: 'Yym65c-KVpI', label: '비엔나 모닝 클래식 왈츠', mood: 'morning' },
+    { id: 'G6gRMc6v0mI', label: '산뜻한 보사노바 카페', mood: 'morning' },
+    { id: 'QA9FpizKFeU', label: '파리 부티크 프렌치 연주', mood: 'morning' },
+    { id: 'fSvi8PdwxhA', label: '호텔 로비 피아노·현악', mood: 'both' },
+    { id: 'OSFiM2Hxds0', label: '부드러운 재즈 기타', mood: 'afternoon' },
+    { id: 'nmZ1_rg9zG4', label: '클래식 첼로 명곡', mood: 'afternoon' },
+    { id: 'UNll41WfYyY', label: '파리 호텔 로비 재즈 피아노', mood: 'afternoon' }
+  ];
+  const KNOWN_BGM_LABELS = Object.fromEntries(DEFAULT_BGM_PLAYLIST.map(x => [x.id, x.label]));
   let userAudioUnlocked = false;
   let isAdPlaying = false;
   let pendingAdPlay = null;
@@ -1997,11 +2048,13 @@
       const saved = JSON.parse(localStorage.getItem('bgr_slide_opts') || 'null');
       if (saved) {
         Object.assign(slideOpts, saved);
-        if ((Number(saved.ver) || 0) < 8) {
+        if ((Number(saved.ver) || 0) < 13) {
           if (slideOpts.order === 'random') slideOpts.order = 'smart';
           if (Number(slideOpts.adEvery) > 0 && Number(slideOpts.adEvery) < 12) slideOpts.adEvery = 15;
-          slideOpts.adVolRatio = 0.5;
-          slideOpts.ver = 8;
+          if (!slideOpts.adVolRatio) slideOpts.adVolRatio = 0.5;
+          if (slideOpts.bgmRotateMin === undefined || slideOpts.bgmRotateMin === 60) slideOpts.bgmRotateMin = 30;
+          if (slideOpts.bgmTimeMood === undefined) slideOpts.bgmTimeMood = true;
+          slideOpts.ver = 13;
           localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
         }
       }
@@ -2012,6 +2065,8 @@
       if (!slideOpts.volume) slideOpts.volume = 55;
       if (!slideOpts.adVolRatio) slideOpts.adVolRatio = 0.5;
       if (slideOpts.lbEvery === undefined || slideOpts.lbEvery === null) slideOpts.lbEvery = 10;
+      if (slideOpts.bgmRotateMin === undefined || slideOpts.bgmRotateMin === null) slideOpts.bgmRotateMin = 30;
+      if (slideOpts.bgmTimeMood === undefined) slideOpts.bgmTimeMood = true;
       if (slideOpts.jewelryOnly === undefined) slideOpts.jewelryOnly = true;
       if (!slideOpts.photoFit) slideOpts.photoFit = 'smart';
       if (!slideOpts.order) slideOpts.order = 'smart';
@@ -2077,12 +2132,12 @@
 
     isVip = Boolean(data.isVip);
     currentVipPin = isVip ? vipPin : '';
-    // VIP 모드일 때는 VIP 전용 브랜드(모아·심플·제이슨, it[15] === 1)만 표시!
+    // VIP 모드일 때는 VIP 전용 상품(it[15] === 1)만 표시!
     allItems = isVip ? incomingItems.filter(it => Number(it[15]) === 1) : incomingItems;
     adItems = Array.isArray(data.ads) ? data.ads : [];
     lookbookItems = Array.isArray(data.lookbooks) ? data.lookbooks : [];
 
-    bgmVideoId = (settings && settings.bgmVideoId) || '';
+    setupBgmPlaylistFromSettings(settings);
     if (!localStorage.getItem('bgr_slide_opts')) {
       if (settings.slideSec) slideOpts.sec = settings.slideSec;
       if (settings.adSec) slideOpts.adSec = settings.adSec;
@@ -2252,7 +2307,6 @@
       addP('순금 판매 (3.75g)', prices.goldSell, prices.goldSellDiff);
       addP('순금 매입 (3.75g)', prices.goldBuy, prices.goldBuyDiff);
       addP('고금 매입', prices.oldGoldBuy, prices.oldGoldBuyDiff);
-      addP('은그래뉼 판매 (3.75g)', prices.silverSell, prices.silverSellDiff);
       if (prices.updatedAt) {
         parts.push(`<span class="t-item"><span class="t-name">기준 ${prices.updatedAt}</span></span>`);
       }
@@ -2378,7 +2432,7 @@
     if (filteredItems.length === 0) {
       $('statusEmpty').style.display = 'block';
       $('statusEmpty').textContent = isVip && allItems.length === 0
-        ? 'VIP 전용관(모아·심플·제이슨) 상품이 없습니다. 시트 [전시설정]의 VIP_제조사를 확인해 주세요.'
+        ? 'VIP 전용관 상품이 없습니다. 시트 [전시설정]의 VIP 항목을 확인해 주세요.'
         : '선택하신 조건의 제품이 없습니다.';
       $('loadMoreWrap').style.display = 'none';
       return;
@@ -2902,6 +2956,204 @@
     return slideOpts.soundMode !== 'mute';
   }
 
+  function getDayOfYear() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 86400000);
+  }
+
+  function getTimeMoodPeriod() {
+    return new Date().getHours() < 13 ? 'morning' : 'afternoon';
+  }
+
+  function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
+    const sheetIds = [];
+    if (st && Array.isArray(st.bgmVideoIds)) {
+      st.bgmVideoIds.forEach(id => {
+        const clean = String(id || '').trim();
+        if (clean && !sheetIds.includes(clean)) sheetIds.push(clean);
+      });
+    }
+    if (st && st.bgmVideoId) {
+      const single = String(st.bgmVideoId).trim();
+      if (single && !sheetIds.includes(single)) sheetIds.unshift(single);
+    }
+
+    let nextList = [];
+    let nextPeriod = 'custom';
+    if (sheetIds.length >= 2) {
+      // 시트에 2곡 이상 직접 등록한 경우 사용자 지정 목록을 자동 순환
+      nextList = sheetIds.map((id, idx) => ({
+        id,
+        label: KNOWN_BGM_LABELS[id] || `매장 맞춤 BGM ${idx + 1}`
+      }));
+    } else {
+      const useMood = slideOpts.bgmTimeMood !== false;
+      nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
+      const basePool = useMood
+        ? DEFAULT_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
+        : DEFAULT_BGM_PLAYLIST.slice();
+
+      const seen = new Set();
+      for (const item of basePool) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          nextList.push(item);
+        }
+      }
+      // 시트에 1곡이 지정되어 있고 목록에 없으면 함께 포함
+      if (sheetIds.length === 1 && !seen.has(sheetIds[0])) {
+        const sid = sheetIds[0];
+        nextList.push({ id: sid, label: KNOWN_BGM_LABELS[sid] || '시트 지정 매장 BGM' });
+      }
+    }
+
+    const prevSig = bgmPlaylist.map(x => x.id).join(',');
+    const nextSig = nextList.map(x => x.id).join(',');
+    const periodChanged = bgmCurrentPeriod && bgmCurrentPeriod !== nextPeriod;
+    bgmPlaylist = nextList;
+    bgmCurrentPeriod = nextPeriod;
+
+    if (prevSig !== nextSig || forceRebuild) {
+      const offset = getDayOfYear() + (nextPeriod === 'afternoon' ? 2 : 0);
+      bgmIdx = bgmPlaylist.length > 0 ? (offset % bgmPlaylist.length) : 0;
+    } else if (bgmIdx >= bgmPlaylist.length) {
+      bgmIdx = 0;
+    }
+    bgmVideoId = bgmPlaylist[bgmIdx] ? bgmPlaylist[bgmIdx].id : '';
+    updateBgmLabelUi();
+    return periodChanged;
+  }
+
+  function getCurrentBgmItem() {
+    return bgmPlaylist[bgmIdx] || (bgmVideoId ? { id: bgmVideoId, label: '매장 BGM' } : null);
+  }
+
+  function updateBgmLabelUi() {
+    const cur = getCurrentBgmItem();
+    const total = bgmPlaylist.length;
+    const moodPrefix = bgmCurrentPeriod === 'morning' ? '☀오전 · '
+      : bgmCurrentPeriod === 'afternoon' ? '🌙오후 · ' : '';
+    const text = cur ? `${moodPrefix}${cur.label} (${bgmIdx + 1}/${total})` : '재생 목록 없음';
+    const optEl = $('optCurrentBgm');
+    if (optEl) optEl.textContent = text;
+    const magNext = $('magNextBgmBtn');
+    if (magNext) magNext.textContent = cur ? `⏭ 다음 음악 · ${cur.label}` : '⏭ 다음 배경음악';
+  }
+
+  function startBgmWatcher() {
+    if (bgmWatcherInterval) return;
+    // 30초마다 주기 도달 및 오전->오후 시간대 전환 감시 (태블릿 절전·광고 중에도 누락 방지)
+    bgmWatcherInterval = setInterval(() => {
+      if (!isBgmEnabled() || !userAudioUnlocked) return;
+
+      // 1) 오전(~13시) -> 오후(13시~) 시간대 분위기 자동 전환 체크
+      if (slideOpts.bgmTimeMood !== false && (bgmCurrentPeriod === 'morning' || bgmCurrentPeriod === 'afternoon')) {
+        const nowPeriod = getTimeMoodPeriod();
+        if (nowPeriod !== bgmCurrentPeriod) {
+          setupBgmPlaylistFromSettings(settings, true);
+          if (isAdPlaying) {
+            bgmPendingSwitch = true;
+          } else {
+            loadCurrentBgmSmooth(false, nowPeriod === 'afternoon' ? '🌙 오후 차분한 라운지 음악으로 자동 전환' : '☀ 오전 산뜻한 음악으로 자동 전환');
+          }
+          return;
+        }
+      }
+
+      // 2) 설정된 주기(기본 30분) 경과 시 다음 음악으로 자동 전환
+      const mins = Number(slideOpts.bgmRotateMin);
+      if (mins > 0 && bgmPlaylist.length >= 2 && bgmLastSwitchTs > 0) {
+        if ((Date.now() - bgmLastSwitchTs) >= mins * 60 * 1000) {
+          if (isAdPlaying) {
+            bgmPendingSwitch = true;
+          } else {
+            switchToNextBgm(false);
+          }
+        }
+      }
+    }, 30000);
+  }
+
+  function scheduleBgmAutoRotate() {
+    clearTimeout(bgmRotateTimer);
+    bgmRotateTimer = null;
+    startBgmWatcher();
+    if (!bgmLastSwitchTs) bgmLastSwitchTs = Date.now();
+    const mins = Number(slideOpts.bgmRotateMin);
+    if (!mins || mins <= 0 || bgmPlaylist.length < 2 || !isBgmEnabled()) return;
+    bgmRotateTimer = setTimeout(() => {
+      if (!isBgmEnabled() || !userAudioUnlocked) return;
+      if (isAdPlaying) {
+        bgmPendingSwitch = true;
+        return;
+      }
+      switchToNextBgm(false);
+    }, mins * 60 * 1000);
+  }
+
+  function fadeInBgmNow(playerInstance) {
+    clearTimeout(bgmFadeInFallbackTimer);
+    bgmAwaitingFadeIn = false;
+    if (!shouldPlayBgmNow() || !playerInstance) return;
+    try {
+      playerInstance.unMute();
+      fadePlayerVol(playerInstance, getBgmTargetVol(), 1200, 'bgm');
+    } catch (_) {}
+  }
+
+  function loadCurrentBgmSmooth(fromUser = false, toastMsg = '') {
+    bgmPendingSwitch = false;
+    bgmLastSwitchTs = Date.now();
+    updateBgmLabelUi();
+    if (toastMsg) showToast(toastMsg);
+
+    if (!ytApiReady || !shouldPlayBgmNow()) {
+      scheduleBgmAutoRotate();
+      return;
+    }
+
+    if (bgmPlayer && typeof bgmPlayer.loadVideoById === 'function') {
+      fadePlayerVol(bgmPlayer, 0, fromUser ? 350 : 850, 'bgm', () => {
+        if (!shouldPlayBgmNow()) return;
+        try {
+          bgmAwaitingFadeIn = true;
+          bgmPlayer.unMute();
+          bgmPlayer.setVolume(0);
+          bgmPlayer.loadVideoById(bgmVideoId);
+          clearTimeout(bgmFadeInFallbackTimer);
+          bgmFadeInFallbackTimer = setTimeout(() => {
+            if (bgmAwaitingFadeIn) fadeInBgmNow(bgmPlayer);
+          }, 1800);
+        } catch (_) {}
+      });
+    } else {
+      syncBgmPlayback(true);
+    }
+    scheduleBgmAutoRotate();
+  }
+
+  function switchToNextBgm(fromUser = false) {
+    if (bgmPlaylist.length === 0) return;
+    bgmIdx = (bgmIdx + 1) % bgmPlaylist.length;
+    const nextItem = bgmPlaylist[bgmIdx];
+    bgmVideoId = nextItem.id;
+
+    if (fromUser) {
+      userAudioUnlocked = true;
+      if (slideOpts.soundMode !== 'all') {
+        slideOpts.soundMode = 'all';
+        localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+      }
+      updateSoundButtons();
+    }
+
+    const msg = fromUser
+      ? `🎵 다음 배경음악 (${bgmIdx + 1}/${bgmPlaylist.length}): ${nextItem.label}`
+      : `🎵 배경음악 자동 전환: ${nextItem.label}`;
+    loadCurrentBgmSmooth(fromUser, msg);
+  }
+
   function isBgmEnabled() {
     return Boolean(
       slideOpts.soundMode === 'all' &&
@@ -2923,6 +3175,11 @@
     $('slideSoundBtn').textContent = label;
     $('magSoundBtn').textContent = label;
 
+    const showNext = Boolean(bgmPlaylist.length > 1 && slideOpts.soundMode === 'all' && !singleMode.active);
+    $('slideNextBgmBtn').style.display = showNext ? 'inline-flex' : 'none';
+    $('magNextBgmBtn').style.display = showNext ? 'flex' : 'none';
+    updateBgmLabelUi();
+
     const needBanner = Boolean(
       isSoundAllowed() && !userAudioUnlocked &&
       !singleMode.active &&
@@ -2936,10 +3193,14 @@
       userAudioUnlocked = true;
       updateSoundButtons();
       if (!quiet && isSoundAllowed()) {
-        showToast(slideOpts.soundMode === 'all' ? '🎵 매장 배경음악과 광고 소리가 켜졌습니다.' : '🔊 유튜브 광고 소리가 켜졌습니다.');
+        const cur = getCurrentBgmItem();
+        showToast(slideOpts.soundMode === 'all'
+          ? `🎵 매장 배경음악 시작${cur ? ' · ' + cur.label : ''}`
+          : '🔊 유튜브 광고 소리가 켜졌습니다.');
       }
     }
     applyLiveAudioStates();
+    scheduleBgmAutoRotate();
   }
 
   function getBgmTargetVol() {
@@ -3003,6 +3264,7 @@
     const bgmVol = getBgmTargetVol();
 
     if (!shouldPlayBgmNow()) {
+      if (!isAdPlaying) { clearTimeout(bgmRotateTimer); bgmRotateTimer = null; }
       if (bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
         if (smooth) {
           fadePlayerVol(bgmPlayer, 0, 900, 'bgm', () => {
@@ -3017,7 +3279,15 @@
       return;
     }
 
+    // 광고 재생 중 자동 전환 시점이 지났다면 광고 종료 직후 바로 새 곡으로 전환
+    if (bgmPendingSwitch && bgmPlayer && typeof bgmPlayer.loadVideoById === 'function') {
+      const cur = getCurrentBgmItem();
+      loadCurrentBgmSmooth(false, cur ? `🎵 배경음악 자동 전환: ${cur.label}` : '');
+      return;
+    }
+
     if (!bgmPlayer) {
+      bgmLastSwitchTs = Date.now();
       bgmPlayer = new YT.Player('bgmPlayerHost', {
         width: '220',
         height: '140',
@@ -3026,8 +3296,6 @@
           autoplay: 1,
           mute: 0,
           controls: 0,
-          loop: 1,
-          playlist: bgmVideoId,
           playsinline: 1,
           rel: 0
         },
@@ -3039,14 +3307,28 @@
                 e.target.unMute();
                 e.target.playVideo();
                 fadePlayerVol(e.target, getBgmTargetVol(), 1400, 'bgm');
+                scheduleBgmAutoRotate();
               } else {
                 e.target.pauseVideo();
               }
             } catch (_) {}
           },
           onStateChange: e => {
-            if (e.data === YT.PlayerState.ENDED && shouldPlayBgmNow()) {
-              try { e.target.playVideo(); } catch (_) {}
+            if (e.data === YT.PlayerState.PLAYING) {
+              bgmErrStreak = 0;
+              if (bgmAwaitingFadeIn) fadeInBgmNow(e.target);
+            } else if (e.data === YT.PlayerState.ENDED && shouldPlayBgmNow()) {
+              if (bgmPlaylist.length > 1) {
+                switchToNextBgm(false);
+              } else {
+                try { e.target.playVideo(); } catch (_) {}
+              }
+            }
+          },
+          onError: () => {
+            if (bgmPlaylist.length > 1 && bgmErrStreak < bgmPlaylist.length) {
+              bgmErrStreak++;
+              setTimeout(() => switchToNextBgm(false), 600);
             }
           }
         }
@@ -3062,6 +3344,7 @@
           bgmPlayer.setVolume(bgmVol);
           bgmPlayer.playVideo();
         }
+        if (!bgmRotateTimer) scheduleBgmAutoRotate();
       } catch (_) {}
     }
   }
@@ -3739,6 +4022,9 @@
 
   $('slideSoundBtn').onclick = e => { e.stopPropagation(); cycleSoundButton(); };
   $('magSoundBtn').onclick = cycleSoundButton;
+  $('slideNextBgmBtn').onclick = e => { e.stopPropagation(); switchToNextBgm(true); };
+  $('magNextBgmBtn').onclick = () => switchToNextBgm(true);
+  $('optNextBgmBtn').onclick = () => switchToNextBgm(true);
   $('soundUnlockBanner').onclick = e => { e.stopPropagation(); unlockAudioAndApply(false); };
 
   // 첫 화면 터치 시 사운드 자동 해제 (브라우저 자동재생 정책 대응)
@@ -3969,6 +4255,9 @@
     $('optAdEvery').value = String(slideOpts.adEvery !== undefined ? slideOpts.adEvery : 6);
     $('optSoundMode').value = slideOpts.soundMode || 'all';
     $('optVolume').value = String(slideOpts.volume || 55);
+    $('optBgmRotate').value = String(slideOpts.bgmRotateMin !== undefined ? slideOpts.bgmRotateMin : 30);
+    $('optBgmTimeMood').checked = slideOpts.bgmTimeMood !== false;
+    updateBgmLabelUi();
     $('optAdVolRatio').value = String(slideOpts.adVolRatio || 0.5);
     $('optLbEvery').value = String(slideOpts.lbEvery !== undefined ? slideOpts.lbEvery : 10);
     $('optOrder').value = slideOpts.order || 'smart';
@@ -3997,9 +4286,12 @@
     slideOpts.adEvery = Number($('optAdEvery').value);
     slideOpts.soundMode = $('optSoundMode').value;
     slideOpts.volume = Number($('optVolume').value) || 55;
+    const prevTimeMood = slideOpts.bgmTimeMood !== false;
+    slideOpts.bgmRotateMin = Number($('optBgmRotate').value);
+    slideOpts.bgmTimeMood = $('optBgmTimeMood').checked;
     slideOpts.adVolRatio = Number($('optAdVolRatio').value) || 0.5;
     slideOpts.lbEvery = Number($('optLbEvery').value);
-    slideOpts.ver = 9;
+    slideOpts.ver = 13;
     slideOpts.order = $('optOrder').value;
     slideOpts.cat = $('optCat').value;
     slideOpts.filter = $('optFilter').value;
@@ -4023,7 +4315,13 @@
     applySettingsToUi();
     $('optModal').classList.remove('open');
     userAudioUnlocked = true;
-    applyLiveAudioStates();
+    if (prevTimeMood !== slideOpts.bgmTimeMood) {
+      setupBgmPlaylistFromSettings(settings, true);
+      loadCurrentBgmSmooth(true);
+    } else {
+      applyLiveAudioStates();
+      scheduleBgmAutoRotate();
+    }
     if ($('slideshowView').classList.contains('active')) startSlideshow();
     showToast('설정이 적용되었습니다.');
   };
@@ -4084,7 +4382,7 @@
       resetCatalogFiltersState();
       await fetchCatalog(pin, false);
       $('vipModal').classList.remove('open');
-      showToast(`★ VIP 전용관(모아·심플·제이슨 ${allItems.length}점)이 열렸습니다.`);
+      showToast(`★ VIP 전용관(${allItems.length}점)이 열렸습니다.`);
       if ($('slideshowView').classList.contains('active')) startSlideshow();
     } catch (err) {
       $('vipErr').textContent = err.message;
