@@ -1033,3 +1033,27 @@ body.vip-active .menu-item-btn.vip-only { display: flex; }
   z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 92vw; text-align: center;
 }
 .toast.show { opacity: 1; }
+
+/* ==================== v16: 슬라이드 이전/다음 버튼 & 방금 본 제품 맨 위 강조 ==================== */
+.slide-nav-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px;
+}
+.slide-nav-btn {
+  min-width: 128px; justify-content: center;
+  border-color: rgba(239,168,164,0.48);
+  background: rgba(28,22,20,0.82);
+}
+.slide-nav-btn:active { transform: scale(0.97); }
+.slide-nav-btn.nav-disabled {
+  opacity: 0.42; pointer-events: none;
+}
+.card.pinned-slide-card {
+  border: 2.5px solid var(--pink);
+  box-shadow: 0 10px 28px rgba(200,109,105,0.26), 0 0 0 3px rgba(239,168,164,0.24);
+  background: linear-gradient(180deg, #fffaf9 0%, #ffffff 100%);
+}
+.badge-pinned {
+  background: linear-gradient(135deg, #c86d69, #9f4643);
+  color: #fff; border: 1px solid rgba(255,235,233,0.65);
+  box-shadow: 0 2px 10px rgba(200,109,105,0.4);
+}

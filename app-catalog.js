@@ -106,6 +106,19 @@ function applyFilters() {
   }
 
   res.sort((a, b) => (b[12] || '').localeCompare(a[12] || '') || Number(b[0]) - Number(a[0]));
+
+  // 슬라이드쇼에서 화면을 눌러 이동한 경우, 방금 보던 제품을 목록 1번째로 고정 배치
+  if (pinnedSlideItemId) {
+    const pIdx = res.findIndex(x => String(x[0]) === pinnedSlideItemId);
+    if (pIdx > 0) {
+      const [found] = res.splice(pIdx, 1);
+      res.unshift(found);
+    } else if (pIdx === -1) {
+      const exact = allItems.find(x => String(x[0]) === pinnedSlideItemId && !hiddenIds.has(String(x[0])));
+      if (exact) res.unshift(exact);
+    }
+  }
+
   filteredItems = res;
   renderedCount = 0;
   $('grid').innerHTML = '';
@@ -132,11 +145,13 @@ function renderMore() {
 
   for (let i = renderedCount; i < end; i++) {
     const it = filteredItems[i];
+    const isPinnedFirst = Boolean(pinnedSlideItemId && i === 0 && String(it[0]) === pinnedSlideItemId);
     const card = document.createElement('article');
-    card.className = 'card';
+    card.className = isPinnedFirst ? 'card pinned-slide-card' : 'card';
     card.onclick = () => openDetail(it);
 
     const badges = [];
+    if (isPinnedFirst) badges.push('<span class="badge badge-pinned">✨ 방금 본 제품</span>');
     if (it[9]) badges.push(renderNewBadge(false));
     if (it[10]) badges.push(renderBestBadge(false));
     if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');

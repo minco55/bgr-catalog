@@ -1,9 +1,9 @@
-const APP_CACHE = 'bgr-app-v16';
+const APP_CACHE = 'bgr-app-v17';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
-  './', './index.html', './style.css?v=15',
-  './app-core.js?v=15', './app-api.js?v=15', './app-catalog.js?v=15',
-  './app-audio.js?v=15', './app-slideshow.js?v=15', './app-vip.js?v=15',
+  './', './index.html', './style.css?v=16',
+  './app-core.js?v=16', './app-api.js?v=16', './app-catalog.js?v=16',
+  './app-audio.js?v=16', './app-slideshow.js?v=16', './app-vip.js?v=16',
   './manifest.json', './icon-512.png',
   './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];

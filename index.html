@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=15">
+  <link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 
@@ -62,11 +62,15 @@
         <div id="slideDon" class="slide-don"></div>
         <div id="slideMeta" class="slide-meta"></div>
         <div id="slideGemTags" class="badge-row"></div>
+        <div class="slide-nav-row">
+          <button id="slidePrevBtn" class="glass-btn slide-nav-btn" type="button" title="방금 지나간 제품 다시 보기">◀ 이전 제품</button>
+          <button id="slideNextBtn" class="glass-btn slide-nav-btn" type="button" title="다음 제품 보기">다음 제품 ▸</button>
+        </div>
         <div class="slide-actions-inline">
           <button id="slidePhoneQrBtn" class="glass-btn" type="button">📱 내 폰으로 이 제품 보기</button>
           <button id="slideHideBtn" class="glass-btn btn-hide-item" style="display:none;" type="button">🚫 태그·비제품 숨기기</button>
         </div>
-        <div class="slide-hint">화면을 터치하면 잡지처럼 카탈로그를 직접 보실 수 있습니다</div>
+        <div class="slide-hint">화면을 터치하면 이 제품이 카탈로그 맨 위에 표시됩니다 · 좌우로 밀어 이전/다음 제품</div>
       </div>
     </div>
 
@@ -84,6 +88,9 @@
             <p id="ilAddr"></p>
             <p id="ilHours"></p>
             <p id="ilPhone"></p>
+            <div style="margin-top:8px;">
+              <button id="ilPrevBtn" class="glass-btn" type="button">◀ 방금 본 제품 다시 보기</button>
+            </div>
             <div id="ilKakaoWrap" class="interlude-qr-row">
               <div id="ilKakaoQr" class="interlude-qr-box"></div>
               <div>
@@ -113,7 +120,10 @@
           <div id="adTitleText" class="ad-title"></div>
           <div class="ad-sub-hint">화면을 터치하면 봉금리리 카탈로그를 직접 보실 수 있습니다</div>
         </div>
-        <button id="adSkipBtn" class="glass-btn gold" type="button">다음 제품 보기 ▸</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="adPrevBtn" class="glass-btn" type="button">◀ 방금 본 제품</button>
+          <button id="adSkipBtn" class="glass-btn gold" type="button">다음 제품 보기 ▸</button>
+        </div>
       </div>
     </div>
 
@@ -130,8 +140,11 @@
           <span class="lb-kicker">BONGGEUMRIRI · LOOKBOOK</span>
           <h2 id="lbTitle" class="lb-title"></h2>
           <p id="lbSub" class="lb-sub"></p>
+          <div style="margin-top:6px;">
+            <button id="lbPrevBtn" class="glass-btn" type="button">◀ 방금 본 제품 다시 보기</button>
+          </div>
           <div style="margin-top:8px;font-size:14.5px;color:#cfc5b7;border-top:1px solid rgba(229,202,143,0.22);padding-top:12px;">
-            화면을 터치하면 전체 카탈로그를 직접 보실 수 있습니다
+            화면을 터치하면 카탈로그를 직접 보실 수 있습니다
           </div>
         </div>
       </div>
@@ -625,11 +638,11 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=15"></script>
-  <script src="./app-api.js?v=15"></script>
-  <script src="./app-catalog.js?v=15"></script>
-  <script src="./app-audio.js?v=15"></script>
-  <script src="./app-slideshow.js?v=15"></script>
-  <script src="./app-vip.js?v=15"></script>
+  <script src="./app-core.js?v=16"></script>
+  <script src="./app-api.js?v=16"></script>
+  <script src="./app-catalog.js?v=16"></script>
+  <script src="./app-audio.js?v=16"></script>
+  <script src="./app-slideshow.js?v=16"></script>
+  <script src="./app-vip.js?v=16"></script>
 </body>
 </html>

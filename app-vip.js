@@ -50,6 +50,7 @@ function updateVipUi() {
 }
 
 function resetCatalogFiltersState() {
+  pinnedSlideItemId = '';
   selCat = '';
   onlyNew = false;
   onlyBest = false;
@@ -258,8 +259,46 @@ $('interludeCard').onclick = stopSlideshow;
 $('lookbookCard').onclick = stopSlideshow;
 $('openCompareBtn').onclick = openCompareModal;
 $('adTouchShield').onclick = stopSlideshow;
-$('adSkipBtn').onclick = e => { e.stopPropagation(); showNextSlide(); };
+$('adSkipBtn').onclick = e => { e.stopPropagation(); showNextProductManual(); };
+$('slidePrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
+$('slideNextBtn').onclick = e => { e.stopPropagation(); showNextProductManual(); };
+$('adPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
+$('ilPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
+$('lbPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
 $('enterMagBtn').onclick = stopSlideshow;
+
+// 슬라이드쇼 좌우 스와이프(밀기)로 이전/다음 제품 이동 (태블릿 터치 지원)
+(function bindSlideshowSwipe() {
+  const sv = $('slideshowView');
+  let sx = 0, sy = 0, tracking = false;
+  sv.addEventListener('touchstart', e => {
+    if (!sv.classList.contains('active') || e.touches.length !== 1) return;
+    if (e.target.closest('button, #slideLogoHold')) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  sv.addEventListener('touchend', e => {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      slideSwipeSuppressClick = true;
+      setTimeout(() => { slideSwipeSuppressClick = false; }, 320);
+      if (dx > 0) showPrevSlide();
+      else showNextProductManual();
+    }
+  }, { passive: true });
+})();
+
+// 키보드 좌우 화살표 지원 (PC·리모컨)
+window.addEventListener('keydown', e => {
+  if (!$('slideshowView').classList.contains('active')) return;
+  if (document.querySelector('.overlay.open')) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showPrevSlide(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); showNextProductManual(); }
+});
 $('startSlideBtn').onclick = startSlideshow;
 $('wishBtn').onclick = openWishModal;
 $('kakaoBtn').onclick = openKakaoChannelModal;
@@ -280,6 +319,7 @@ $('closeFilterBtn').onclick = () => {
   updateFilterBtnBadge();
 };
 $('resetFilterBtn').onclick = () => {
+  pinnedSlideItemId = '';
   resetCatalogFiltersState();
   populateCategoriesAndGems();
   applyFilters();
@@ -451,14 +491,16 @@ $('clearWishBtn').onclick = () => {
 $('catTabs').onclick = e => {
   const btn = e.target.closest('.cat-tab');
   if (!btn) return;
+  pinnedSlideItemId = '';
   selCat = btn.dataset.cat;
   $('catTabs').querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === btn));
   applyFilters();
 };
-$('chipNew').onclick = () => { onlyNew = !onlyNew; $('chipNew').classList.toggle('active', onlyNew); applyFilters(); };
-$('chipBest').onclick = () => { onlyBest = !onlyBest; $('chipBest').classList.toggle('active', onlyBest); applyFilters(); };
+$('chipNew').onclick = () => { pinnedSlideItemId = ''; onlyNew = !onlyNew; $('chipNew').classList.toggle('active', onlyNew); applyFilters(); };
+$('chipBest').onclick = () => { pinnedSlideItemId = ''; onlyBest = !onlyBest; $('chipBest').classList.toggle('active', onlyBest); applyFilters(); };
 document.querySelectorAll('.m-chip').forEach(ch => {
   ch.onclick = () => {
+    pinnedSlideItemId = '';
     selMetal = selMetal === ch.dataset.m ? '' : ch.dataset.m;
     document.querySelectorAll('.m-chip').forEach(x => x.classList.toggle('active', x.dataset.m === selMetal));
     applyFilters();
@@ -466,15 +508,16 @@ document.querySelectorAll('.m-chip').forEach(ch => {
 });
 document.querySelectorAll('.w-chip').forEach(ch => {
   ch.onclick = () => {
+    pinnedSlideItemId = '';
     weightRange = weightRange === ch.dataset.w ? '' : ch.dataset.w;
     document.querySelectorAll('.w-chip').forEach(x => x.classList.toggle('active', x.dataset.w === weightRange));
     applyFilters();
   };
 });
-$('gemSel').onchange = () => { selGem = $('gemSel').value; applyFilters(); };
-$('chkOrderable').onchange = () => { includeOrderable = $('chkOrderable').checked; applyFilters(); };
+$('gemSel').onchange = () => { pinnedSlideItemId = ''; selGem = $('gemSel').value; applyFilters(); };
+$('chkOrderable').onchange = () => { pinnedSlideItemId = ''; includeOrderable = $('chkOrderable').checked; applyFilters(); };
 let qTm = null;
-$('qInput').oninput = () => { clearTimeout(qTm); qTm = setTimeout(applyFilters, 140); };
+$('qInput').oninput = () => { pinnedSlideItemId = ''; clearTimeout(qTm); qTm = setTimeout(applyFilters, 140); };
 $('moreBtn').onclick = renderMore;
 
 document.querySelectorAll('[data-close]').forEach(b => {
