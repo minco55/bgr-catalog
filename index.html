@@ -176,6 +176,15 @@
     }
 
     .badge-order { background: linear-gradient(135deg, #475569, #2b3646); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .sold-date-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f3ede6; color: #7c4a2d; border: 1px solid #dfd0be;
+      border-radius: 999px; padding: 2px 9px;
+      font-size: calc(12.5px * var(--fs-scale)); font-weight: 700; white-space: nowrap;
+    }
+    .card-sold-date {
+      font-size: calc(12.5px * var(--fs-scale)); color: #8c5230; font-weight: 700; margin-top: 2px;
+    }
     .badge-vip { background: #12100e; color: var(--gold-light); border: 1.5px solid var(--gold); }
     .badge-gem-dark {
       background: rgba(239,168,164,0.16); color: #ffe7e5;
@@ -1764,6 +1773,20 @@
     return v > 0 ? `${Number(v.toFixed(2))}돈` : '';
   }
 
+  function fmtSoldDate(raw, short = false) {
+    const s = String(raw || '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    return short ? s.slice(2).replace(/-/g, '.') : s.replace(/-/g, '.');
+  }
+
+  function getSoldDateLabel(it, short = false) {
+    if (!it || it[3] > 0 || !it[16]) return '';
+    const mode = String((settings && settings.features && settings.features.soldDateMode) || 'ON').toUpperCase();
+    if (mode === 'OFF') return '';
+    if (mode === 'VIP' && !isVip) return '';
+    return fmtSoldDate(it[16], short);
+  }
+
   function fmtProductId(id) {
     return `NO. ${String(id || '').trim()}`;
   }
@@ -2213,7 +2236,7 @@
           ${donTxt ? `<div class="sp-don">${donTxt}</div>` : ''}
           <table class="spec-list">
             <tr><th>제품번호</th><td><strong>${escapeHtml(fmtProductId(it[0]))}</strong></td></tr>
-            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : '<strong>주문 제작 가능</strong>'}</td></tr>
+            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : `<strong>주문 제작 가능</strong>${getSoldDateLabel(it) ? ` <span class="sold-date-pill">최근 판매 ${escapeHtml(getSoldDateLabel(it))}</span>` : ''}`}</td></tr>
             <tr><th>금속구성</th><td>${escapeHtml(it[4] || '-')}</td></tr>
             <tr><th>스톤구성</th><td>${escapeHtml(it[6] || '-')}</td></tr>
             <tr><th>가격안내</th><td style="color:var(--burgundy);font-weight:700;">당일 시세 적용 · 카카오톡 또는 매장으로 문의해 주세요</td></tr>
@@ -2476,6 +2499,7 @@
             <span class="card-id">${escapeHtml(fmtProductId(it[0]))}</span>
           </div>
           ${donTxt ? `<div class="card-don">${donTxt}</div>` : ''}
+          ${getSoldDateLabel(it, true) ? `<div class="card-sold-date">판매완료 · ${escapeHtml(getSoldDateLabel(it, true))}</div>` : ''}
           <div class="card-metal">${escapeHtml(it[4] || it[6] || '')}</div>
           ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
         </div>
@@ -2503,7 +2527,7 @@
     const badges = [];
     if (it[9]) badges.push(renderNewBadge(true));
     if (it[10]) badges.push(renderBestBadge(true));
-    if (it[3] <= 0) badges.push('<span class="badge badge-lg badge-order">주문 제작 가능</span>');
+    if (it[3] <= 0) badges.push(`<span class="badge badge-lg badge-order">주문 제작 가능${getSoldDateLabel(it, true) ? ` · ${escapeHtml(getSoldDateLabel(it, true))} 판매` : ''}</span>`);
     if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
     (it[11] || []).forEach(t => badges.push(renderGemBadge(t, false)));
 
@@ -2518,7 +2542,7 @@
     if (showStaffBox) {
       const qrHtml = codes.length > 0
         ? `<div class="qr-cards">${codes.map(c => `<div class="qr-chip">${makeQrSvg(c, 3)}<strong>${escapeHtml(c)}</strong><span>젬프로 재고코드</span></div>`).join('')}</div>`
-        : `<div style="font-size:14.5px;color:#6e4e18;line-height:1.5;">${it[3] > 0 ? '등록된 4자리 재고 QR이 없습니다. (PC 탬퍼몽키에서 [재고·QR 동기화] 실행 또는 Code.gs 새 버전 배포 확인)' : '주문 제작 가능 상품 (매장 실물 재고 없음)'}</div>`;
+        : `<div style="font-size:14.5px;color:#6e4e18;line-height:1.5;">${it[3] > 0 ? '등록된 4자리 재고 QR이 없습니다. (PC 탬퍼몽키에서 [재고·QR 동기화] 실행 또는 Code.gs 새 버전 배포 확인)' : `주문 제작 가능 상품 (매장 실물 재고 없음${getSoldDateLabel(it) ? ` · 최근 판매일: <strong>${escapeHtml(getSoldDateLabel(it))}</strong>` : ''})`}</div>`;
       const vipCtrlBtns = isVip ? `
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="forcePhotoBtn" class="btn" style="padding:5px 11px;min-height:36px;font-size:13px;" type="button">↻ 사진 갱신</button>
@@ -2554,7 +2578,7 @@
           ${donTxt ? `<div class="detail-don-big">${donTxt}</div>` : '<div style="height:8px;"></div>'}
           <table class="spec-list">
             <tr><th>제품번호</th><td><strong>${escapeHtml(fmtProductId(it[0]))}</strong></td></tr>
-            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : '<strong>주문 제작 가능</strong>'}</td></tr>
+            <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유 (즉시 확인 가능)</strong>' : `<strong>주문 제작 가능</strong>${getSoldDateLabel(it) ? ` <span class="sold-date-pill">최근 판매 ${escapeHtml(getSoldDateLabel(it))}</span>` : ''}`}</td></tr>
             <tr><th>금속구성</th><td>${escapeHtml(it[4] || '-')}</td></tr>
             <tr><th>스톤구성</th><td>${escapeHtml(it[6] || '-')}</td></tr>
             <tr><th>가격안내</th><td style="color:var(--burgundy);font-weight:700;">당일 시세 적용 · 매장 직원에게 문의해 주세요</td></tr>
@@ -2704,7 +2728,7 @@
             ${items.length >= 2 ? `<label class="wish-chk-wrap" title="비교할 제품 선택"><input class="wish-cmp-chk" type="checkbox" data-cmp="${escapeHtml(pid)}" ${checked ? 'checked' : ''}></label>` : ''}
             <img src="${escapeHtml(it[7])}" alt="" data-open-id="${escapeHtml(pid)}" style="cursor:pointer;">
             <div class="wish-info">
-              <div style="font-weight:800;font-size:18px;font-family:'Cinzel',serif;cursor:pointer;" data-open-id="${escapeHtml(pid)}">${escapeHtml(fmtProductId(pid))} ${it[3] <= 0 ? '<span class="badge badge-order" style="font-size:12px;padding:3px 9px;">주문가능</span>' : ''}</div>
+              <div style="font-weight:800;font-size:18px;font-family:'Cinzel',serif;cursor:pointer;" data-open-id="${escapeHtml(pid)}">${escapeHtml(fmtProductId(pid))} ${it[3] <= 0 ? `<span class="badge badge-order" style="font-size:12px;padding:3px 9px;">주문가능${getSoldDateLabel(it, true) ? ` · ${escapeHtml(getSoldDateLabel(it, true))} 판매` : ''}</span>` : ''}</div>
               <div style="font-size:15px;color:var(--muted);margin-top:3px;">${escapeHtml(it[2])} · ${fmtDon(it[5]) || '중량 문의'}${loc}</div>
               ${vipQr}
             </div>
@@ -2797,7 +2821,7 @@
                 </div>
                 <table class="spec-list" style="font-size:15.5px;">
                   <tr><th>종류</th><td>${escapeHtml(it[2] || '-')}</td></tr>
-                  <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유</strong>' : '<strong>주문 제작</strong>'}</td></tr>
+                  <tr><th>상태</th><td>${it[3] > 0 ? '<strong style="color:#15803d;">매장 보유</strong>' : `<strong>주문 제작</strong>${getSoldDateLabel(it, true) ? ` <span class="sold-date-pill">${escapeHtml(getSoldDateLabel(it, true))} 판매</span>` : ''}`}</td></tr>
                   <tr><th>금속</th><td>${escapeHtml(it[4] || '-')}</td></tr>
                   <tr><th>스톤</th><td>${escapeHtml(it[6] || '-')}</td></tr>
                   ${isVip && it[14] ? `<tr><th>위치</th><td><strong>${escapeHtml(it[14])}</strong></td></tr>` : ''}
@@ -2837,7 +2861,7 @@
     const codes = Array.isArray(it[13]) ? it[13] : [];
     const qrHtml = codes.length > 0
       ? `<div class="sc-qr-row">${codes.map(c => `<div class="sc-qr-big">${makeQrSvg(c, 5)}<strong>${escapeHtml(c)}</strong><span>젬프로 재고 QR</span></div>`).join('')}</div>`
-      : `<div style="padding:14px 18px;border:1px dashed rgba(229,202,143,0.45);border-radius:14px;color:#e5ca8f;font-size:17px;">${it[3] > 0 ? '4자리 재고 코드 미등록 · 제품번호(ID)로 조회해 주세요' : '주문 제작 가능 상품 (매장 실물 재고 없음)'}</div>`;
+      : `<div style="padding:14px 18px;border:1px dashed rgba(229,202,143,0.45);border-radius:14px;color:#e5ca8f;font-size:17px;">${it[3] > 0 ? '4자리 재고 코드 미등록 · 제품번호(ID)로 조회해 주세요' : `주문 제작 가능 상품 (매장 실물 재고 없음${getSoldDateLabel(it) ? ` · 최근 판매 ${escapeHtml(getSoldDateLabel(it))}` : ''})`}</div>`;
 
     $('staffCardBody').innerHTML = `
       <div class="sc-photo-box">
