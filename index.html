@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2, user-scalable=yes, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0b0a">
+  <meta name="theme-color" content="#c86d69">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
@@ -28,6 +28,9 @@
       --gold: #b88d44;
       --gold-light: #e5ca8f;
       --gold-soft: #faf3e3;
+      --pink: #c86d69;
+      --pink-light: #efa8a4;
+      --pink-soft: #fdf0ef;
       --burgundy: #7c1d26;
       --burgundy-bright: #9e2430;
       --order-slate: #3b4a5e;
@@ -44,7 +47,7 @@
       font-size: calc(17px * var(--fs-scale));
       overscroll-behavior: none;
     }
-    .serif-kr { font-family: 'Gowun Batang', serif; }
+    .serif-kr { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
     .serif-en { font-family: 'Cinzel', 'Cormorant Garamond', serif; }
 
     /* ==================== 럭셔리 인라인 브랜드 로고 ==================== */
@@ -60,7 +63,7 @@
     .interlude-ci-img {
       width: 100%; max-width: 280px; height: auto; display: block;
       margin: 0 auto 14px;
-      filter: drop-shadow(0 8px 24px rgba(229,202,143,0.22));
+      filter: drop-shadow(0 10px 28px rgba(239,168,164,0.34));
     }
 
     /* ==================== VIP 모드 확실한 시각 구분 (슬라이드 + 매거진) ==================== */
@@ -89,8 +92,8 @@
     body.vip-active .mag-header { border-bottom: 2px solid #d4af37; }
     .brand-wordmark { display: flex; flex-direction: column; line-height: 1.08; }
     .brand-wordmark .kr {
-      font-family: 'Gowun Batang', serif; font-weight: 700;
-      font-size: calc(21px * var(--fs-scale)); letter-spacing: 5px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; font-weight: 800;
+      font-size: calc(21px * var(--fs-scale)); letter-spacing: 1.5px;
     }
     .brand-wordmark .en {
       font-family: 'Cinzel', serif; font-size: 10.5px; letter-spacing: 2.6px;
@@ -113,26 +116,90 @@
     .badge-lg {
       padding: 9px 20px; font-size: calc(17.5px * var(--fs-scale)); letter-spacing: 0.8px;
     }
-    .badge-new { background: linear-gradient(135deg, #9e2430, #7c1d26); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
-    .badge-best { background: linear-gradient(135deg, #cfa252, #a87b2d); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    /* 반짝반짝 빛나는 NEW · BEST 하이주얼리 배지 */
+    .badge-new, .badge-best {
+      position: relative; overflow: hidden; isolation: isolate;
+    }
+    .badge-new {
+      background: linear-gradient(135deg, #d93848 0%, #a31d2c 55%, #d93848 100%);
+      color: #fff; border: 1px solid rgba(255,220,224,0.62);
+      animation: newPulseGlow 2.4s ease-in-out infinite;
+    }
+    .badge-best {
+      background: linear-gradient(135deg, #e7c26d 0%, #b88424 52%, #e7c26d 100%);
+      color: #fff; border: 1px solid rgba(255,246,214,0.72);
+      text-shadow: 0 1px 3px rgba(70,40,0,0.45);
+      animation: bestPulseGlow 2.4s ease-in-out infinite;
+    }
+    .badge-new::after, .badge-best::after {
+      content: ''; position: absolute; top: -40%; left: -75%; width: 46%; height: 180%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.72) 50%, transparent 100%);
+      transform: skewX(-22deg); pointer-events: none;
+      animation: badgeShimmer 2.5s ease-in-out infinite;
+    }
+    .badge-best::after { animation-delay: 0.75s; }
+    .sparkle-star {
+      display: inline-block;
+      animation: starTwinkle 1.6s ease-in-out infinite;
+    }
+    @keyframes badgeShimmer {
+      0%, 15% { left: -75%; opacity: 0; }
+      25% { opacity: 1; }
+      60% { left: 135%; opacity: 0.95; }
+      65%, 100% { left: 135%; opacity: 0; }
+    }
+    @keyframes newPulseGlow {
+      0%, 100% { box-shadow: 0 3px 12px rgba(217,56,72,0.42), 0 0 8px rgba(255,155,165,0.28); }
+      50% { box-shadow: 0 4px 20px rgba(235,70,88,0.8), 0 0 18px rgba(255,190,198,0.65); }
+    }
+    @keyframes bestPulseGlow {
+      0%, 100% { box-shadow: 0 3px 12px rgba(212,163,62,0.48), 0 0 8px rgba(255,232,160,0.32); }
+      50% { box-shadow: 0 4px 22px rgba(235,190,82,0.88), 0 0 20px rgba(255,244,196,0.72); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; filter: drop-shadow(0 0 2px #fff); }
+      50% { transform: scale(1.28) rotate(16deg); opacity: 1; filter: drop-shadow(0 0 7px #fff); }
+    }
+
     .badge-order { background: linear-gradient(135deg, #475569, #2b3646); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
     .badge-vip { background: #12100e; color: var(--gold-light); border: 1.5px solid var(--gold); }
     .badge-gem-dark {
-      background: rgba(229,202,143,0.14); color: var(--gold-light);
-      border: 1px solid rgba(229,202,143,0.4); font-weight: 700;
+      background: rgba(239,168,164,0.16); color: #ffe7e5;
+      border: 1px solid rgba(239,168,164,0.52); font-weight: 700;
+    }
+    .badge-gem-dark.special-gem {
+      background: linear-gradient(135deg, rgba(210,235,255,0.24), rgba(239,168,164,0.24));
+      color: #ffffff; border: 1.5px solid rgba(210,238,255,0.75);
+      box-shadow: 0 2px 12px rgba(170,220,255,0.24);
     }
     .badge-gem-light {
-      background: var(--gold-soft); color: #6e4e18;
-      border: 1px solid #dec79a; font-weight: 700; box-shadow: none;
+      background: var(--pink-soft); color: #8c3734;
+      border: 1px solid #eabcb9; font-weight: 700; box-shadow: none;
+    }
+    .badge-gem-light.special-gem {
+      background: linear-gradient(135deg, #eef6ff, #fdf0ef);
+      color: #1e4268; border: 1.5px solid #9dc3e8; font-weight: 800;
     }
 
-    /* ==================== 1. 슬라이드쇼 전시 화면 (사진 대형화 + 럭셔리 다크) ==================== */
+    /* ==================== 1. 슬라이드쇼 전시 화면 (하단 시세와 완전 분리 · 가림 0%) ==================== */
+    body.in-slideshow {
+      display: flex; flex-direction: column;
+      height: 100vh; height: 100dvh; overflow: hidden;
+      background: #0d0b0a;
+    }
+    body.in-slideshow #magazineView { display: none; }
     #slideshowView {
-      position: fixed; inset: 0 0 var(--ticker-h) 0; z-index: 30;
+      position: relative; z-index: 30;
       background: radial-gradient(circle at 30% 48%, #211c18 0%, #0d0b0a 72%);
       color: #f9f6f0; display: none; flex-direction: column; overflow: hidden;
     }
-    #slideshowView.active { display: flex; }
+    body.in-slideshow #slideshowView.active {
+      display: flex; flex: 1 1 0%; min-height: 0; width: 100%;
+    }
+    body.in-slideshow .ticker-bar {
+      position: relative; left: auto; right: auto; bottom: auto;
+      flex: 0 0 var(--ticker-h); width: 100%; z-index: 35;
+    }
 
     .slide-top {
       position: absolute; top: 0; left: 0; right: 0; z-index: 12;
@@ -141,11 +208,11 @@
     }
     .slide-top > * { pointer-events: auto; }
     .slide-brand-pill {
-      background: rgba(13,11,10,0.68); backdrop-filter: blur(10px);
-      border: 1px solid rgba(229,202,143,0.28); border-radius: 14px;
-      padding: 7px 18px 7px 12px; color: #f9f6f0;
+      background: rgba(18,13,13,0.72); backdrop-filter: blur(10px);
+      border: 1px solid rgba(239,168,164,0.42); border-radius: 14px;
+      padding: 7px 18px 7px 12px; color: #fff7f6;
     }
-    .slide-brand-pill .en { color: var(--gold-light); }
+    .slide-brand-pill .en { color: var(--pink-light); font-weight: 600; }
     .slide-top-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .glass-btn {
       background: rgba(18,15,13,0.72); color: #f6efe6; backdrop-filter: blur(10px);
@@ -160,7 +227,8 @@
 
     /* 사진 비중 대폭 확대 (1.75fr : 1fr) */
     .slide-stage {
-      flex: 1; display: grid; grid-template-columns: 1.75fr 1fr;
+      flex: 1 1 0%; min-height: 0; height: 100%; overflow: hidden;
+      display: grid; grid-template-columns: 1.75fr 1fr;
       align-items: center; cursor: pointer; position: relative;
       transition: transform 1.2s ease;
     }
@@ -168,9 +236,9 @@
       .slide-stage { grid-template-columns: 1fr; grid-template-rows: 1.3fr 1fr; }
     }
     .slide-photo-box {
-      width: 100%; height: 100%; position: relative; overflow: hidden;
+      width: 100%; height: 100%; min-height: 0; position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      padding: 76px 14px 16px 22px;
+      padding: 74px 14px 16px 22px;
     }
     @media (max-width: 860px) { .slide-photo-box { padding: 76px 14px 8px; } }
     .slide-photo-frame {
@@ -250,8 +318,8 @@
     }
 
     .slide-info {
-      padding: 76px 32px 24px 18px; display: flex; flex-direction: column;
-      justify-content: center; gap: 16px;
+      padding: 74px 30px 18px 18px; display: flex; flex-direction: column;
+      justify-content: center; gap: 14px; min-height: 0; max-height: 100%; overflow-y: auto;
     }
     @media (max-width: 860px) { .slide-info { padding: 10px 20px 18px; gap: 10px; } }
     .slide-type {
@@ -284,16 +352,16 @@
     .interlude-card {
       position: absolute; inset: 0; z-index: 9; display: none;
       background:
-        radial-gradient(circle at 22% 50%, rgba(184,141,68,0.18) 0%, transparent 55%),
-        radial-gradient(circle at 82% 20%, rgba(124,29,38,0.22) 0%, transparent 50%),
-        linear-gradient(135deg, #110e0d 0%, #1c1614 55%, #0d0b0a 100%);
+        radial-gradient(circle at 24% 50%, rgba(216,132,128,0.26) 0%, transparent 56%),
+        radial-gradient(circle at 82% 20%, rgba(184,141,68,0.16) 0%, transparent 50%),
+        linear-gradient(135deg, #151010 0%, #211717 55%, #0f0c0c 100%);
       align-items: center; justify-content: center; padding: 56px 40px 28px; cursor: pointer;
     }
     .interlude-card.active { display: flex; animation: fadeIn 0.8s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .interlude-frame {
       max-width: 1080px; width: 100%;
-      border: 1.5px solid rgba(229,202,143,0.42); border-radius: 20px;
+      border: 1.5px solid rgba(239,168,164,0.46); border-radius: 20px;
       padding: 40px 48px; position: relative;
       background: rgba(15,12,11,0.72); box-shadow: 0 30px 80px rgba(0,0,0,0.65);
     }
@@ -317,7 +385,7 @@
     @media (max-width: 820px) { .interlude-crest-col { border-right: none; border-bottom: 1px solid rgba(229,202,143,0.22); padding-bottom: 22px; } }
     .interlude-crest-svg { width: 112px; height: 112px; margin-bottom: 18px; }
     .interlude-brand-kr {
-      font-family: 'Gowun Batang', serif; font-size: clamp(36px, 4vw, 52px);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; font-size: clamp(36px, 4vw, 52px);
       font-weight: 700; letter-spacing: 12px; color: #fff; margin: 0 0 8px 12px;
     }
     .interlude-brand-en {
@@ -326,11 +394,11 @@
     }
     .interlude-heritage {
       display: inline-block; padding: 6px 18px; border-radius: 999px;
-      border: 1px solid rgba(229,202,143,0.4); color: var(--gold-light);
+      border: 1px solid rgba(239,168,164,0.48); color: var(--pink-light);
       font-size: calc(15px * var(--fs-scale)); letter-spacing: 2px;
     }
     .interlude-info h2 {
-      font-family: 'Gowun Batang', serif; font-size: calc(25px * var(--fs-scale));
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; font-size: calc(25px * var(--fs-scale));
       color: var(--gold-light); margin: 0 0 16px; font-weight: 700; line-height: 1.4;
     }
     .interlude-info p {
@@ -407,7 +475,7 @@
       font-size: calc(13px * var(--fs-scale)); font-weight: 700; letter-spacing: 2px;
     }
     .ad-title {
-      font-family: 'Gowun Batang', serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
       font-size: calc(22px * var(--fs-scale)); font-weight: 700; color: #fff;
       text-shadow: 0 2px 12px rgba(0,0,0,0.85);
     }
@@ -430,7 +498,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .mag-bar .brand-wordmark .kr { color: var(--obsidian); }
-    .mag-bar .brand-wordmark .en { color: var(--gold); font-weight: 700; }
+    .mag-bar .brand-wordmark .en { color: var(--pink); font-weight: 700; }
     .vip-pill {
       display: none; background: var(--obsidian); color: var(--gold-light);
       border: 1.5px solid var(--gold); border-radius: 999px;
@@ -808,7 +876,7 @@
       border-bottom: 1px solid rgba(229,202,143,0.35); padding-bottom: 6px;
     }
     .lb-title {
-      font-family: 'Gowun Batang', serif; font-size: clamp(26px, 3vw, 38px);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; font-size: clamp(26px, 3vw, 38px);
       font-weight: 700; margin: 0; line-height: 1.3; color: #fff;
     }
     .lb-sub {
@@ -921,9 +989,9 @@
     <div class="slide-top">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <div id="slideLogoHold" class="brand-mark slide-brand-pill" oncontextmenu="return false">
-          <img class="ci-crest-img" src="./ci-crest-gold.png" alt="봉금리리 CI">
+          <img class="ci-crest-img" src="./ci-crest-pink.png" alt="봉금리리 CI">
           <div class="brand-wordmark">
-            <span class="kr">봉 금 리 리</span>
+            <span class="kr">봉금리리</span>
             <span class="en">JEWELRY · SINCE 1982</span>
           </div>
           <div id="slideHoldRing" class="hold-ring"></div>
@@ -970,7 +1038,7 @@
       <div class="interlude-frame">
         <div class="interlude-inner">
           <div class="interlude-crest-col">
-            <img class="interlude-ci-img" src="./ci-full-gold.png" alt="봉금리리 CI">
+            <img class="interlude-ci-img" src="./ci-full-pink.png" alt="봉금리리 CI">
             <h1 id="ilName" style="display:none;">봉금리리</h1>
             <div class="interlude-heritage">SINCE 1982 · 2대째 40년 전통</div>
           </div>
@@ -995,7 +1063,7 @@
     <!-- 명품 브랜드 캠페인 유튜브 광고 슬라이드 -->
     <div id="adSlideCard" class="ad-slide-card">
       <div class="ad-loading-veil" aria-hidden="true">
-        <img src="./ci-crest-gold.png" alt="" style="height:78px;opacity:0.85;">
+        <img src="./ci-crest-pink.png" alt="" style="height:78px;opacity:0.85;">
         <div style="font-family:'Cinzel',serif;letter-spacing:4px;color:#e5ca8f;font-size:15px;">BRAND CAMPAIGN</div>
       </div>
       <div class="ad-video-wrap">
@@ -1021,7 +1089,7 @@
           <img id="lbImg" alt="봉금리리 실착 화보">
         </div>
         <div class="lb-copy">
-          <img src="./ci-crest-gold.png" alt="봉금리리" style="height:44px;width:auto;align-self:flex-start;">
+          <img src="./ci-crest-pink.png" alt="봉금리리" style="height:44px;width:auto;align-self:flex-start;">
           <span class="lb-kicker">BONGGEUMRIRI · LOOKBOOK</span>
           <h2 id="lbTitle" class="lb-title"></h2>
           <p id="lbSub" class="lb-sub"></p>
@@ -1045,9 +1113,9 @@
       <div class="mag-bar">
         <div style="display:flex;align-items:center;gap:12px;">
           <div id="magLogoHold" class="brand-mark" oncontextmenu="return false">
-            <img class="ci-crest-img light" src="./ci-crest-dark.png" alt="봉금리리 CI">
+            <img class="ci-crest-img light" src="./ci-crest-pink-light.png" alt="봉금리리 CI">
             <div class="brand-wordmark">
-              <span class="kr">봉 금 리 리</span>
+              <span class="kr">봉금리리</span>
               <span class="en">JEWELRY · SINCE 1982</span>
             </div>
             <div id="magHoldRing" class="hold-ring"></div>
@@ -1112,9 +1180,9 @@
   <div id="singleProductView">
     <header class="sp-header">
       <div class="brand-mark">
-        <img class="ci-crest-img" style="height:40px;" src="./ci-crest-gold.png" alt="봉금리리 CI">
+        <img class="ci-crest-img" style="height:40px;" src="./ci-crest-pink.png" alt="봉금리리 CI">
         <div class="brand-wordmark">
-          <span class="kr" style="color:#fff;font-size:20px;">봉 금 리 리</span>
+          <span class="kr" style="color:#fff;font-size:20px;">봉금리리</span>
           <span class="en" style="color:#e5ca8f;">JEWELRY · SINCE 1982</span>
         </div>
       </div>
@@ -1186,7 +1254,7 @@
     <div class="staff-card-modal">
       <div class="staff-card-head">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./ci-crest-gold.png" alt="봉금리리" style="height:34px;">
+          <img src="./ci-crest-pink.png" alt="봉금리리" style="height:34px;">
           <strong style="font-size:18px;color:var(--gold-light);letter-spacing:1px;">직원 안내용 제품번호 · 재고 QR 카드</strong>
         </div>
         <button class="close-x" data-close="staffCardModal" type="button" style="background:rgba(255,255,255,0.16);color:#fff;">×</button>
@@ -1570,6 +1638,97 @@
     return `NO. ${String(id || '').trim()}`;
   }
 
+
+  // ==================== 랩다이아 · 모이사나이트 · 스왈진주 등 보석/소재 자동 추출 ====================
+  const GEM_SYNONYM_RULES = [
+    { label: '랩다이아', keys: ['랩다이아몬드', '랩다이아', '랩그로운', 'labdiamond', 'labgrown', '랩다이'] },
+    { label: '모이사나이트', keys: ['모이사나이트', '모이사나', '모이사', 'moissanite'] },
+    { label: '스왈진주', keys: ['스왈진주', '스와로브스키', '스왈로브스키', 'swarovski', '스왈'] },
+    { label: '천연진주', keys: ['천연진주', '해수진주', '아코야진주', '아코야', '남양진주', '타히티진주'] },
+    { label: '담수진주', keys: ['담수진주', '담수'] },
+    { label: '천연다이아', keys: ['천연다이아몬드', '천연다이아'] },
+    { label: '청다이아', keys: ['청다이아', '블루다이아'] },
+    { label: '꼬냑다이아', keys: ['꼬냑다이아', '브라운다이아'] },
+    { label: '블랙다이아', keys: ['블랙다이아'] },
+    { label: '그린다이아', keys: ['그린다이아'] },
+    { label: '루비', keys: ['루비', 'ruby'] },
+    { label: '사파이어', keys: ['사파이어', 'sapphire'] },
+    { label: '에메랄드', keys: ['에메랄드', 'emerald'] },
+    { label: '오닉스', keys: ['오닉스', 'onyx'] },
+    { label: '자개', keys: ['자개', '마더오브펄'] },
+    { label: '말라카이트', keys: ['말라카이트', '공작석'] },
+    { label: '커넬리언', keys: ['커넬리언', '카넬리언', '홍옥수'] },
+    { label: '터키석', keys: ['터키석', '터콰이즈'] }
+  ];
+
+  const SPECIAL_GEM_SET = new Set(['랩다이아', '모이사나이트', '천연다이아', '스왈진주', '천연진주', '담수진주']);
+
+  function enrichItemGemTags(it) {
+    if (!it) return;
+    const found = new Set(Array.isArray(it[11]) ? it[11].filter(Boolean) : []);
+    // 제품이름(it[1] - 내부 분석 전용, 화면 비노출), 금속(it[4]), 스톤(it[6]), 기존태그(it[11])에서 띄어쓰기 무시하고 탐지
+    const rawCombined = `${it[1] || ''} ${it[4] || ''} ${it[6] || ''} ${[...found].join(' ')}`;
+    const compact = rawCombined.toLowerCase().replace(/\s+/g, '');
+
+    for (const rule of GEM_SYNONYM_RULES) {
+      if (rule.keys.some(k => compact.includes(k))) {
+        found.add(rule.label);
+      }
+    }
+
+    // 일반 '다이아'는 랩다이아·천연다이아·유색다이아가 없을 때만 추가 (중복 혼동 방지)
+    const hasSpecificDia = [...found].some(t => t.includes('다이아'));
+    if (!hasSpecificDia && (compact.includes('다이아') || compact.includes('diamond'))) {
+      found.add('다이아');
+    }
+
+    // 일반 '진주'는 스왈진주·천연진주·담수진주가 없을 때만 추가
+    const hasSpecificPearl = [...found].some(t => t.includes('진주'));
+    if (!hasSpecificPearl && (compact.includes('진주') || compact.includes('pearl'))) {
+      found.add('진주');
+    }
+
+    // 전시설정 시트의 사용자 지정 허용 키워드도 공백 무시하고 매칭
+    const customKws = (settings && settings.allowedKeywords) || [];
+    for (const kw of customKws) {
+      const ck = String(kw || '').trim();
+      if (!ck) continue;
+      const ckCompact = ck.toLowerCase().replace(/\s+/g, '');
+      if (ckCompact && compact.includes(ckCompact)) {
+        if (ck === '다이아' && [...found].some(t => t.includes('다이아'))) continue;
+        if (ck === '진주' && [...found].some(t => t.includes('진주'))) continue;
+        found.add(ck);
+      }
+    }
+
+    // 랩다이아·모이사나이트·스왈진주 등 핵심 키워드를 맨 앞으로 정렬
+    const priority = ['랩다이아', '모이사나이트', '천연다이아', '스왈진주', '천연진주', '담수진주', '다이아'];
+    it[11] = [...found].sort((a, b) => {
+      const pa = priority.indexOf(a);
+      const pb = priority.indexOf(b);
+      return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+    });
+  }
+
+  function renderGemBadge(tag, dark = false) {
+    const isSpec = SPECIAL_GEM_SET.has(tag);
+    let icon = '#';
+    if (tag.includes('랩다이아') || tag.includes('다이아')) icon = '💎 ';
+    else if (tag.includes('모이사')) icon = '✨ ';
+    else if (tag.includes('진주')) icon = '🦪 ';
+    else if (['루비', '사파이어', '에메랄드'].includes(tag)) icon = '♦ ';
+    const cls = (dark ? 'badge badge-gem-dark' : 'badge badge-gem-light') + (isSpec ? ' special-gem' : '');
+    return `<span class="${cls}">${icon}${escapeHtml(tag)}</span>`;
+  }
+
+  function renderNewBadge(large = false) {
+    return `<span class="badge ${large ? 'badge-lg ' : ''}badge-new"><span class="sparkle-star">✦</span> ${large ? 'NEW 신상품' : 'NEW'}</span>`;
+  }
+
+  function renderBestBadge(large = false) {
+    return `<span class="badge ${large ? 'badge-lg ' : ''}badge-best"><span class="sparkle-star">★</span> ${large ? 'BEST 인기상품' : 'BEST'}</span>`;
+  }
+
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
@@ -1808,7 +1967,9 @@
     // 단품 스마트폰 모드: 해당 제품 1개만 남기고 나머지 목록 즉시 폐기
     if (singleMode.active) {
       const target = (data.items || []).find(it => String(it[0]) === singleMode.pid) || null;
+      if (target) enrichItemGemTags(target);
       allItems = target ? [target] : [];
+      document.body.classList.remove('in-slideshow');
       $('magazineView').style.display = 'none';
       $('slideshowView').classList.remove('active');
       $('singleProductView').classList.add('active');
@@ -1818,6 +1979,7 @@
     }
 
     const incomingItems = data.items || [];
+    for (const it of incomingItems) enrichItemGemTags(it);
     let changedImgCount = 0;
     let addedCount = 0;
     const hadPrev = prevImgMap.size > 0;
@@ -1894,10 +2056,10 @@
     }
 
     const badges = [];
-    if (it[9]) badges.push('<span class="badge badge-new">✦ NEW 신상품</span>');
-    if (it[10]) badges.push('<span class="badge badge-best">★ BEST 인기상품</span>');
+    if (it[9]) badges.push(renderNewBadge(true));
+    if (it[10]) badges.push(renderBestBadge(true));
     if (it[3] <= 0) badges.push('<span class="badge badge-order">주문 제작 가능</span>');
-    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`));
+    (it[11] || []).forEach(t => badges.push(renderGemBadge(t, false)));
 
     const donTxt = fmtDon(it[5]);
     const inquiryText = buildInquiryText(it);
@@ -2061,9 +2223,25 @@
     $('optCat').value = slideOpts.cat;
     renderCatChecklist();
 
+    const gemCounts = new Map();
+    for (const it of allItems) {
+      if (!isJewelryProduct(it, false)) continue;
+      (it[11] || []).forEach(g => gemCounts.set(g, (gemCounts.get(g) || 0) + 1));
+    }
     const kws = (settings && settings.allowedKeywords) || [];
+    kws.forEach(k => { if (k && !gemCounts.has(k)) gemCounts.set(k, 0); });
+    const priorityGems = ['랩다이아', '모이사나이트', '스왈진주', '천연진주', '담수진주', '천연다이아', '다이아'];
+    const sortedGems = [...gemCounts.entries()].sort((a, b) => {
+      if ((b[1] > 0) !== (a[1] > 0)) return b[1] - a[1];
+      const pa = priorityGems.indexOf(a[0]);
+      const pb = priorityGems.indexOf(b[0]);
+      if (pa !== -1 || pb !== -1) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+      return b[1] - a[1];
+    });
     const gemOpts = ['<option value="">보석·소재 전체</option>'];
-    kws.forEach(k => gemOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`));
+    sortedGems.forEach(([k, cnt]) => {
+      gemOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)}${cnt > 0 ? ` (${cnt})` : ''}</option>`);
+    });
     $('gemSel').innerHTML = gemOpts.join('');
     $('gemSel').value = selGem;
   }
@@ -2124,13 +2302,13 @@
       card.onclick = () => openDetail(it);
 
       const badges = [];
-      if (it[9]) badges.push('<span class="badge badge-new">✦ NEW</span>');
-      if (it[10]) badges.push('<span class="badge badge-best">★ BEST</span>');
+      if (it[9]) badges.push(renderNewBadge(false));
+      if (it[10]) badges.push(renderBestBadge(false));
       if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
       if (isVip && it[15]) badges.push('<span class="badge badge-vip">★ VIP</span>');
 
-      const tagsHtml = (it[11] || []).slice(0, 3)
-        .map(t => `<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`).join('');
+      const tagsHtml = (it[11] || []).slice(0, 4)
+        .map(t => renderGemBadge(t, false)).join('');
       const donTxt = fmtDon(it[5]);
       const liked = wishlist.has(it[0]);
 
@@ -2171,11 +2349,11 @@
     $('detailTitle').textContent = `${it[2] ? '[' + it[2] + '] ' : ''}${fmtProductId(it[0])}`;
 
     const badges = [];
-    if (it[9]) badges.push('<span class="badge badge-lg badge-new">✦ NEW 신상품</span>');
-    if (it[10]) badges.push('<span class="badge badge-lg badge-best">★ BEST 인기상품</span>');
+    if (it[9]) badges.push(renderNewBadge(true));
+    if (it[10]) badges.push(renderBestBadge(true));
     if (it[3] <= 0) badges.push('<span class="badge badge-lg badge-order">주문 제작 가능</span>');
     if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
-    (it[11] || []).forEach(t => badges.push(`<span class="badge badge-gem-light">#${escapeHtml(t)}</span>`));
+    (it[11] || []).forEach(t => badges.push(renderGemBadge(t, false)));
 
     const donTxt = fmtDon(it[5]);
     const liked = wishlist.has(it[0]);
@@ -2446,9 +2624,10 @@
       <div class="compare-grid">
         ${picked.map((it, idx) => {
           const badges = [];
-          if (it[9]) badges.push('<span class="badge badge-new">✦ NEW</span>');
-          if (it[10]) badges.push('<span class="badge badge-best">★ BEST</span>');
+          if (it[9]) badges.push(renderNewBadge(false));
+          if (it[10]) badges.push(renderBestBadge(false));
           if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
+          (it[11] || []).slice(0, 3).forEach(t => badges.push(renderGemBadge(t, false)));
           const codes = Array.isArray(it[13]) ? it[13] : [];
           const qrBlock = codes.length > 0
             ? `<div class="cmp-qr-strip">${codes.map(c => `<div class="qr-chip">${makeQrSvg(c, 2)}<strong>${escapeHtml(c)}</strong></div>`).join('')}</div>`
@@ -2517,6 +2696,7 @@
         <div class="sc-huge-id">${escapeHtml(fmtProductId(it[0]))}</div>
         ${fmtDon(it[5]) ? `<div class="sc-huge-don">${fmtDon(it[5])}</div>` : ''}
         <div class="sc-meta">${escapeHtml([it[4], it[6]].filter(Boolean).join(' · ') || '당일 시세 적용')}</div>
+        ${(it[11] || []).length ? `<div class="badge-row">${it[11].map(t => renderGemBadge(t, true)).join('')}</div>` : ''}
         ${qrHtml}
         <div style="margin-top:8px;font-size:14.5px;color:#b8ae9e;">
           이 화면을 매장 직원에게 보여주시면 바로 실물을 찾아드립니다.
@@ -2912,6 +3092,7 @@
   function startSlideshow() {
     if (allItems.length === 0) return;
     buildSlidePool();
+    document.body.classList.add('in-slideshow');
     $('slideshowView').classList.add('active');
     slideCountSinceInterlude = 0;
     slideCountSinceAd = 0;
@@ -2926,7 +3107,8 @@
 
   function stopSlideshow() {
     clearTimeout(slideTimer);
-    hideAdSlide();
+    hideAdSlide(true);
+    document.body.classList.remove('in-slideshow');
     $('slideshowView').classList.remove('active');
     $('interludeCard').classList.remove('active');
     $('lookbookCard').classList.remove('active');
@@ -3098,8 +3280,8 @@
     if (!useCover) sheenEl.classList.add('run');
 
     const badges = [];
-    if (it[9]) badges.push('<span class="badge badge-lg badge-new">✦ NEW 신상품</span>');
-    if (it[10]) badges.push('<span class="badge badge-lg badge-best">★ BEST 인기상품</span>');
+    if (it[9]) badges.push(renderNewBadge(true));
+    if (it[10]) badges.push(renderBestBadge(true));
     if (it[3] <= 0) badges.push('<span class="badge badge-lg badge-order">주문 제작 가능</span>');
     if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
     $('slideBadges').innerHTML = badges.join('');
@@ -3108,7 +3290,7 @@
     $('slideId').textContent = fmtProductId(it[0]);
     $('slideDon').textContent = fmtDon(it[5]);
     $('slideMeta').textContent = [it[4], it[6]].filter(Boolean).join(' · ');
-    $('slideGemTags').innerHTML = (it[11] || []).map(t => `<span class="badge badge-gem-dark">#${escapeHtml(t)}</span>`).join('');
+    $('slideGemTags').innerHTML = (it[11] || []).map(t => renderGemBadge(t, true)).join('');
 
     // VIP 전용 브랜드 상품은 고객 스마트폰 공유 버튼 자동 숨김 + VIP 모드에서만 숨기기 버튼 표시
     const canShare = Boolean(settings && settings.features.mobileQr && !(isVip && it[15]));

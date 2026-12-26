@@ -1,8 +1,8 @@
-const APP_CACHE = 'bgr-app-v10';
+const APP_CACHE = 'bgr-app-v11';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
   './', './index.html', './manifest.json', './icon-512.png',
-  './ci-full-gold.png', './ci-crest-gold.png', './ci-crest-dark.png'
+  './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];
 
 self.addEventListener('install', event => {
