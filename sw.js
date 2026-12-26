@@ -1,4 +1,4 @@
-const APP_CACHE = 'bgr-app-v11';
+const APP_CACHE = 'bgr-app-v12';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
   './', './index.html', './manifest.json', './icon-512.png',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     url.includes('googlevideo.com')
   ) return;
 
-  if (url.includes('next.gempro.kr/attach/')) {
+  if (url.includes('next.gempro.kr/attach/') || url.includes('lh3.googleusercontent.com/d/')) {
     if (url.includes('refresh=')) {
       event.respondWith(fetch(req));
       return;
