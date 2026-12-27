@@ -1085,11 +1085,54 @@ body.in-slideshow.oled-protect .slide-stage {
   transition: transform 2.2s ease;
 }
 body.in-slideshow.oled-protect .ticker-bar {
-  border-top-color: rgba(184, 141, 68, 0.55);
+  background: #080706;
+  border-top: 1px solid rgba(184, 141, 68, 0.22);
+  transition: border-color 0.6s ease;
 }
 body.in-slideshow.oled-protect .ticker-label {
-  filter: brightness(0.86);
-  transition: filter 0.6s ease;
+  background: linear-gradient(135deg, #1f1913, #120f0c);
+  color: #d8bc82;
+  border-right: 1px solid rgba(184, 141, 68, 0.28);
+  box-shadow: none;
+  filter: none;
+  transform: translateY(calc(var(--oled-oy) * 0.5));
+  transition: transform 2.2s ease, background 0.6s ease;
+}
+body.in-slideshow.oled-protect .ticker-label .live-dot {
+  background: #c8a255;
+}
+body.in-slideshow.oled-protect .ticker-track-wrap {
+  transform: translateY(calc(var(--oled-oy) * 0.6));
+  transition: transform 2.2s ease;
+}
+body.in-slideshow.oled-protect .t-val {
+  color: #e4dcd0;
+}
+body.in-slideshow.oled-protect .t-name {
+  color: #bfb3a1;
+}
+
+/* 3-1) 실시간 시세 바 상단 ↔ 하단 교대 이동 (하단 고정 번인 완전 차단) */
+body.in-slideshow.oled-ticker-top .ticker-bar {
+  order: -1;
+  border-top: none;
+  border-bottom: 1px solid rgba(184, 141, 68, 0.22);
+}
+body.in-slideshow.oled-flip.oled-protect .ticker-label {
+  border-right: none;
+  border-left: 1px solid rgba(184, 141, 68, 0.28);
+}
+
+/* 3-2) 유튜브 브랜드 광고 재생 시 시세 바 임시 숨김 -> 풀스크린 광고 + 시세 바 픽셀 휴식 */
+body.in-slideshow.oled-protect.oled-ad-playing .ticker-bar {
+  display: none;
+}
+
+/* 카탈로그 검색 전용(슬라이드 제외) 제품 배지 */
+.badge-slide-hidden {
+  background: #475569;
+  color: #f1f5f9;
+  border: 1px solid rgba(255,255,255,0.28);
 }
 body.in-slideshow.oled-protect .slide-progress {
   opacity: 0.45;

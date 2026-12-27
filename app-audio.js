@@ -513,6 +513,7 @@ function hideAdSlide(immediate = false) {
   clearTimeout(adFallbackShowTimer);
   if (adFadeRaf) { cancelAnimationFrame(adFadeRaf); adFadeRaf = null; }
   isAdPlaying = false;
+  document.body.classList.remove('oled-ad-playing');
   pendingAdPlay = null;
   const card = $('adSlideCard');
   card.classList.remove('visible', 'video-ready');

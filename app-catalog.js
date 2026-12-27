@@ -23,6 +23,7 @@ function populateCategoriesAndGems() {
   const counts = new Map();
   for (const it of allItems) {
     if (!isJewelryProduct(it, false)) continue;
+    if (Number(it[17]) === 1) continue;
     if (it[2]) counts.set(it[2], (counts.get(it[2]) || 0) + 1);
   }
   const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -90,6 +91,8 @@ function applyFilters() {
   const res = [];
   for (const it of allItems) {
     if (!isJewelryProduct(it, false)) continue;
+    // 숨김목록(슬라이드만 제외) 상품은 일반 둘러보기에서는 감추고, 검색어 입력 시 카탈로그 검색 결과에 표시
+    if (Number(it[17]) === 1 && tokens.length === 0) continue;
     if (!includeOrderable && it[3] <= 0) continue;
     if (selCat && it[2] !== selCat) continue;
     if (onlyNew && !it[9]) continue;
@@ -156,6 +159,7 @@ function renderMore() {
     if (it[10]) badges.push(renderBestBadge(false));
     if (it[3] <= 0) badges.push('<span class="badge badge-order">주문가능</span>');
     if (isVip && it[15]) badges.push('<span class="badge badge-vip">★ VIP</span>');
+    if (Number(it[17]) === 1) badges.push('<span class="badge badge-slide-hidden">슬라이드 제외</span>');
 
     const tagsHtml = (it[11] || []).slice(0, 4)
       .map(t => renderGemBadge(t, false)).join('');
@@ -204,6 +208,7 @@ function openDetail(it) {
   if (it[10]) badges.push(renderBestBadge(true));
   if (it[3] <= 0) badges.push(`<span class="badge badge-lg badge-order">주문 제작 가능${getSoldDateLabel(it, true) ? ` · ${escapeHtml(getSoldDateLabel(it, true))} 판매` : ''}</span>`);
   if (isVip && it[15]) badges.push('<span class="badge badge-lg badge-vip">★ VIP 전용</span>');
+  if (Number(it[17]) === 1) badges.push('<span class="badge badge-lg badge-slide-hidden">슬라이드 제외 · 검색전용</span>');
   (it[11] || []).forEach(t => badges.push(renderGemBadge(t, false)));
 
   const donTxt = fmtDon(it[5]);

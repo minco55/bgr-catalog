@@ -1,4 +1,4 @@
-/* 봉금리리 v17 · app-burnin.js — OLED/AMOLED 종일 전시 번인 방지 엔진 */
+/* 봉금리리 v19 · app-burnin.js — OLED/AMOLED 종일 전시 번인 방지 엔진 (실시간 시세 바 상하·좌우 4단계 교대 포함) */
 'use strict';
 
 let oledOrbitTimer = null;
@@ -9,6 +9,7 @@ let oledFloatMoveTimer = null;
 let oledTopDimTimer = null;
 let oledOffHoursTimer = null;
 let oledOrbitStep = 0;
+let oledPhase = 0; // 0: 하단·좌 | 1: 하단·우(반전) | 2: 상단·우(반전) | 3: 상단·좌
 let oledIsResting = false;
 let oledIsNightBlackout = false;
 let oledManualWakeUntil = 0;
@@ -19,6 +20,27 @@ function isStoreOffHoursForScreen(now = new Date()) {
   const openMin = day === 0 ? (11 * 60 + 45) : (9 * 60 + 45); // 오픈 15분 전 자동 기상
   const closeMin = 18 * 60 + 15; // 마감 15분 후 자동 블랙 절전
   return mins < openMin || mins >= closeMin;
+}
+
+function applyOledPhase(phase) {
+  oledPhase = ((phase % 4) + 4) % 4;
+  const isFlip = (oledPhase === 1 || oledPhase === 2);
+  const isTickerTop = (oledPhase === 2 || oledPhase === 3);
+  document.body.classList.toggle('oled-flip', isFlip);
+  document.body.classList.toggle('oled-ticker-top', isTickerTop);
+}
+
+function cycleOledLayoutNow(notify = false) {
+  applyOledPhase(oledPhase + 1);
+  if (notify) {
+    const labels = [
+      '하단 시세바 · 사진 왼쪽',
+      '하단 시세바 · 사진 오른쪽 (좌우 반전)',
+      '상단 시세바 · 사진 오른쪽 (상하·좌우 교대)',
+      '상단 시세바 · 사진 왼쪽 (상단 시세바)'
+    ];
+    showToast(`🛡️ 번인 방지 배치 변경: ${labels[oledPhase]}`);
+  }
 }
 
 function applyOledOrbitStep() {
@@ -154,19 +176,21 @@ function startBurnInGuard() {
   document.body.classList.toggle('oled-protect', enabled);
 
   if (enabled) {
+    // 시작 시 현재 시각(5분 블록)에 맞춰 초기 위치 분산
+    applyOledPhase(Math.floor(Date.now() / (5 * 60 * 1000)) % 4);
     applyOledOrbitStep();
     resetOledTopDimTimer();
 
-    // 1) 1분마다 와이드 픽셀 오빗 (±8px / ±5px)
+    // 1) 1분마다 와이드 픽셀 오빗 (±8px / ±5px · 시세 바 자막도 상하 미세 이동)
     oledOrbitTimer = setInterval(applyOledOrbitStep, 60 * 1000);
 
-    // 2) 5분마다 사진↔정보 & 하단 실시간시세 라벨 좌우 자동 반전
+    // 2) 5분마다 4단계 교대 (하단·좌 -> 하단·우 -> 상단·우 -> 상단·좌)
     oledFlipTimer = setInterval(() => {
       if (!$('slideshowView').classList.contains('active') || oledIsResting) return;
-      document.body.classList.toggle('oled-flip');
+      cycleOledLayoutNow(false);
     }, 5 * 60 * 1000);
 
-    // 3) 30분마다 20초간 순수 블랙 OLED 픽셀 휴식 (광고 재생 중이 아닐 때)
+    // 3) 30분마다 20초간 순수 블랙 OLED 픽셀 휴식 (시세 바 포함 화면 전체 소등)
     oledRestInterval = setInterval(() => {
       if (!$('slideshowView').classList.contains('active') || oledIsResting || isAdPlaying) return;
       if (document.querySelector('.overlay.open')) return;
@@ -192,7 +216,7 @@ function stopBurnInGuard() {
 
   oledIsResting = false;
   oledIsNightBlackout = false;
-  document.body.classList.remove('oled-protect', 'oled-top-dim', 'oled-flip');
+  document.body.classList.remove('oled-protect', 'oled-top-dim', 'oled-flip', 'oled-ticker-top', 'oled-ad-playing');
   document.documentElement.style.setProperty('--oled-ox', '0px');
   document.documentElement.style.setProperty('--oled-oy', '0px');
   const ov = $('oledRestOverlay');

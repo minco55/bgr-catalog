@@ -72,7 +72,7 @@ function buildSlidePool() {
     return true;
   });
   if (pool.length === 0) pool = allItems.filter(it => isJewelryProduct(it, true));
-  if (pool.length === 0) pool = allItems.filter(it => Boolean(it[7]) && !hiddenIds.has(String(it[0])));
+  if (pool.length === 0) pool = allItems.filter(it => Boolean(it[7]) && !hiddenIds.has(String(it[0])) && Number(it[17]) !== 1);
 
   if (slideOpts.filter === 'all' && slideOpts.order === 'smart') {
     slidePool = buildWeightedSmartPool(pool);
@@ -333,6 +333,7 @@ function showNextSlide() {
     const adMs = durSec * 1000;
 
     isAdPlaying = true;
+    document.body.classList.add('oled-ad-playing');
     syncBgmPlayback(true);
     updateSlideNavButtons();
 

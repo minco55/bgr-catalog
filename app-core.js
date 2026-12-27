@@ -263,6 +263,7 @@ function isJewelryProduct(it, forSlide = false) {
   if (!it || !it[0]) return false;
   const id = String(it[0]);
   if (hiddenIds.has(id)) return false;
+  if (forSlide && Number(it[17]) === 1) return false;
   if (forSlide && badImgSessionSet.has(id)) return false;
 
   const imgUrl = String(it[7] || '').trim();

@@ -548,6 +548,11 @@ $('oledRestOverlay').onclick = e => {
   e.stopPropagation();
   exitOledRest(true);
 };
+$('testOledFlipBtn').onclick = () => {
+  $('optModal').classList.remove('open');
+  if (!$('slideshowView').classList.contains('active')) startSlideshow();
+  setTimeout(() => cycleOledLayoutNow(true), 150);
+};
 $('testOledRestBtn').onclick = () => {
   $('optModal').classList.remove('open');
   if (!$('slideshowView').classList.contains('active')) startSlideshow();
