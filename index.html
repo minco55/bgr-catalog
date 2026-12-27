@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest.json?v=18">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=17">
+  <link rel="stylesheet" href="./style.css?v=18">
 </head>
 <body>
 
@@ -191,6 +191,7 @@
               <button id="magSoundBtn" class="menu-item-btn" type="button">🔊 소리 ON</button>
               <button id="magNextBgmBtn" class="menu-item-btn" type="button">⏭ 다음 배경음악</button>
               <button id="magFullscreenBtn" class="menu-item-btn" type="button">⛶ 전체화면</button>
+              <button id="magInstallAppBtn" class="menu-item-btn pwa-install-item" type="button">📲 바탕화면 앱 설치</button>
               <button id="fontToggleBtn" class="menu-item-btn" type="button">가+ 아주 큰 글씨</button>
               <button id="kakaoBtn" class="menu-item-btn kakao" type="button">💬 카톡 채널</button>
               <button id="openOptBtn" class="menu-item-btn" type="button">⚙ 전시 · 슬라이드 설정</button>
@@ -566,6 +567,16 @@
           </div>
         </div>
 
+        <div id="optPwaInstallBox" class="pwa-opt-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:14.5px;color:var(--ink);">📲 바탕화면 바로가기 앱 설치</strong>
+              <div id="optPwaStatus" style="font-size:12.5px;color:var(--muted);margin-top:2px;">주소창 없는 전용 앱으로 바탕화면에 설치할 수 있습니다.</div>
+            </div>
+            <button id="optInstallAppBtn" class="btn btn-gold btn-slim" type="button">📲 지금 앱 설치</button>
+          </div>
+        </div>
+
         <div id="optVipExitWrap" style="display:none;margin-top:14px;padding:12px 14px;background:#fdf0f1;border:1.5px solid #e5b3b8;border-radius:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <span style="font-size:14.5px;font-weight:800;color:#7c1d26;">★ 현재 VIP 전용관 모드 실행 중</span>
           <button id="optVipExitBtn" class="btn btn-burgundy" style="min-height:38px;padding:6px 15px;" type="button">✕ VIP 모드 나가기</button>
@@ -659,17 +670,50 @@
     </div>
   </div>
 
+  <!-- 바탕화면 바로가기 앱 설치 안내 모달 (v18) -->
+  <div id="installModal" class="overlay">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3>📲 바탕화면 바로가기 앱 설치</h3>
+        <button class="close-x" data-close="installModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="installDirectWrap" style="display:none;margin-bottom:14px;padding:12px;background:#fdf5f4;border:1.5px solid #e6c0bc;border-radius:12px;text-align:center;">
+          <p style="margin:0 0 10px;font-size:14.5px;font-weight:700;color:#5c2b29;">이 기기에서 원터치 바로 설치가 가능합니다!</p>
+          <button id="installModalDirectBtn" class="btn btn-gold" style="width:100%;" type="button">📲 바탕화면에 앱 바로 설치하기</button>
+        </div>
+
+        <div id="installAlreadyWrap" style="display:none;margin-bottom:14px;padding:12px;background:#eefaf1;border:1.5px solid #a7e0b8;border-radius:12px;text-align:center;color:#166534;font-weight:700;font-size:14.5px;">
+          ✅ 이미 바탕화면 전용 앱으로 실행 중입니다!
+        </div>
+
+        <div id="installGuideBody" class="install-guide-list"></div>
+
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+          <button class="btn btn-dark" data-close="installModal" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 브라우저 접속 시 하단 1줄 원터치 앱 설치 배너 (앱 실행 중엔 자동 숨김) -->
+  <div id="pwaInstallBanner" class="pwa-install-banner">
+    <button id="pwaBannerActionBtn" class="pwa-banner-btn" type="button">📲 바탕화면에 봉금리리 앱 설치</button>
+    <button id="pwaBannerCloseBtn" class="pwa-banner-close" type="button" title="오늘은 닫기">×</button>
+  </div>
+
   <button id="soundUnlockBanner" class="sound-unlock-banner" type="button">🔊 여기를 한 번 터치하시면 매장 음악과 광고 소리가 켜집니다</button>
   <div class="bgm-hidden-host" aria-hidden="true"><div id="bgmPlayerHost"></div></div>
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=17"></script>
-  <script src="./app-api.js?v=17"></script>
-  <script src="./app-catalog.js?v=17"></script>
-  <script src="./app-audio.js?v=17"></script>
-  <script src="./app-slideshow.js?v=17"></script>
-  <script src="./app-burnin.js?v=17"></script>
-  <script src="./app-vip.js?v=17"></script>
+  <script src="./app-core.js?v=18"></script>
+  <script src="./app-api.js?v=18"></script>
+  <script src="./app-catalog.js?v=18"></script>
+  <script src="./app-audio.js?v=18"></script>
+  <script src="./app-slideshow.js?v=18"></script>
+  <script src="./app-burnin.js?v=18"></script>
+  <script src="./app-pwa.js?v=18"></script>
+  <script src="./app-vip.js?v=18"></script>
 </body>
 </html>
