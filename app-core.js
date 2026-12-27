@@ -30,7 +30,7 @@ let selGem = '';
 let includeOrderable = false;
 
 // 슬라이드쇼 상태 (신상 30%·BEST 30% + 안내 화보 12초 + 유튜브 광고 15초 + 사운드/BGM + 주얼리 전용 필터)
-let slideOpts = { ver: 13, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmRotateMin: 30, bgmTimeMood: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
+let slideOpts = { ver: 17, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmRotateMin: 30, bgmTimeMood: true, burnInProtect: true, offHoursBlackout: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
 let excludedCats = null; // null이면 자동 주얼리 판별 사용, Set이면 사용자 맞춤 제외 품목
 let hiddenIds = new Set();
 let badImgSessionSet = new Set();
@@ -420,6 +420,8 @@ function loadSlideOpts() {
         if (!slideOpts.adVolRatio) slideOpts.adVolRatio = 0.5;
         if (slideOpts.bgmRotateMin === undefined || slideOpts.bgmRotateMin === 60) slideOpts.bgmRotateMin = 30;
         if (slideOpts.bgmTimeMood === undefined) slideOpts.bgmTimeMood = true;
+    if (slideOpts.burnInProtect === undefined) slideOpts.burnInProtect = true;
+    if (slideOpts.offHoursBlackout === undefined) slideOpts.offHoursBlackout = true;
         slideOpts.ver = 13;
         localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
       }

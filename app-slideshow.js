@@ -113,6 +113,7 @@ function startSlideshow() {
   $('lookbookCard').classList.remove('active');
   updateSoundButtons();
   updateSlideNavButtons();
+  if (typeof startBurnInGuard === 'function') startBurnInGuard();
   showNextSlide();
   requestWakeLock();
 }
@@ -121,6 +122,7 @@ function stopSlideshow() {
   if (slideSwipeSuppressClick) return;
   clearTimeout(slideTimer);
   hideAdSlide(true);
+  if (typeof stopBurnInGuard === 'function') stopBurnInGuard();
   document.body.classList.remove('in-slideshow');
   $('slideshowView').classList.remove('active');
   $('interludeCard').classList.remove('active');
@@ -163,9 +165,13 @@ function renderProductSlide(it, customSec = null) {
   currentSlideItem = it;
   updateSlideNavButtons();
 
-  const sx = (((slideHistoryPos + 1) % 5) - 2);
-  const sy = ((((slideHistoryPos + 1) >> 1) % 3) - 1);
-  $('slideStage').style.transform = `translate(${sx}px, ${sy}px)`;
+  if (slideOpts.burnInProtect === false) {
+    const sx = (((slideHistoryPos + 1) % 5) - 2);
+    const sy = ((((slideHistoryPos + 1) >> 1) % 3) - 1);
+    $('slideStage').style.transform = `translate(${sx}px, ${sy}px)`;
+  } else {
+    $('slideStage').style.transform = '';
+  }
 
   const frameEl = $('slidePhotoFrame');
   const bgEl = $('slideBgImg');

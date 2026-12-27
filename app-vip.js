@@ -361,6 +361,8 @@ const openOptions = () => {
   $('optJewelryOnly').checked = slideOpts.jewelryOnly !== false;
   $('optIncludeOrder').checked = slideOpts.includeOrder;
   $('optPadMode').checked = conn.padMode;
+  $('optBurnIn').checked = slideOpts.burnInProtect !== false;
+  $('optOffHoursBlack').checked = slideOpts.offHoursBlackout !== false;
   renderCatChecklist();
   $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
   if (conn.padMode) updateCacheStats();
@@ -388,6 +390,9 @@ $('saveOptBtn').onclick = () => {
   slideOpts.photoFit = $('optPhotoFit').value || 'smart';
   slideOpts.jewelryOnly = $('optJewelryOnly').checked;
   slideOpts.includeOrder = $('optIncludeOrder').checked;
+  slideOpts.burnInProtect = $('optBurnIn').checked;
+  slideOpts.offHoursBlackout = $('optOffHoursBlack').checked;
+  slideOpts.ver = 17;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
 
   const chks = $('optCatChecklist').querySelectorAll('input[data-cat-chk]');
@@ -536,6 +541,21 @@ document.querySelectorAll('.overlay').forEach(ov => {
     }
   };
 });
+
+
+// OLED 번인 휴식 화면 터치 시 즉시 복귀 & 상단 바 흐림 해제
+$('oledRestOverlay').onclick = e => {
+  e.stopPropagation();
+  exitOledRest(true);
+};
+$('testOledRestBtn').onclick = () => {
+  $('optModal').classList.remove('open');
+  if (!$('slideshowView').classList.contains('active')) startSlideshow();
+  setTimeout(() => enterOledRest('refresh', 10000), 120);
+};
+$('slideshowView').addEventListener('pointerdown', () => {
+  if (typeof resetOledTopDimTimer === 'function') resetOledTopDimTimer();
+}, { passive: true });
 
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
 document.addEventListener('visibilitychange', () => {

@@ -1,0 +1,200 @@
+/* 봉금리리 v17 · app-burnin.js — OLED/AMOLED 종일 전시 번인 방지 엔진 */
+'use strict';
+
+let oledOrbitTimer = null;
+let oledFlipTimer = null;
+let oledRestInterval = null;
+let oledRestEndTimer = null;
+let oledFloatMoveTimer = null;
+let oledTopDimTimer = null;
+let oledOffHoursTimer = null;
+let oledOrbitStep = 0;
+let oledIsResting = false;
+let oledIsNightBlackout = false;
+let oledManualWakeUntil = 0;
+
+function isStoreOffHoursForScreen(now = new Date()) {
+  const day = now.getDay(); // 0=일
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const openMin = day === 0 ? (11 * 60 + 45) : (9 * 60 + 45); // 오픈 15분 전 자동 기상
+  const closeMin = 18 * 60 + 15; // 마감 15분 후 자동 블랙 절전
+  return mins < openMin || mins >= closeMin;
+}
+
+function applyOledOrbitStep() {
+  if (slideOpts.burnInProtect === false || !$('slideshowView').classList.contains('active')) {
+    document.documentElement.style.setProperty('--oled-ox', '0px');
+    document.documentElement.style.setProperty('--oled-oy', '0px');
+    return;
+  }
+  oledOrbitStep = (oledOrbitStep + 1) % 16;
+  const angle = (oledOrbitStep / 16) * Math.PI * 2;
+  const ox = Math.round(Math.cos(angle) * 8);
+  const oy = Math.round(Math.sin(angle) * 5);
+  document.documentElement.style.setProperty('--oled-ox', `${ox}px`);
+  document.documentElement.style.setProperty('--oled-oy', `${oy}px`);
+}
+
+function resetOledTopDimTimer() {
+  clearTimeout(oledTopDimTimer);
+  document.body.classList.remove('oled-top-dim');
+  if (slideOpts.burnInProtect === false || !$('slideshowView').classList.contains('active')) return;
+  oledTopDimTimer = setTimeout(() => {
+    if ($('slideshowView').classList.contains('active') && !document.querySelector('.overlay.open')) {
+      document.body.classList.add('oled-top-dim');
+    }
+  }, 12000);
+}
+
+function moveOledRestFloater() {
+  const el = $('oledRestFloater');
+  if (!el) return;
+  const maxX = Math.max(40, Math.round(window.innerWidth * 0.28));
+  const maxY = Math.max(30, Math.round(window.innerHeight * 0.25));
+  const rx = Math.round((Math.random() * 2 - 1) * maxX);
+  const ry = Math.round((Math.random() * 2 - 1) * maxY);
+  el.style.transform = `translate(${rx}px, ${ry}px)`;
+}
+
+function formatClockNow() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function enterOledRest(mode = 'refresh', durationMs = 20000) {
+  const ov = $('oledRestOverlay');
+  if (!ov) return;
+  clearTimeout(oledRestEndTimer);
+  clearInterval(oledFloatMoveTimer);
+
+  oledIsResting = true;
+  oledIsNightBlackout = (mode === 'night');
+  clearTimeout(slideTimer);
+  hideAdSlide(true);
+
+  // 야간 영업 종료 절전 시 배경음악도 자동 일시정지
+  if (oledIsNightBlackout && bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
+    try { bgmPlayer.pauseVideo(); } catch (_) {}
+  }
+
+  ov.classList.toggle('night-mode', oledIsNightBlackout);
+  $('oledRestTitle').textContent = oledIsNightBlackout
+    ? `봉금리리 · ${formatClockNow()}`
+    : '봉금리리 JEWELRY';
+  $('oledRestSub').textContent = oledIsNightBlackout
+    ? '영업 외 시간 OLED 화면 보호 절전 중 · 터치하면 바로 켜집니다'
+    : 'OLED 번인 방지 화면 휴식 중 · 터치하면 바로 이어서 표시됩니다';
+
+  ov.classList.add('mounted');
+  moveOledRestFloater();
+  requestAnimationFrame(() => ov.classList.add('active'));
+
+  oledFloatMoveTimer = setInterval(() => {
+    moveOledRestFloater();
+    if (oledIsNightBlackout) {
+      $('oledRestTitle').textContent = `봉금리리 · ${formatClockNow()}`;
+    }
+  }, oledIsNightBlackout ? 45000 : 6000);
+
+  if (!oledIsNightBlackout && durationMs > 0) {
+    oledRestEndTimer = setTimeout(() => {
+      exitOledRest(false);
+    }, durationMs);
+  }
+}
+
+function exitOledRest(fromUserTouch = false) {
+  const ov = $('oledRestOverlay');
+  clearTimeout(oledRestEndTimer);
+  clearInterval(oledFloatMoveTimer);
+  oledRestEndTimer = null;
+  oledFloatMoveTimer = null;
+
+  const wasNight = oledIsNightBlackout;
+  oledIsResting = false;
+  oledIsNightBlackout = false;
+
+  if (fromUserTouch && wasNight) {
+    // 영업 외 시간에 직원이 직접 터치해 깨운 경우 30분간 절전 재진입 보류
+    oledManualWakeUntil = Date.now() + 30 * 60 * 1000;
+  }
+
+  if (ov) {
+    ov.classList.remove('active');
+    setTimeout(() => {
+      if (!oledIsResting) ov.classList.remove('mounted', 'night-mode');
+    }, 820);
+  }
+
+  if ($('slideshowView').classList.contains('active')) {
+    if (wasNight) syncBgmPlayback(true);
+    resetOledTopDimTimer();
+    showNextSlide();
+  }
+}
+
+function checkOffHoursBlackout() {
+  if (singleMode.active || !$('slideshowView').classList.contains('active')) return;
+  if (!slideOpts.offHoursBlackout) {
+    if (oledIsNightBlackout) exitOledRest(false);
+    return;
+  }
+  const offNow = isStoreOffHoursForScreen();
+  if (offNow && !oledIsNightBlackout && Date.now() > oledManualWakeUntil) {
+    enterOledRest('night', 0);
+  } else if (!offNow && oledIsNightBlackout) {
+    exitOledRest(false);
+  }
+}
+
+function startBurnInGuard() {
+  stopBurnInGuard();
+  const enabled = slideOpts.burnInProtect !== false;
+  document.body.classList.toggle('oled-protect', enabled);
+
+  if (enabled) {
+    applyOledOrbitStep();
+    resetOledTopDimTimer();
+
+    // 1) 1분마다 와이드 픽셀 오빗 (±8px / ±5px)
+    oledOrbitTimer = setInterval(applyOledOrbitStep, 60 * 1000);
+
+    // 2) 5분마다 사진↔정보 & 하단 실시간시세 라벨 좌우 자동 반전
+    oledFlipTimer = setInterval(() => {
+      if (!$('slideshowView').classList.contains('active') || oledIsResting) return;
+      document.body.classList.toggle('oled-flip');
+    }, 5 * 60 * 1000);
+
+    // 3) 30분마다 20초간 순수 블랙 OLED 픽셀 휴식 (광고 재생 중이 아닐 때)
+    oledRestInterval = setInterval(() => {
+      if (!$('slideshowView').classList.contains('active') || oledIsResting || isAdPlaying) return;
+      if (document.querySelector('.overlay.open')) return;
+      enterOledRest('refresh', 20000);
+    }, 30 * 60 * 1000);
+  }
+
+  // 4) 영업 외 시간 자동 블랙 절전 감시 (1분 주기)
+  if (slideOpts.offHoursBlackout !== false) {
+    oledOffHoursTimer = setInterval(checkOffHoursBlackout, 60 * 1000);
+    setTimeout(checkOffHoursBlackout, 3000);
+  }
+}
+
+function stopBurnInGuard() {
+  clearInterval(oledOrbitTimer); oledOrbitTimer = null;
+  clearInterval(oledFlipTimer); oledFlipTimer = null;
+  clearInterval(oledRestInterval); oledRestInterval = null;
+  clearTimeout(oledRestEndTimer); oledRestEndTimer = null;
+  clearInterval(oledFloatMoveTimer); oledFloatMoveTimer = null;
+  clearTimeout(oledTopDimTimer); oledTopDimTimer = null;
+  clearInterval(oledOffHoursTimer); oledOffHoursTimer = null;
+
+  oledIsResting = false;
+  oledIsNightBlackout = false;
+  document.body.classList.remove('oled-protect', 'oled-top-dim', 'oled-flip');
+  document.documentElement.style.setProperty('--oled-ox', '0px');
+  document.documentElement.style.setProperty('--oled-oy', '0px');
+  const ov = $('oledRestOverlay');
+  if (ov) ov.classList.remove('mounted', 'active', 'night-mode');
+}

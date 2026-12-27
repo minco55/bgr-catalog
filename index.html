@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
 </head>
 <body>
 
@@ -147,6 +147,15 @@
             화면을 터치하면 카탈로그를 직접 보실 수 있습니다
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- OLED 번인 방지 픽셀 휴식 · 영업 외 자동 절전 블랙스크린 (v17) -->
+    <div id="oledRestOverlay" class="oled-rest-overlay" aria-hidden="true">
+      <div id="oledRestFloater" class="oled-rest-floater">
+        <img src="./ci-crest-pink.png" alt="봉금리리" class="oled-rest-logo">
+        <div id="oledRestTitle" class="oled-rest-title">봉금리리 JEWELRY</div>
+        <div id="oledRestSub" class="oled-rest-sub">OLED 화면 보호 중 · 터치하면 바로 켜집니다</div>
       </div>
     </div>
 
@@ -507,10 +516,27 @@
           <div id="optPoolInfo" style="padding:9px 12px;background:var(--alabaster);border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.4;">계산 중...</div>
         </div>
 
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:15px;">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:15px;">
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optJewelryOnly" type="checkbox" checked style="width:18px;height:18px;"> <strong>주얼리 제품만 표시</strong> (부자재·수리·문서사진 자동제외)</label>
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optIncludeOrder" type="checkbox" style="width:18px;height:18px;"> 주문가능(재고0) 포함</label>
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optPadMode" type="checkbox" style="width:18px;height:18px;"> 전시 패드 모드 (자동복귀·꺼짐방지)</label>
+        </div>
+
+        <div class="burnin-opt-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:14.5px;color:#5c2b29;">🛡️ OLED/AMOLED 번인 방지 보호 (종일 전시용)</strong>
+            <button id="testOledRestBtn" class="btn btn-slim" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">휴식 화면 미리보기</button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="optBurnIn" type="checkbox" checked style="width:17px;height:17px;">
+              <strong>번인 방지 켜기</strong> (5분마다 좌우반전 · 상단흐림 · 픽셀이동 · 30분 휴식)
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="optOffHoursBlack" type="checkbox" checked style="width:17px;height:17px;">
+              <strong>영업 종료 후 자동 블랙 절전</strong> (18:15~익일 오픈 전 화면 보호)
+            </label>
+          </div>
         </div>
 
         <div class="cat-check-box">
@@ -638,11 +664,12 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=16"></script>
-  <script src="./app-api.js?v=16"></script>
-  <script src="./app-catalog.js?v=16"></script>
-  <script src="./app-audio.js?v=16"></script>
-  <script src="./app-slideshow.js?v=16"></script>
-  <script src="./app-vip.js?v=16"></script>
+  <script src="./app-core.js?v=17"></script>
+  <script src="./app-api.js?v=17"></script>
+  <script src="./app-catalog.js?v=17"></script>
+  <script src="./app-audio.js?v=17"></script>
+  <script src="./app-slideshow.js?v=17"></script>
+  <script src="./app-burnin.js?v=17"></script>
+  <script src="./app-vip.js?v=17"></script>
 </body>
 </html>
