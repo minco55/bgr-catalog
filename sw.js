@@ -1,10 +1,10 @@
-const APP_CACHE = 'bgr-app-v23';
+const APP_CACHE = 'bgr-app-v24';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
-  './', './index.html', './style.css?v=22',
-  './app-core.js?v=22', './app-api.js?v=22', './app-catalog.js?v=22',
-  './app-audio.js?v=22', './app-slideshow.js?v=22', './app-burnin.js?v=22', './app-pwa.js?v=22', './app-battery.js?v=22', './app-vip.js?v=22',
-  './manifest.json?v=22', './icon-192.png', './icon-512.png',
+  './', './index.html', './style.css?v=23',
+  './app-core.js?v=23', './app-api.js?v=23', './app-catalog.js?v=23',
+  './app-audio.js?v=23', './app-slideshow.js?v=23', './app-burnin.js?v=23', './app-pwa.js?v=23', './app-battery.js?v=23', './app-autorefresh.js?v=23', './app-vip.js?v=23',
+  './manifest.json?v=23', './icon-192.png', './icon-512.png',
   './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];
 
@@ -39,6 +39,7 @@ self.addEventListener('fetch', event => {
     url.includes('srg-ssr.ch') ||
     url.includes('somafm.com') ||
     url.includes('radioparadise.com') ||
+    url.includes('version.json') ||
     req.destination === 'audio'
   ) return;
 
@@ -66,4 +67,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(req).catch(() => caches.match(req))
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });

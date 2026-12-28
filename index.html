@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
-  <link rel="manifest" href="./manifest.json?v=22">
+  <link rel="manifest" href="./manifest.json?v=23">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=22">
+  <link rel="stylesheet" href="./style.css?v=23">
 </head>
 <body>
 
@@ -571,6 +571,33 @@
           </div>
         </div>
 
+        <div class="autorefresh-opt-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:14.5px;color:#1e3a5f;">🔄 자동 새로고침 · 깃허브 새 버전 자동 감지 <span id="optAppVerBadge" style="font-size:12px;color:#64748b;font-weight:700;">(v23)</span></strong>
+            <button id="checkUpdateNowBtn" class="btn btn-slim" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🔍 새 버전 지금 확인</button>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:6px;">
+            <div class="form-row" style="margin-bottom:0;">
+              <label>매일 자동 새로고침 (메모리 초기화)</label>
+              <select id="optAutoRefresh">
+                <option value="preopen" selected>오픈 30분 전 자동 (평일·토 09:30 / 일 11:30 · 추천)</option>
+                <option value="dawn">새벽 자동 (매일 04:00)</option>
+                <option value="off">자동 새로고침 끄기</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label>깃허브 업데이트 감지 상태</label>
+              <div id="optUpdateStatus" style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.35;">현재 최신 버전 (v23) · 1시간마다 자동 확인</div>
+            </div>
+          </div>
+          <div style="font-size:13px;color:#475569;line-height:1.45;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="optAutoUpdateCheck" type="checkbox" checked style="width:16px;height:16px;">
+              <strong>새 버전 자동 감지 켜기</strong> (영업 중엔 음악 끊김 없이 알림만 표시 · 영업 외 자동 적용)
+            </label>
+          </div>
+        </div>
+
         <div class="cat-check-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:14.5px;">전시 허용 품목 선택 (체크 해제 시 슬라이드·목록 제외)</strong>
@@ -727,6 +754,12 @@
     </div>
   </div>
 
+  <!-- 깃허브 새 버전 감지 시 1줄 업데이트 배너 (영업 중 음악 보호 · 터치 시 즉시 적용) -->
+  <div id="appUpdateBanner" class="app-update-banner">
+    <button id="appUpdateApplyBtn" class="app-update-btn" type="button">✨ 새 버전 업데이트 준비됨 · 터치해 적용</button>
+    <button id="appUpdateLaterBtn" class="pwa-banner-close" type="button" title="나중에(영업 후 자동 적용)">×</button>
+  </div>
+
   <!-- 브라우저 접속 시 하단 1줄 원터치 앱 설치 배너 (앱 실행 중엔 자동 숨김) -->
   <div id="pwaInstallBanner" class="pwa-install-banner">
     <button id="pwaBannerActionBtn" class="pwa-banner-btn" type="button">📲 바탕화면에 봉금리리 앱 설치</button>
@@ -738,14 +771,15 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=22"></script>
-  <script src="./app-api.js?v=22"></script>
-  <script src="./app-catalog.js?v=22"></script>
-  <script src="./app-audio.js?v=22"></script>
-  <script src="./app-slideshow.js?v=22"></script>
-  <script src="./app-burnin.js?v=22"></script>
-  <script src="./app-pwa.js?v=22"></script>
-  <script src="./app-battery.js?v=22"></script>
-  <script src="./app-vip.js?v=22"></script>
+  <script src="./app-core.js?v=23"></script>
+  <script src="./app-api.js?v=23"></script>
+  <script src="./app-catalog.js?v=23"></script>
+  <script src="./app-audio.js?v=23"></script>
+  <script src="./app-slideshow.js?v=23"></script>
+  <script src="./app-burnin.js?v=23"></script>
+  <script src="./app-pwa.js?v=23"></script>
+  <script src="./app-battery.js?v=23"></script>
+  <script src="./app-autorefresh.js?v=23"></script>
+  <script src="./app-vip.js?v=23"></script>
 </body>
 </html>

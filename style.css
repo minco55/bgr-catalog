@@ -1457,3 +1457,40 @@ body.in-slideshow.oled-protect.oled-top-dim.bat-critical .slide-top {
   align-items: center;
   gap: 5px;
 }
+
+/* ==================== v23: 오픈 전 자동 새로고침 · 깃허브 새 버전 감지 UI ==================== */
+.autorefresh-opt-box {
+  background: #f3f7fc;
+  border: 1.5px solid #cbdcf0;
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+.app-update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ticker-h) + 16px);
+  transform: translateX(-50%);
+  z-index: 82;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid #e5ca8f;
+  border-radius: 999px;
+  padding: 5px 7px 5px 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.app-update-banner.show {
+  display: inline-flex;
+}
+.app-update-btn {
+  background: transparent;
+  border: none;
+  color: #fef3c7;
+  font-size: calc(14px * var(--fs-scale));
+  font-weight: 800;
+  cursor: pointer;
+  padding: 6px 4px;
+  white-space: nowrap;
+}

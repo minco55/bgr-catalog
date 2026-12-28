@@ -366,6 +366,9 @@ const openOptions = () => {
   $('optOffHoursBlack').checked = slideOpts.offHoursBlackout !== false;
   $('optShowClock').checked = slideOpts.showClock !== false;
   $('optShowBattery').checked = slideOpts.showBattery !== false;
+  $('optAutoRefresh').value = slideOpts.autoRefreshMode || 'preopen';
+  $('optAutoUpdateCheck').checked = slideOpts.autoUpdateCheck !== false;
+  if (typeof updateVersionStatusUi === 'function') updateVersionStatusUi();
   renderCatChecklist();
   $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
   if (conn.padMode) updateCacheStats();
@@ -399,7 +402,9 @@ $('saveOptBtn').onclick = () => {
   slideOpts.offHoursBlackout = $('optOffHoursBlack').checked;
   slideOpts.showClock = $('optShowClock').checked;
   slideOpts.showBattery = $('optShowBattery').checked;
-  slideOpts.ver = 22;
+  slideOpts.autoRefreshMode = $('optAutoRefresh').value || 'preopen';
+  slideOpts.autoUpdateCheck = $('optAutoUpdateCheck').checked;
+  slideOpts.ver = 23;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
   if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
@@ -581,9 +586,7 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '300px' }).observe($('sentinel'));
 }
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+// Service Worker 등록 · 오픈 전 자동 새로고침 · 새 버전 자동 감지는 app-autorefresh.js에서 통합 관리
 
 setInterval(refreshPricesOnly, 10 * 60 * 1000);
 setInterval(() => {
@@ -592,6 +595,7 @@ setInterval(() => {
 
 loadSlideOpts();
 if (typeof initBatteryMonitor === 'function') initBatteryMonitor();
+if (typeof initAutoRefreshAndUpdates === 'function') initAutoRefreshAndUpdates();
 if (loadConnection()) {
   fetchCatalog('').then(() => {
     if (conn.padMode && !singleMode.active) startSlideshow();
