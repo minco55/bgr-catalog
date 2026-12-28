@@ -1,10 +1,10 @@
 /* 봉금리리 v15 · app-core.js — 전역 상태 · 포맷터 · 보석태그 추출 · 주얼리 필터 · 연결/설정 로드 */
 'use strict';
 
-const APP_BUILD_VER = 23;
+const APP_BUILD_VER = 24;
 const PAGE_SIZE = 24;
 const IMG_CACHE_NAME = 'bgr-img-v1';
-const AUTO_CACHE_LIMIT = 50;
+const AUTO_CACHE_LIMIT = 30;
 
 let conn = { url: '', key: '', padMode: false };
 let singleMode = { active: false, pid: '', ask: false };
@@ -31,7 +31,7 @@ let selGem = '';
 let includeOrderable = false;
 
 // 슬라이드쇼 상태 (신상 30%·BEST 30% + 안내 화보 12초 + 유튜브 광고 15초 + 사운드/BGM + 주얼리 전용 필터)
-let slideOpts = { ver: 23, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmSource: 'adfree', bgmRotateMin: 30, bgmTimeMood: true, burnInProtect: true, offHoursBlackout: true, autoRefreshMode: 'preopen', autoUpdateCheck: true, showClock: true, showBattery: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
+let slideOpts = { ver: 24, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmSource: 'adfree', bgmRotateMin: 30, bgmTimeMood: true, burnInProtect: true, offHoursBlackout: true, autoRefreshMode: 'preopen', autoUpdateCheck: true, showClock: true, showBattery: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
 let excludedCats = null; // null이면 자동 주얼리 판별 사용, Set이면 사용자 맞춤 제외 품목
 let hiddenIds = new Set();
 let badImgSessionSet = new Set();

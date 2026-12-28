@@ -1,8 +1,9 @@
-/* 봉금리리 v21 · app-battery.js — 전체화면 태블릿(레노버·갤럭시탭) 실시간 시계 & 배터리 현황 표시 */
+/* 봉금리리 v24 · app-battery.js — 전체화면 시계 & 실시간 배터리 표시 (갤럭시탭 0% 오표시 차단 · 지연 재시도) */
 'use strict';
 
 let deviceBatteryObj = null;
 let batterySupported = false;
+let batteryZeroBlocked = false;
 let lastLowBatteryToastTs = 0;
 let statusClockTimer = null;
 
@@ -22,9 +23,19 @@ function formatKoreanDateTimeFull(now = new Date()) {
   return `${mo}월 ${da}일 (${dy}) ${formatKoreanClockShort(now)}`;
 }
 
+// 켜져 있는 태블릿은 물리적으로 0%가 될 수 없으므로, 0% 또는 NaN은 브라우저/OS 차단(미초기화) 값으로 판별
+function isValidBatteryReading(bat) {
+  if (!bat) return false;
+  const raw = Number(bat.level);
+  if (!isFinite(raw)) return false;
+  const pct = Math.round(raw * 100);
+  if (pct <= 0) return false;
+  return true;
+}
+
 function getBatteryShortLabel() {
-  if (!batterySupported || !deviceBatteryObj) return '';
-  const pct = Math.round(Math.max(0, Math.min(1, Number(deviceBatteryObj.level) || 0)) * 100);
+  if (!batterySupported || !isValidBatteryReading(deviceBatteryObj)) return '';
+  const pct = Math.round(Math.max(0, Math.min(1, Number(deviceBatteryObj.level))) * 100);
   return deviceBatteryObj.charging ? `⚡ ${pct}%` : `🔋 ${pct}%`;
 }
 
@@ -40,7 +51,9 @@ function formatBatteryMinutes(sec) {
 function updateBatteryUi() {
   const pills = [$('slideBatteryPill'), $('magBatteryPill')].filter(Boolean);
   const showClock = Boolean(slideOpts.showClock !== false);
-  const showBat = Boolean(slideOpts.showBattery !== false && batterySupported && deviceBatteryObj);
+  const validBat = isValidBatteryReading(deviceBatteryObj);
+  batteryZeroBlocked = Boolean(batterySupported && deviceBatteryObj && !validBat);
+  const showBat = Boolean(slideOpts.showBattery !== false && batterySupported && validBat);
 
   if (!showClock && !showBat) {
     pills.forEach(p => { p.style.display = 'none'; });
@@ -55,7 +68,7 @@ function updateBatteryUi() {
   let isWarn = false;
 
   if (showBat) {
-    pct = Math.round(Math.max(0, Math.min(1, Number(deviceBatteryObj.level) || 0)) * 100);
+    pct = Math.round(Math.max(0.01, Math.min(1, Number(deviceBatteryObj.level))) * 100);
     charging = Boolean(deviceBatteryObj.charging);
     isLow = !charging && pct <= 20;
     isWarn = !charging && pct > 20 && pct <= 30;
@@ -91,8 +104,8 @@ function updateBatteryUi() {
     }
   });
 
-  // 15% 이하 미충전 상태일 때 10분마다 1회 충전 알림 토스트
-  if (showBat && !charging && pct <= 15 && (Date.now() - lastLowBatteryToastTs) > 10 * 60 * 1000) {
+  // 실제 유효 잔량(1%~15%)이 미충전 상태일 때만 10분마다 1회 충전 알림 토스트 (0% 가짜값 제외)
+  if (showBat && !charging && pct >= 1 && pct <= 15 && (Date.now() - lastLowBatteryToastTs) > 10 * 60 * 1000) {
     lastLowBatteryToastTs = Date.now();
     showToast(`🔋 배터리 잔량 ${pct}%! 충전기 연결을 확인해 주세요.`);
   }
@@ -101,53 +114,76 @@ function updateBatteryUi() {
 function showBatteryDetailToast() {
   const parts = [`🕒 ${formatKoreanDateTimeFull(new Date())}`];
 
-  if (batterySupported && deviceBatteryObj && slideOpts.showBattery !== false) {
-    const pct = Math.round(Math.max(0, Math.min(1, Number(deviceBatteryObj.level) || 0)) * 100);
-    const charging = Boolean(deviceBatteryObj.charging);
-    if (charging) {
-      if (pct >= 100) {
-        parts.push('⚡ 충전 완료 100%');
+  if (slideOpts.showBattery !== false) {
+    if (batterySupported && isValidBatteryReading(deviceBatteryObj)) {
+      const pct = Math.round(Math.max(0.01, Math.min(1, Number(deviceBatteryObj.level))) * 100);
+      const charging = Boolean(deviceBatteryObj.charging);
+      if (charging) {
+        if (pct >= 100) {
+          parts.push('⚡ 충전 완료 100%');
+        } else {
+          const rem = formatBatteryMinutes(deviceBatteryObj.chargingTime);
+          parts.push(`⚡ 충전 중 ${pct}%${rem ? ` (완충 ${rem})` : ''}`);
+        }
       } else {
-        const rem = formatBatteryMinutes(deviceBatteryObj.chargingTime);
-        parts.push(`⚡ 충전 중 ${pct}%${rem ? ` (완충 ${rem})` : ''}`);
+        const rem = formatBatteryMinutes(deviceBatteryObj.dischargingTime);
+        parts.push(`🔋 배터리 ${pct}%${rem ? ` (잔여 ${rem})` : ''}`);
       }
-    } else {
-      const rem = formatBatteryMinutes(deviceBatteryObj.dischargingTime);
-      parts.push(`🔋 배터리 ${pct}%${rem ? ` (잔여 ${rem})` : ''}`);
+    } else if (batteryZeroBlocked) {
+      parts.push('🔋 이 기기/브라우저에서 배터리 수치 제공이 제한됨 (크롬 앱 사용 권장)');
     }
   }
   showToast(parts.join(' · '));
 }
 
-function initBatteryMonitor() {
-  // 실시간 시계는 브라우저 배터리 API 지원 여부와 관계없이 항상 동작 (10초 주기 갱신)
+function attachBatteryObj(bat) {
+  if (!bat) return;
+  const isNewObj = (deviceBatteryObj !== bat);
+  deviceBatteryObj = bat;
+  batterySupported = true;
   updateBatteryUi();
-  clearInterval(statusClockTimer);
-  statusClockTimer = setInterval(updateBatteryUi, 10 * 1000);
 
+  if (isNewObj) {
+    bat.addEventListener('levelchange', updateBatteryUi);
+    bat.addEventListener('chargingchange', () => {
+      updateBatteryUi();
+      if (slideOpts.showBattery !== false && isValidBatteryReading(bat)) {
+        const pct = Math.round((Number(bat.level) || 0) * 100);
+        showToast(bat.charging ? `⚡ 충전기 연결됨 (${pct}%)` : `🔋 충전기 분리됨 (${pct}%)`);
+      }
+    });
+  }
+}
+
+function queryBatterySafe() {
   if (typeof navigator === 'undefined' || typeof navigator.getBattery !== 'function') {
     batterySupported = false;
     updateBatteryUi();
     return;
   }
-
   navigator.getBattery().then(bat => {
-    deviceBatteryObj = bat;
-    batterySupported = true;
-    updateBatteryUi();
-
-    bat.addEventListener('levelchange', updateBatteryUi);
-    bat.addEventListener('chargingchange', () => {
-      updateBatteryUi();
-      if (slideOpts.showBattery !== false) {
-        const pct = Math.round((Number(bat.level) || 0) * 100);
-        showToast(bat.charging ? `⚡ 충전기 연결됨 (${pct}%)` : `🔋 충전기 분리됨 (${pct}%)`);
-      }
-    });
+    attachBatteryObj(bat);
   }).catch(() => {
     batterySupported = false;
     updateBatteryUi();
   });
+}
+
+function initBatteryMonitor() {
+  // 실시간 시계는 배터리 API 지원 여부와 무관하게 항상 10초 주기 갱신
+  updateBatteryUi();
+  clearInterval(statusClockTimer);
+  statusClockTimer = setInterval(updateBatteryUi, 10 * 1000);
+
+  queryBatterySafe();
+
+  // 일부 삼성 태블릿에서 초기 getBattery()가 0으로 먼저 응답하는 지연 현상 보완 (3초·10초 후 재조회)
+  setTimeout(() => {
+    if (!isValidBatteryReading(deviceBatteryObj)) queryBatterySafe();
+  }, 3000);
+  setTimeout(() => {
+    if (!isValidBatteryReading(deviceBatteryObj)) queryBatterySafe();
+  }, 10000);
 }
 
 (function bindBatteryEvents() {

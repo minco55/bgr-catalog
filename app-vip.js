@@ -404,7 +404,7 @@ $('saveOptBtn').onclick = () => {
   slideOpts.showBattery = $('optShowBattery').checked;
   slideOpts.autoRefreshMode = $('optAutoRefresh').value || 'preopen';
   slideOpts.autoUpdateCheck = $('optAutoUpdateCheck').checked;
-  slideOpts.ver = 23;
+  slideOpts.ver = 24;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
   if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
@@ -596,6 +596,7 @@ setInterval(() => {
 loadSlideOpts();
 if (typeof initBatteryMonitor === 'function') initBatteryMonitor();
 if (typeof initAutoRefreshAndUpdates === 'function') initAutoRefreshAndUpdates();
+if (typeof ensurePersistentStorage === 'function') ensurePersistentStorage();
 if (loadConnection()) {
   fetchCatalog('').then(() => {
     if (conn.padMode && !singleMode.active) startSlideshow();

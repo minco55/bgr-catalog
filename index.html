@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
-  <link rel="manifest" href="./manifest.json?v=23">
+  <link rel="manifest" href="./manifest.json?v=24">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=23">
+  <link rel="stylesheet" href="./style.css?v=24">
 </head>
 <body>
 
@@ -573,7 +573,7 @@
 
         <div class="autorefresh-opt-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:14.5px;color:#1e3a5f;">🔄 자동 새로고침 · 깃허브 새 버전 자동 감지 <span id="optAppVerBadge" style="font-size:12px;color:#64748b;font-weight:700;">(v23)</span></strong>
+            <strong style="font-size:14.5px;color:#1e3a5f;">🔄 자동 새로고침 · 깃허브 새 버전 자동 감지 <span id="optAppVerBadge" style="font-size:12px;color:#64748b;font-weight:700;">(v24)</span></strong>
             <button id="checkUpdateNowBtn" class="btn btn-slim" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🔍 새 버전 지금 확인</button>
           </div>
           <div class="form-grid-2" style="margin-bottom:6px;">
@@ -587,7 +587,7 @@
             </div>
             <div class="form-row" style="margin-bottom:0;">
               <label>깃허브 업데이트 감지 상태</label>
-              <div id="optUpdateStatus" style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.35;">현재 최신 버전 (v23) · 1시간마다 자동 확인</div>
+              <div id="optUpdateStatus" style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.35;">현재 최신 버전 (v24) · 1시간마다 자동 확인</div>
             </div>
           </div>
           <div style="font-size:13px;color:#475569;line-height:1.45;">
@@ -613,13 +613,14 @@
           </div>
         </div>
 
-        <!-- 패드 전용 로컬 이미지 캐시 관리 -->
+        <!-- 패드 전용 로컬 이미지 캐시 관리 (v24: 영구 저장 보호 + 용량 초과 강제삭제 방지) -->
         <div id="padCacheBox" class="cache-box">
-          <strong style="font-size:15px;">패드 로컬 이미지 저장 (수정·신규 자동반영 / 구이미지 정리)</strong>
+          <strong style="font-size:15px;">패드 로컬 이미지 저장 (영구 보호 · 새로고침 유지)</strong>
           <div id="cacheStats" style="font-size:13.5px;color:var(--muted);margin-top:5px;">저장된 이미지 확인 중...</div>
+          <div id="cachePersistInfo" style="font-size:12.5px;color:#475569;margin-top:3px;">저장소 보호 상태 확인 중...</div>
           <div class="bar-bg"><div id="cacheBar" class="bar-fg"></div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="cacheStartBtn" class="btn btn-gold" type="button">신규·수정 이미지 저장 &amp; 정리</button>
+            <button id="cacheStartBtn" class="btn btn-gold" type="button">매장 재고 이미지 안전 저장</button>
             <button id="cacheStopBtn" class="btn" type="button" style="display:none;">중지</button>
             <button id="cacheClearBtn" class="btn" type="button">캐시 비우기</button>
           </div>
@@ -771,15 +772,15 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=23"></script>
-  <script src="./app-api.js?v=23"></script>
-  <script src="./app-catalog.js?v=23"></script>
-  <script src="./app-audio.js?v=23"></script>
-  <script src="./app-slideshow.js?v=23"></script>
-  <script src="./app-burnin.js?v=23"></script>
-  <script src="./app-pwa.js?v=23"></script>
-  <script src="./app-battery.js?v=23"></script>
-  <script src="./app-autorefresh.js?v=23"></script>
-  <script src="./app-vip.js?v=23"></script>
+  <script src="./app-core.js?v=24"></script>
+  <script src="./app-api.js?v=24"></script>
+  <script src="./app-catalog.js?v=24"></script>
+  <script src="./app-audio.js?v=24"></script>
+  <script src="./app-slideshow.js?v=24"></script>
+  <script src="./app-burnin.js?v=24"></script>
+  <script src="./app-pwa.js?v=24"></script>
+  <script src="./app-battery.js?v=24"></script>
+  <script src="./app-autorefresh.js?v=24"></script>
+  <script src="./app-vip.js?v=24"></script>
 </body>
 </html>

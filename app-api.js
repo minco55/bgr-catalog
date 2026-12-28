@@ -238,7 +238,47 @@ function renderTicker() {
   $('tickerTrack').innerHTML = `<div class="ticker-group">${inner}</div><div class="ticker-group">${inner}</div>`;
 }
 
-// ==================== 패드 로컬 이미지 증분 캐시 & 구버전 정리 ====================
+// ==================== 패드 로컬 이미지 영구 캐시 & 용량 초과 방지 (v24) ====================
+let storagePersistRequested = false;
+
+async function ensurePersistentStorage() {
+  if (!navigator.storage) return { persisted: false, usage: 0, quota: 0 };
+  let persisted = false;
+  try {
+    if (typeof navigator.storage.persisted === 'function') {
+      persisted = await navigator.storage.persisted();
+    }
+    if (!persisted && !storagePersistRequested && typeof navigator.storage.persist === 'function') {
+      storagePersistRequested = true;
+      persisted = await navigator.storage.persist();
+    }
+  } catch (_) {}
+
+  let usage = 0, quota = 0;
+  try {
+    if (typeof navigator.storage.estimate === 'function') {
+      const est = await navigator.storage.estimate();
+      usage = Number(est && est.usage) || 0;
+      quota = Number(est && est.quota) || 0;
+    }
+  } catch (_) {}
+  return { persisted, usage, quota };
+}
+
+async function isStorageNearLimit() {
+  try {
+    if (!navigator.storage || typeof navigator.storage.estimate !== 'function') return false;
+    const est = await navigator.storage.estimate();
+    const usage = Number(est && est.usage) || 0;
+    const quota = Number(est && est.quota) || 0;
+    if (quota <= 0) return false;
+    // 크롬 opaque(no-cors) 이미지 7MB 가상 패딩으로 인한 전체 캐시 강제삭제(Eviction)를 막기 위해 72%에서 미리 중단
+    return (usage / quota) >= 0.72 || (quota - usage) < 350 * 1024 * 1024;
+  } catch (_) {
+    return false;
+  }
+}
+
 function collectValidImageUrls() {
   const valid = new Set();
   for (const it of allItems) {
@@ -248,7 +288,8 @@ function collectValidImageUrls() {
 }
 
 async function pruneObsoleteCache() {
-  if (!('caches' in window) || allItems.length === 0) return 0;
+  // 안전장치: VIP 모드(일부 상품만 로드됨)이거나 목록이 비정상적으로 적을 때는 절대 기존 일반 상품 캐시를 지우지 않음!
+  if (!('caches' in window) || isVip || allItems.length < 100) return 0;
   const valid = collectValidImageUrls();
   const cache = await caches.open(IMG_CACHE_NAME);
   const keys = await cache.keys();
@@ -278,10 +319,13 @@ async function cacheSingleUrl(cache, url) {
 }
 
 async function syncPadCacheQuietly() {
-  if (!('caches' in window) || isCachingNow) return;
+  // VIP 모드 전환 시나 이미 저장 중일 때는 건드리지 않음 (일반 상품 캐시 보호)
+  if (!('caches' in window) || isCachingNow || isVip) return;
   isCachingNow = true;
   try {
-    await pruneObsoleteCache();
+    await ensurePersistentStorage();
+    if (await isStorageNearLimit()) return;
+
     const cache = await caches.open(IMG_CACHE_NAME);
     const existing = new Set((await cache.keys()).map(k => k.url));
     const missingInStock = [];
@@ -292,12 +336,15 @@ async function syncPadCacheQuietly() {
         missingInStock.push(it[7]);
       }
     }
-    if (missingInStock.length > 0 && missingInStock.length <= AUTO_CACHE_LIMIT) {
-      for (const u of missingInStock) {
-        if (cacheAbort) break;
-        try { await cacheSingleUrl(cache, u); } catch (_) {}
-        await new Promise(r => setTimeout(r, 350));
+    // 백그라운드에서 회당 최대 AUTO_CACHE_LIMIT(30장)씩 안전 용량 내에서 꾸준히 자동 누적 저장
+    const batch = missingInStock.slice(0, AUTO_CACHE_LIMIT);
+    for (let i = 0; i < batch.length; i++) {
+      if (cacheAbort) break;
+      if (i > 0 && i % 10 === 0 && (await isStorageNearLimit())) break;
+      try { await cacheSingleUrl(cache, batch[i]); } catch (err) {
+        if (err && err.name === 'QuotaExceededError') break;
       }
+      await new Promise(r => setTimeout(r, 350));
     }
   } catch (_) {
   } finally {
@@ -310,37 +357,55 @@ async function updateCacheStats() {
     $('cacheStats').textContent = '이 브라우저는 로컬 캐시를 지원하지 않습니다.';
     return;
   }
+  const st = await ensurePersistentStorage();
   const cache = await caches.open(IMG_CACHE_NAME);
   const keys = await cache.keys();
   const cachedSet = new Set(keys.map(k => k.url));
   const inStockUrls = allItems.filter(it => it[3] > 0 && it[7]).map(it => it[7]);
   const cachedInStock = inStockUrls.filter(u => cachedSet.has(u)).length;
   $('cacheStats').textContent = `현재 패드 저장: ${keys.length.toLocaleString()}장 (재고상품 ${cachedInStock.toLocaleString()}/${inStockUrls.length.toLocaleString()}장 완료)`;
+
+  const persistEl = $('cachePersistInfo');
+  if (persistEl) {
+    const usedGb = st.usage > 0 ? (st.usage / (1024 * 1024 * 1024)).toFixed(2) : '0.00';
+    const quotaGb = st.quota > 0 ? (st.quota / (1024 * 1024 * 1024)).toFixed(1) : '?';
+    if (st.persisted) {
+      persistEl.textContent = `🔒 영구 저장 보호 활성화됨 (새로고침 유지 · 브라우저 할당 ${usedGb}GB / ${quotaGb}GB)`;
+      persistEl.style.color = '#166534';
+    } else {
+      persistEl.textContent = `⚠️ 임시 저장 모드 (바탕화면 앱 설치 시 영구 보호 · 할당 ${usedGb}GB / ${quotaGb}GB)`;
+      persistEl.style.color = '#9a3412';
+    }
+  }
+
   const pct = inStockUrls.length ? Math.min(100, (cachedInStock / inStockUrls.length) * 100) : 0;
   $('cacheBar').style.width = `${pct.toFixed(1)}%`;
 }
 
 async function startIncrementalCache() {
   if (!('caches' in window) || isCachingNow) return;
+  if (isVip) {
+    showToast('VIP 모드를 나간 일반 모드에서 저장해 주세요. (일반 상품 캐시 보호)');
+    return;
+  }
   isCachingNow = true;
   cacheAbort = false;
   $('cacheStartBtn').style.display = 'none';
   $('cacheStopBtn').style.display = 'inline-flex';
 
   try {
+    await ensurePersistentStorage();
     $('cacheStats').textContent = '수정·삭제된 구버전 이미지 정리 중...';
     const removed = await pruneObsoleteCache();
 
     const cache = await caches.open(IMG_CACHE_NAME);
     const existing = new Set((await cache.keys()).map(k => k.url));
 
-    const ordered = [
-      ...allItems.filter(it => it[3] > 0 && it[7]).map(it => it[7]),
-      ...allItems.filter(it => it[3] <= 0 && it[7]).map(it => it[7])
-    ];
+    // 크롬 opaque 7MB 용량 패딩으로 전체 캐시가 날아가지 않도록 '매장 보유 재고상품' 우선 저장
+    const inStockOrdered = allItems.filter(it => it[3] > 0 && it[7]).map(it => it[7]);
     const uniqueMissing = [];
     const seen = new Set();
-    for (const u of ordered) {
+    for (const u of inStockOrdered) {
       if (!existing.has(u) && !seen.has(u)) {
         seen.add(u);
         uniqueMissing.push(u);
@@ -349,21 +414,26 @@ async function startIncrementalCache() {
 
     if (uniqueMissing.length === 0) {
       await updateCacheStats();
-      showToast(removed > 0 ? `구이미지 ${removed}장 정리 완료 (모두 최신 상태)` : '모든 이미지가 이미 최신 상태로 저장되어 있습니다.');
+      showToast(removed > 0 ? `구이미지 ${removed}장 정리 완료 (매장 재고 이미지 모두 최신)` : '매장 재고 이미지가 이미 모두 저장되어 있습니다.');
       return;
     }
 
     let done = 0;
     let failed = 0;
+    let stoppedByQuota = false;
     for (let i = 0; i < uniqueMissing.length; i++) {
       if (cacheAbort) break;
+      if (i > 0 && i % 10 === 0 && (await isStorageNearLimit())) {
+        stoppedByQuota = true;
+        break;
+      }
       const url = uniqueMissing[i];
       try {
         const ok = await cacheSingleUrl(cache, url);
         if (ok) done++; else failed++;
       } catch (err) {
         if (err && err.name === 'QuotaExceededError') {
-          showToast('패드 저장 공간 한도에 도달해 중단했습니다.');
+          stoppedByQuota = true;
           break;
         }
         failed++;
@@ -372,14 +442,18 @@ async function startIncrementalCache() {
       if ((i + 1) % 5 === 0 || i === uniqueMissing.length - 1) {
         const pct = ((i + 1) / uniqueMissing.length) * 100;
         $('cacheBar').style.width = `${pct.toFixed(1)}%`;
-        $('cacheStats').textContent = `신규·수정 이미지 저장 중: ${(i + 1).toLocaleString()} / ${uniqueMissing.length.toLocaleString()}장 (성공 ${done}, 실패 ${failed})`;
+        $('cacheStats').textContent = `매장 재고 이미지 저장 중: ${(i + 1).toLocaleString()} / ${uniqueMissing.length.toLocaleString()}장 (성공 ${done}, 실패 ${failed})`;
       }
-      await new Promise(r => setTimeout(r, 300));
+      await new Promise(r => setTimeout(r, 250));
     }
 
     await updateCacheStats();
     const tail = removed > 0 ? ` · 구이미지 ${removed}장 정리` : '';
-    showToast(cacheAbort ? `중지됨 (${done}장 저장${tail})` : `신규·수정 ${done}장 저장 완료${tail}`);
+    if (stoppedByQuota) {
+      showToast(`안전 용량 한도(72%) 도달로 ${done}장 저장 후 중단 (기존 캐시 삭제 방지)`);
+    } else {
+      showToast(cacheAbort ? `중지됨 (${done}장 저장${tail})` : `매장 재고 ${done}장 저장 완료${tail}`);
+    }
   } finally {
     isCachingNow = false;
     $('cacheStartBtn').style.display = 'inline-flex';
