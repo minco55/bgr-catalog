@@ -30,7 +30,7 @@ let selGem = '';
 let includeOrderable = false;
 
 // 슬라이드쇼 상태 (신상 30%·BEST 30% + 안내 화보 12초 + 유튜브 광고 15초 + 사운드/BGM + 주얼리 전용 필터)
-let slideOpts = { ver: 17, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmRotateMin: 30, bgmTimeMood: true, burnInProtect: true, offHoursBlackout: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
+let slideOpts = { ver: 22, sec: 8, interludeSec: 12, adSec: 15, adEvery: 15, lbEvery: 10, soundMode: 'all', volume: 55, adVolRatio: 0.5, bgmSource: 'adfree', bgmRotateMin: 30, bgmTimeMood: true, burnInProtect: true, offHoursBlackout: true, showClock: true, showBattery: true, jewelryOnly: true, photoFit: 'smart', order: 'smart', cat: '', filter: 'all', includeOrder: false };
 let excludedCats = null; // null이면 자동 주얼리 판별 사용, Set이면 사용자 맞춤 제외 품목
 let hiddenIds = new Set();
 let badImgSessionSet = new Set();
@@ -52,6 +52,10 @@ let lbIdx = 0;
 let ytApiReady = Boolean(window.YT && window.YT.Player);
 let adPlayer = null;
 let bgmPlayer = null;
+let bgmAudioEl = null;
+let bgmAudioPausedAt = 0;
+let bgmAudioLoadTimer = null;
+let bgmAudioFallbackIdx = 0;
 let bgmVideoId = '';
 let bgmPlaylist = [];
 let bgmIdx = 0;
@@ -64,7 +68,59 @@ let bgmAwaitingFadeIn = false;
 let bgmFadeInFallbackTimer = null;
 let bgmErrStreak = 0;
 
-// 봉금리리 매장 시간대별·분위기별 자동 전환 BGM 리스트 (7가지 장르)
+// 봉금리리 100% 무광고 24시간 공영·후원 클래식/재즈/라운지 스트림 (광고 0% · 유튜브 프리미엄 불필요)
+const ADFREE_BGM_PLAYLIST = [
+  {
+    id: 'radio_swiss_classic',
+    type: 'stream',
+    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
+    fallbacks: ['https://stream.srg-ssr.ch/m/rsc_de/aacp_96'],
+    label: '스위스 국영 클래식 (무광고)',
+    mood: 'both'
+  },
+  {
+    id: 'rp_mellow',
+    type: 'stream',
+    url: 'https://stream.radioparadise.com/mellow-128',
+    fallbacks: ['https://stream.radioparadise.com/mellow-320'],
+    label: '멜로우 어쿠스틱 라운지 (무광고)',
+    mood: 'morning'
+  },
+  {
+    id: 'somafm_gsclassic',
+    type: 'stream',
+    url: 'https://ice1.somafm.com/gsclassic-128-mp3',
+    fallbacks: ['https://ice2.somafm.com/gsclassic-128-mp3', 'https://ice4.somafm.com/gsclassic-128-mp3'],
+    label: '부티크 모닝 칠아웃 (무광고)',
+    mood: 'morning'
+  },
+  {
+    id: 'radio_swiss_jazz',
+    type: 'stream',
+    url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+    fallbacks: ['https://stream.srg-ssr.ch/m/rsj/aacp_96'],
+    label: '스위스 국영 재즈·보사노바 (무광고)',
+    mood: 'both'
+  },
+  {
+    id: 'somafm_groovesalad',
+    type: 'stream',
+    url: 'https://ice1.somafm.com/groovesalad-128-mp3',
+    fallbacks: ['https://ice2.somafm.com/groovesalad-128-mp3', 'https://ice4.somafm.com/groovesalad-128-mp3'],
+    label: '호텔 로비 라운지 (무광고)',
+    mood: 'afternoon'
+  },
+  {
+    id: 'somafm_illstreet',
+    type: 'stream',
+    url: 'https://ice1.somafm.com/illstreet-128-mp3',
+    fallbacks: ['https://ice2.somafm.com/illstreet-128-mp3', 'https://ice4.somafm.com/illstreet-128-mp3'],
+    label: '빈티지 칵테일 재즈 (무광고)',
+    mood: 'afternoon'
+  }
+];
+
+// 기존 유튜브 BGM 리스트 (유튜브 프리미엄 로그인 환경용)
 const DEFAULT_BGM_PLAYLIST = [
   { id: 'Yym65c-KVpI', label: '비엔나 모닝 클래식 왈츠', mood: 'morning' },
   { id: 'G6gRMc6v0mI', label: '산뜻한 보사노바 카페', mood: 'morning' },
@@ -420,9 +476,12 @@ function loadSlideOpts() {
         if (Number(slideOpts.adEvery) > 0 && Number(slideOpts.adEvery) < 12) slideOpts.adEvery = 15;
         if (!slideOpts.adVolRatio) slideOpts.adVolRatio = 0.5;
         if (slideOpts.bgmRotateMin === undefined || slideOpts.bgmRotateMin === 60) slideOpts.bgmRotateMin = 30;
-        if (slideOpts.bgmTimeMood === undefined) slideOpts.bgmTimeMood = true;
+        if (slideOpts.bgmSource === undefined) slideOpts.bgmSource = 'adfree';
+    if (slideOpts.bgmTimeMood === undefined) slideOpts.bgmTimeMood = true;
     if (slideOpts.burnInProtect === undefined) slideOpts.burnInProtect = true;
     if (slideOpts.offHoursBlackout === undefined) slideOpts.offHoursBlackout = true;
+    if (slideOpts.showClock === undefined) slideOpts.showClock = true;
+    if (slideOpts.showBattery === undefined) slideOpts.showBattery = true;
         slideOpts.ver = 13;
         localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
       }

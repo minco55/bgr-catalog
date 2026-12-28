@@ -95,14 +95,19 @@ function enterOledRest(mode = 'refresh', durationMs = 20000) {
   clearTimeout(slideTimer);
   hideAdSlide(true);
 
-  // 야간 영업 종료 절전 시 배경음악도 자동 일시정지
-  if (oledIsNightBlackout && bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
-    try { bgmPlayer.pauseVideo(); } catch (_) {}
+  // 야간 영업 종료 절전 시 배경음악(무광고 스트림·유튜브 모두) 자동 일시정지
+  if (oledIsNightBlackout) {
+    if (typeof pauseBgmImmediately === 'function') pauseBgmImmediately();
+    else if (bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
+      try { bgmPlayer.pauseVideo(); } catch (_) {}
+    }
   }
 
   ov.classList.toggle('night-mode', oledIsNightBlackout);
+  const batSuffix = (typeof getBatteryShortLabel === 'function' && slideOpts.showBattery !== false)
+    ? getBatteryShortLabel() : '';
   $('oledRestTitle').textContent = oledIsNightBlackout
-    ? `봉금리리 · ${formatClockNow()}`
+    ? `봉금리리 · ${formatClockNow()}${batSuffix ? ' · ' + batSuffix : ''}`
     : '봉금리리 JEWELRY';
   $('oledRestSub').textContent = oledIsNightBlackout
     ? '영업 외 시간 OLED 화면 보호 절전 중 · 터치하면 바로 켜집니다'
@@ -115,7 +120,9 @@ function enterOledRest(mode = 'refresh', durationMs = 20000) {
   oledFloatMoveTimer = setInterval(() => {
     moveOledRestFloater();
     if (oledIsNightBlackout) {
-      $('oledRestTitle').textContent = `봉금리리 · ${formatClockNow()}`;
+      const bTxt = (typeof getBatteryShortLabel === 'function' && slideOpts.showBattery !== false)
+        ? getBatteryShortLabel() : '';
+      $('oledRestTitle').textContent = `봉금리리 · ${formatClockNow()}${bTxt ? ' · ' + bTxt : ''}`;
     }
   }, oledIsNightBlackout ? 45000 : 6000);
 

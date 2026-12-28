@@ -345,6 +345,7 @@ const openOptions = () => {
   $('optAdEvery').value = String(slideOpts.adEvery !== undefined ? slideOpts.adEvery : 6);
   $('optSoundMode').value = slideOpts.soundMode || 'all';
   $('optVolume').value = String(slideOpts.volume || 55);
+  $('optBgmSource').value = slideOpts.bgmSource || 'adfree';
   $('optBgmRotate').value = String(slideOpts.bgmRotateMin !== undefined ? slideOpts.bgmRotateMin : 30);
   $('optBgmTimeMood').checked = slideOpts.bgmTimeMood !== false;
   updateBgmLabelUi();
@@ -363,6 +364,8 @@ const openOptions = () => {
   $('optPadMode').checked = conn.padMode;
   $('optBurnIn').checked = slideOpts.burnInProtect !== false;
   $('optOffHoursBlack').checked = slideOpts.offHoursBlackout !== false;
+  $('optShowClock').checked = slideOpts.showClock !== false;
+  $('optShowBattery').checked = slideOpts.showBattery !== false;
   renderCatChecklist();
   $('padCacheBox').style.display = conn.padMode ? 'block' : 'none';
   if (conn.padMode) updateCacheStats();
@@ -378,7 +381,9 @@ $('saveOptBtn').onclick = () => {
   slideOpts.adEvery = Number($('optAdEvery').value);
   slideOpts.soundMode = $('optSoundMode').value;
   slideOpts.volume = Number($('optVolume').value) || 55;
+  const prevBgmSource = slideOpts.bgmSource || 'adfree';
   const prevTimeMood = slideOpts.bgmTimeMood !== false;
+  slideOpts.bgmSource = $('optBgmSource').value || 'adfree';
   slideOpts.bgmRotateMin = Number($('optBgmRotate').value);
   slideOpts.bgmTimeMood = $('optBgmTimeMood').checked;
   slideOpts.adVolRatio = Number($('optAdVolRatio').value) || 0.5;
@@ -392,8 +397,11 @@ $('saveOptBtn').onclick = () => {
   slideOpts.includeOrder = $('optIncludeOrder').checked;
   slideOpts.burnInProtect = $('optBurnIn').checked;
   slideOpts.offHoursBlackout = $('optOffHoursBlack').checked;
-  slideOpts.ver = 17;
+  slideOpts.showClock = $('optShowClock').checked;
+  slideOpts.showBattery = $('optShowBattery').checked;
+  slideOpts.ver = 22;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+  if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
   const chks = $('optCatChecklist').querySelectorAll('input[data-cat-chk]');
   if (chks.length > 0) {
@@ -410,7 +418,7 @@ $('saveOptBtn').onclick = () => {
   applySettingsToUi();
   $('optModal').classList.remove('open');
   userAudioUnlocked = true;
-  if (prevTimeMood !== slideOpts.bgmTimeMood) {
+  if (prevTimeMood !== slideOpts.bgmTimeMood || prevBgmSource !== slideOpts.bgmSource) {
     setupBgmPlaylistFromSettings(settings, true);
     loadCurrentBgmSmooth(true);
   } else {
@@ -583,6 +591,7 @@ setInterval(() => {
 }, 30 * 60 * 1000);
 
 loadSlideOpts();
+if (typeof initBatteryMonitor === 'function') initBatteryMonitor();
 if (loadConnection()) {
   fetchCatalog('').then(() => {
     if (conn.padMode && !singleMode.active) startSlideshow();

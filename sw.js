@@ -1,10 +1,10 @@
-const APP_CACHE = 'bgr-app-v20';
+const APP_CACHE = 'bgr-app-v23';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
-  './', './index.html', './style.css?v=19',
-  './app-core.js?v=19', './app-api.js?v=19', './app-catalog.js?v=19',
-  './app-audio.js?v=19', './app-slideshow.js?v=19', './app-burnin.js?v=19', './app-pwa.js?v=19', './app-vip.js?v=19',
-  './manifest.json?v=19', './icon-192.png', './icon-512.png',
+  './', './index.html', './style.css?v=22',
+  './app-core.js?v=22', './app-api.js?v=22', './app-catalog.js?v=22',
+  './app-audio.js?v=22', './app-slideshow.js?v=22', './app-burnin.js?v=22', './app-pwa.js?v=22', './app-battery.js?v=22', './app-vip.js?v=22',
+  './manifest.json?v=22', './icon-192.png', './icon-512.png',
   './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];
 
@@ -35,7 +35,11 @@ self.addEventListener('fetch', event => {
     url.includes('youtube.com') ||
     url.includes('youtube-nocookie.com') ||
     url.includes('ytimg.com') ||
-    url.includes('googlevideo.com')
+    url.includes('googlevideo.com') ||
+    url.includes('srg-ssr.ch') ||
+    url.includes('somafm.com') ||
+    url.includes('radioparadise.com') ||
+    req.destination === 'audio'
   ) return;
 
   if (url.includes('next.gempro.kr/attach/') || url.includes('lh3.googleusercontent.com/d/')) {

@@ -1311,3 +1311,149 @@ body.in-slideshow .pwa-install-banner {
   margin-bottom: 4px;
   color: var(--obsidian);
 }
+
+/* ==================== v20: 전체화면 실시간 배터리 현황 표시 (번인 방지 연동) ==================== */
+.battery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.battery-pill .bat-bolt {
+  display: none;
+  font-size: 13px;
+  line-height: 1;
+}
+.battery-pill.is-charging .bat-bolt {
+  display: inline;
+}
+.battery-pill .bat-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 24px;
+  height: 13px;
+  padding: 2px;
+  border: 1.8px solid currentColor;
+  border-radius: 3.5px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.battery-pill .bat-icon::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.5px;
+  height: 6px;
+  border-radius: 0 1.5px 1.5px 0;
+  background: currentColor;
+  opacity: 0.85;
+}
+.battery-pill .bat-fill {
+  display: block;
+  height: 100%;
+  width: 50%;
+  border-radius: 1.5px;
+  background: currentColor;
+  transition: width 0.5s ease, background-color 0.4s ease;
+}
+.battery-pill .bat-pct {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* 슬라이드쇼 다크 테마 상태색 */
+.battery-pill.slide-bat {
+  padding: 8px 13px;
+  border-color: rgba(229, 202, 143, 0.36);
+  color: #efe5d6;
+}
+.battery-pill.slide-bat.is-charging {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+}
+.battery-pill.slide-bat.is-charging .bat-fill {
+  background: #4ade80;
+}
+.battery-pill.slide-bat.is-warn {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+.battery-pill.slide-bat.is-warn .bat-fill {
+  background: #fbbf24;
+}
+.battery-pill.slide-bat.is-low {
+  background: rgba(153, 27, 27, 0.9);
+  border-color: #fca5a5;
+  color: #fff;
+  animation: batLowPulse 1.8s ease-in-out infinite;
+}
+.battery-pill.slide-bat.is-low .bat-fill {
+  background: #f87171;
+}
+
+/* 카탈로그 라이트 테마 상태색 */
+.battery-pill.mag-bat {
+  padding: 5px 11px;
+  border-color: #dfd5c8;
+  background: #faf7f3;
+  color: #3f3833;
+}
+.battery-pill.mag-bat.is-charging {
+  background: #ecfdf5;
+  border-color: #86efac;
+  color: #166534;
+}
+.battery-pill.mag-bat.is-charging .bat-fill {
+  background: #16a34a;
+}
+.battery-pill.mag-bat.is-warn {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+.battery-pill.mag-bat.is-warn .bat-fill {
+  background: #d97706;
+}
+.battery-pill.mag-bat.is-low {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #b91c1c;
+  animation: batLowPulse 1.8s ease-in-out infinite;
+}
+.battery-pill.mag-bat.is-low .bat-fill {
+  background: #dc2626;
+}
+
+/* 배터리 20% 이하 미충전 시 상단 흐림 중에도 눈에 띄게 유지 */
+body.in-slideshow.oled-protect.oled-top-dim.bat-critical .slide-top {
+  opacity: 0.78;
+}
+
+@keyframes batLowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* ==================== v21: 전체화면 시계 + 배터리 통합 상태 배지 ==================== */
+.battery-pill .clock-part {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+.battery-pill .status-sep {
+  width: 1px;
+  height: 14px;
+  background: currentColor;
+  opacity: 0.32;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.battery-pill .bat-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

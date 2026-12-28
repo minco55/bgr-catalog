@@ -1,7 +1,7 @@
-/* 봉금리리 v15 · app-audio.js — 유튜브 광고 · 7장르 시간대별 BGM 자동 전환 · 오디오 페이드 */
+/* 봉금리리 v22 · app-audio.js — 100% 무광고 24시간 클래식·재즈 라디오(기본) + 유튜브 광고·선택형 유튜브 BGM */
 'use strict';
 
-// ==================== 유튜브 IFrame Player API + 매장 BGM 사운드 제어 ====================
+// ==================== 유튜브 IFrame Player API + 무광고 매장 BGM 사운드 제어 ====================
 window.onYouTubeIframeAPIReady = function () {
   ytApiReady = true;
   if (pendingAdPlay) {
@@ -26,45 +26,63 @@ function getTimeMoodPeriod() {
   return new Date().getHours() < 13 ? 'morning' : 'afternoon';
 }
 
-function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
-  const sheetIds = [];
-  if (st && Array.isArray(st.bgmVideoIds)) {
-    st.bgmVideoIds.forEach(id => {
-      const clean = String(id || '').trim();
-      if (clean && !sheetIds.includes(clean)) sheetIds.push(clean);
-    });
-  }
-  if (st && st.bgmVideoId) {
-    const single = String(st.bgmVideoId).trim();
-    if (single && !sheetIds.includes(single)) sheetIds.unshift(single);
-  }
+function isAdFreeBgmMode() {
+  return slideOpts.bgmSource !== 'youtube';
+}
 
+function isCurrentBgmStream() {
+  const cur = getCurrentBgmItem();
+  return Boolean(cur && (cur.type === 'stream' || cur.url));
+}
+
+function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
   let nextList = [];
-  let nextPeriod = 'custom';
-  if (sheetIds.length >= 2) {
-    // 시트에 2곡 이상 직접 등록한 경우 사용자 지정 목록을 자동 순환
-    nextList = sheetIds.map((id, idx) => ({
-      id,
-      label: KNOWN_BGM_LABELS[id] || `매장 맞춤 BGM ${idx + 1}`
-    }));
-  } else {
-    const useMood = slideOpts.bgmTimeMood !== false;
+  let nextPeriod = 'all';
+  const useMood = slideOpts.bgmTimeMood !== false;
+
+  if (isAdFreeBgmMode()) {
     nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
     const basePool = useMood
-      ? DEFAULT_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
-      : DEFAULT_BGM_PLAYLIST.slice();
-
-    const seen = new Set();
-    for (const item of basePool) {
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        nextList.push(item);
-      }
+      ? ADFREE_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
+      : ADFREE_BGM_PLAYLIST.slice();
+    nextList = basePool.slice();
+  } else {
+    const sheetIds = [];
+    if (st && Array.isArray(st.bgmVideoIds)) {
+      st.bgmVideoIds.forEach(id => {
+        const clean = String(id || '').trim();
+        if (clean && !sheetIds.includes(clean)) sheetIds.push(clean);
+      });
     }
-    // 시트에 1곡이 지정되어 있고 목록에 없으면 함께 포함
-    if (sheetIds.length === 1 && !seen.has(sheetIds[0])) {
-      const sid = sheetIds[0];
-      nextList.push({ id: sid, label: KNOWN_BGM_LABELS[sid] || '시트 지정 매장 BGM' });
+    if (st && st.bgmVideoId) {
+      const single = String(st.bgmVideoId).trim();
+      if (single && !sheetIds.includes(single)) sheetIds.unshift(single);
+    }
+
+    if (sheetIds.length >= 2) {
+      nextPeriod = 'custom';
+      nextList = sheetIds.map((id, idx) => ({
+        id,
+        type: 'youtube',
+        label: KNOWN_BGM_LABELS[id] || `매장 맞춤 BGM ${idx + 1}`
+      }));
+    } else {
+      nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
+      const basePool = useMood
+        ? DEFAULT_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
+        : DEFAULT_BGM_PLAYLIST.slice();
+
+      const seen = new Set();
+      for (const item of basePool) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          nextList.push(Object.assign({ type: 'youtube' }, item));
+        }
+      }
+      if (sheetIds.length === 1 && !seen.has(sheetIds[0])) {
+        const sid = sheetIds[0];
+        nextList.push({ id: sid, type: 'youtube', label: KNOWN_BGM_LABELS[sid] || '시트 지정 매장 BGM' });
+      }
     }
   }
 
@@ -75,7 +93,7 @@ function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
   bgmCurrentPeriod = nextPeriod;
 
   if (prevSig !== nextSig || forceRebuild) {
-    const offset = getDayOfYear() + (nextPeriod === 'afternoon' ? 2 : 0);
+    const offset = getDayOfYear() + (nextPeriod === 'afternoon' ? 1 : 0);
     bgmIdx = bgmPlaylist.length > 0 ? (offset % bgmPlaylist.length) : 0;
   } else if (bgmIdx >= bgmPlaylist.length) {
     bgmIdx = 0;
@@ -86,7 +104,7 @@ function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
 }
 
 function getCurrentBgmItem() {
-  return bgmPlaylist[bgmIdx] || (bgmVideoId ? { id: bgmVideoId, label: '매장 BGM' } : null);
+  return bgmPlaylist[bgmIdx] || (bgmVideoId ? { id: bgmVideoId, type: isAdFreeBgmMode() ? 'stream' : 'youtube', label: '매장 BGM' } : null);
 }
 
 function updateBgmLabelUi() {
@@ -103,7 +121,6 @@ function updateBgmLabelUi() {
 
 function startBgmWatcher() {
   if (bgmWatcherInterval) return;
-  // 30초마다 주기 도달 및 오전->오후 시간대 전환 감시 (태블릿 절전·광고 중에도 누락 방지)
   bgmWatcherInterval = setInterval(() => {
     if (!isBgmEnabled() || !userAudioUnlocked) return;
 
@@ -115,13 +132,13 @@ function startBgmWatcher() {
         if (isAdPlaying) {
           bgmPendingSwitch = true;
         } else {
-          loadCurrentBgmSmooth(false, nowPeriod === 'afternoon' ? '🌙 오후 차분한 라운지 음악으로 자동 전환' : '☀ 오전 산뜻한 음악으로 자동 전환');
+          loadCurrentBgmSmooth(false, nowPeriod === 'afternoon' ? '🌙 오후 차분한 재즈·라운지(무광고)로 자동 전환' : '☀ 오전 산뜻한 클래식·멜로우(무광고)로 자동 전환');
         }
         return;
       }
     }
 
-    // 2) 설정된 주기(기본 30분) 경과 시 다음 음악으로 자동 전환
+    // 2) 설정된 주기(기본 30분) 경과 시 다음 채널/음악으로 자동 전환
     const mins = Number(slideOpts.bgmRotateMin);
     if (mins > 0 && bgmPlaylist.length >= 2 && bgmLastSwitchTs > 0) {
       if ((Date.now() - bgmLastSwitchTs) >= mins * 60 * 1000) {
@@ -152,10 +169,205 @@ function scheduleBgmAutoRotate() {
   }, mins * 60 * 1000);
 }
 
+function getBgmTargetVol() {
+  const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
+  return Math.round(vol * 0.72);
+}
+
+function getBgmTargetVol01() {
+  return Math.max(0.05, Math.min(1, getBgmTargetVol() / 100));
+}
+
+function getAdTargetVol() {
+  const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
+  const ratio = Math.max(0.2, Math.min(1.0, Number(slideOpts.adVolRatio) || 0.5));
+  return Math.max(5, Math.round(vol * ratio));
+}
+
+// 유튜브 플레이어 부드러운 볼륨 페이드
+function fadePlayerVol(player, targetVol, durationMs, kind, onDone) {
+  if (kind === 'bgm' && bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
+  if (kind === 'ad' && adFadeRaf) { cancelAnimationFrame(adFadeRaf); adFadeRaf = null; }
+  if (!player || typeof player.setVolume !== 'function') {
+    if (onDone) onDone();
+    return;
+  }
+  let startVol = 0;
+  try { startVol = Number(player.getVolume()) || 0; } catch (_) {}
+  const t0 = performance.now();
+  const dur = Math.max(120, durationMs);
+
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const v = Math.round(startVol + (targetVol - startVol) * eased);
+    try { player.setVolume(Math.max(0, Math.min(100, v))); } catch (_) {}
+    if (p < 1) {
+      const id = requestAnimationFrame(step);
+      if (kind === 'bgm') bgmFadeRaf = id; else adFadeRaf = id;
+    } else {
+      if (kind === 'bgm') bgmFadeRaf = null; else adFadeRaf = null;
+      if (onDone) onDone();
+    }
+  };
+  const id = requestAnimationFrame(step);
+  if (kind === 'bgm') bgmFadeRaf = id; else adFadeRaf = id;
+}
+
+// HTML5 무광고 스트림 오디오 부드러운 볼륨 페이드
+function fadeAudioElVol(audioEl, target01, durationMs, onDone) {
+  if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
+  if (!audioEl) {
+    if (onDone) onDone();
+    return;
+  }
+  let startVol = 0;
+  try { startVol = Number(audioEl.volume) || 0; } catch (_) {}
+  const t0 = performance.now();
+  const dur = Math.max(120, durationMs);
+
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const v = Math.max(0, Math.min(1, startVol + (target01 - startVol) * eased));
+    try { audioEl.volume = v; } catch (_) {}
+    if (p < 1) {
+      bgmFadeRaf = requestAnimationFrame(step);
+    } else {
+      bgmFadeRaf = null;
+      if (onDone) onDone();
+    }
+  };
+  bgmFadeRaf = requestAnimationFrame(step);
+}
+
+// ==================== HTML5 무광고 라디오 스트림 엔진 ====================
+function ensureBgmAudioEl() {
+  if (bgmAudioEl) return bgmAudioEl;
+  const audio = document.createElement('audio');
+  audio.preload = 'none';
+  audio.playsInline = true;
+  audio.crossOrigin = 'anonymous';
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
+
+  audio.addEventListener('playing', () => {
+    clearTimeout(bgmAudioLoadTimer);
+    bgmErrStreak = 0;
+    bgmAudioPausedAt = 0;
+    if (shouldPlayBgmNow() && isCurrentBgmStream()) {
+      fadeAudioElVol(audio, getBgmTargetVol01(), 1200);
+    }
+  });
+
+  audio.addEventListener('error', () => {
+    if (!shouldPlayBgmNow() || !isCurrentBgmStream()) return;
+    handleStreamFailover();
+  });
+
+  bgmAudioEl = audio;
+  return audio;
+}
+
+function getStreamUrlsForItem(item) {
+  if (!item) return [];
+  const list = [];
+  if (item.url) list.push(item.url);
+  if (Array.isArray(item.fallbacks)) {
+    item.fallbacks.forEach(u => { if (u && !list.includes(u)) list.push(u); });
+  }
+  return list;
+}
+
+function handleStreamFailover() {
+  clearTimeout(bgmAudioLoadTimer);
+  const cur = getCurrentBgmItem();
+  const urls = getStreamUrlsForItem(cur);
+
+  // 1) 같은 채널의 예비 서버 URL 먼저 시도
+  if (bgmAudioFallbackIdx + 1 < urls.length) {
+    bgmAudioFallbackIdx++;
+    playStreamUrlNow(urls[bgmAudioFallbackIdx]);
+    return;
+  }
+
+  // 2) 다음 무광고 채널로 자동 전환 (무한 루프 방지)
+  if (bgmPlaylist.length > 1 && bgmErrStreak < bgmPlaylist.length) {
+    bgmErrStreak++;
+    setTimeout(() => {
+      if (shouldPlayBgmNow() && isCurrentBgmStream()) {
+        switchToNextBgm(false);
+      }
+    }, 800);
+  }
+}
+
+function playStreamUrlNow(url) {
+  if (!url || !shouldPlayBgmNow()) return;
+  const audio = ensureBgmAudioEl();
+  clearTimeout(bgmAudioLoadTimer);
+  try {
+    audio.pause();
+    audio.volume = 0;
+    audio.src = url;
+    audio.load();
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  } catch (_) {}
+
+  // 9초 이내 재생 시작 안 되면 자동 예비서버/다음 채널 전환
+  bgmAudioLoadTimer = setTimeout(() => {
+    if (!shouldPlayBgmNow() || !isCurrentBgmStream()) return;
+    if (audio.paused || audio.readyState < 2) {
+      handleStreamFailover();
+    }
+  }, 9000);
+}
+
+function stopStreamBgm(smooth = false) {
+  clearTimeout(bgmAudioLoadTimer);
+  if (!bgmAudioEl) return;
+  const audio = bgmAudioEl;
+  if (smooth && !audio.paused) {
+    fadeAudioElVol(audio, 0, 850, () => {
+      if (!shouldPlayBgmNow() || !isCurrentBgmStream()) {
+        try { audio.pause(); bgmAudioPausedAt = Date.now(); } catch (_) {}
+      }
+    });
+  } else {
+    try {
+      audio.volume = 0;
+      audio.pause();
+      bgmAudioPausedAt = Date.now();
+    } catch (_) {}
+  }
+}
+
+function stopYoutubeBgm(smooth = false) {
+  if (!bgmPlayer || typeof bgmPlayer.pauseVideo !== 'function') return;
+  if (smooth) {
+    fadePlayerVol(bgmPlayer, 0, 850, 'bgm', () => {
+      if (!shouldPlayBgmNow() || isCurrentBgmStream()) {
+        try { bgmPlayer.pauseVideo(); } catch (_) {}
+      }
+    });
+  } else {
+    try { bgmPlayer.setVolume(0); bgmPlayer.pauseVideo(); } catch (_) {}
+  }
+}
+
+// 야간 절전 등 외부 모듈(app-burnin.js)에서 모든 BGM을 즉시 정지할 때 호출
+function pauseBgmImmediately() {
+  stopStreamBgm(false);
+  stopYoutubeBgm(false);
+}
+
 function fadeInBgmNow(playerInstance) {
   clearTimeout(bgmFadeInFallbackTimer);
   bgmAwaitingFadeIn = false;
-  if (!shouldPlayBgmNow() || !playerInstance) return;
+  if (!shouldPlayBgmNow() || !playerInstance || isCurrentBgmStream()) return;
   try {
     playerInstance.unMute();
     fadePlayerVol(playerInstance, getBgmTargetVol(), 1200, 'bgm');
@@ -165,17 +377,46 @@ function fadeInBgmNow(playerInstance) {
 function loadCurrentBgmSmooth(fromUser = false, toastMsg = '') {
   bgmPendingSwitch = false;
   bgmLastSwitchTs = Date.now();
+  bgmAudioFallbackIdx = 0;
   updateBgmLabelUi();
   if (toastMsg) showToast(toastMsg);
 
-  if (!ytApiReady || !shouldPlayBgmNow()) {
+  if (!shouldPlayBgmNow()) {
+    scheduleBgmAutoRotate();
+    return;
+  }
+
+  if (isCurrentBgmStream()) {
+    // 유튜브 BGM이 혹시 켜져 있었다면 즉시 정지
+    stopYoutubeBgm(false);
+    const cur = getCurrentBgmItem();
+    const urls = getStreamUrlsForItem(cur);
+    if (urls.length === 0) return;
+
+    const audio = ensureBgmAudioEl();
+    if (!audio.paused) {
+      fadeAudioElVol(audio, 0, fromUser ? 320 : 800, () => {
+        if (shouldPlayBgmNow() && isCurrentBgmStream()) {
+          playStreamUrlNow(urls[0]);
+        }
+      });
+    } else {
+      playStreamUrlNow(urls[0]);
+    }
+    scheduleBgmAutoRotate();
+    return;
+  }
+
+  // 유튜브 BGM 모드
+  stopStreamBgm(false);
+  if (!ytApiReady) {
     scheduleBgmAutoRotate();
     return;
   }
 
   if (bgmPlayer && typeof bgmPlayer.loadVideoById === 'function') {
     fadePlayerVol(bgmPlayer, 0, fromUser ? 350 : 850, 'bgm', () => {
-      if (!shouldPlayBgmNow()) return;
+      if (!shouldPlayBgmNow() || isCurrentBgmStream()) return;
       try {
         bgmAwaitingFadeIn = true;
         bgmPlayer.unMute();
@@ -201,6 +442,7 @@ function switchToNextBgm(fromUser = false) {
 
   if (fromUser) {
     userAudioUnlocked = true;
+    bgmErrStreak = 0;
     if (slideOpts.soundMode !== 'all') {
       slideOpts.soundMode = 'all';
       localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
@@ -263,47 +505,6 @@ function unlockAudioAndApply(quiet = false) {
   scheduleBgmAutoRotate();
 }
 
-function getBgmTargetVol() {
-  const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
-  return Math.round(vol * 0.72);
-}
-
-function getAdTargetVol() {
-  const vol = Math.max(10, Math.min(100, Number(slideOpts.volume) || 55));
-  const ratio = Math.max(0.2, Math.min(1.0, Number(slideOpts.adVolRatio) || 0.5));
-  return Math.max(5, Math.round(vol * ratio));
-}
-
-// 부드러운 오디오 페이드 인/아웃 헬퍼
-function fadePlayerVol(player, targetVol, durationMs, kind, onDone) {
-  if (kind === 'bgm' && bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
-  if (kind === 'ad' && adFadeRaf) { cancelAnimationFrame(adFadeRaf); adFadeRaf = null; }
-  if (!player || typeof player.setVolume !== 'function') {
-    if (onDone) onDone();
-    return;
-  }
-  let startVol = 0;
-  try { startVol = Number(player.getVolume()) || 0; } catch (_) {}
-  const t0 = performance.now();
-  const dur = Math.max(120, durationMs);
-
-  const step = now => {
-    const p = Math.min(1, (now - t0) / dur);
-    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    const v = Math.round(startVol + (targetVol - startVol) * eased);
-    try { player.setVolume(Math.max(0, Math.min(100, v))); } catch (_) {}
-    if (p < 1) {
-      const id = requestAnimationFrame(step);
-      if (kind === 'bgm') bgmFadeRaf = id; else adFadeRaf = id;
-    } else {
-      if (kind === 'bgm') bgmFadeRaf = null; else adFadeRaf = null;
-      if (onDone) onDone();
-    }
-  };
-  const id = requestAnimationFrame(step);
-  if (kind === 'bgm') bgmFadeRaf = id; else adFadeRaf = id;
-}
-
 function applyLiveAudioStates() {
   if (adPlayer && typeof adPlayer.unMute === 'function') {
     try {
@@ -320,31 +521,57 @@ function applyLiveAudioStates() {
 }
 
 function syncBgmPlayback(smooth = true) {
-  if (!ytApiReady) return;
-  const bgmVol = getBgmTargetVol();
-
   if (!shouldPlayBgmNow()) {
     if (!isAdPlaying) { clearTimeout(bgmRotateTimer); bgmRotateTimer = null; }
-    if (bgmPlayer && typeof bgmPlayer.pauseVideo === 'function') {
-      if (smooth) {
-        fadePlayerVol(bgmPlayer, 0, 900, 'bgm', () => {
-          if (!shouldPlayBgmNow()) {
-            try { bgmPlayer.pauseVideo(); } catch (_) {}
-          }
-        });
-      } else {
-        try { bgmPlayer.setVolume(0); bgmPlayer.pauseVideo(); } catch (_) {}
-      }
-    }
+    stopStreamBgm(smooth);
+    stopYoutubeBgm(smooth);
     return;
   }
 
-  // 광고 재생 중 자동 전환 시점이 지났다면 광고 종료 직후 바로 새 곡으로 전환
-  if (bgmPendingSwitch && bgmPlayer && typeof bgmPlayer.loadVideoById === 'function') {
+  // 광고 재생 중 자동 전환 시점이 지났다면 광고 종료 직후 바로 새 채널/곡으로 전환
+  if (bgmPendingSwitch) {
     const cur = getCurrentBgmItem();
     loadCurrentBgmSmooth(false, cur ? `🎵 배경음악 자동 전환: ${cur.label}` : '');
     return;
   }
+
+  // 1) 무광고 HTML5 스트림 모드 (기본)
+  if (isCurrentBgmStream()) {
+    stopYoutubeBgm(false);
+    const cur = getCurrentBgmItem();
+    const urls = getStreamUrlsForItem(cur);
+    if (urls.length === 0) return;
+
+    const audio = ensureBgmAudioEl();
+    const expectedUrl = urls[bgmAudioFallbackIdx] || urls[0];
+    const stalledLong = bgmAudioPausedAt > 0 && (Date.now() - bgmAudioPausedAt) > 45000;
+
+    if (!audio.src || audio.src !== expectedUrl || stalledLong || audio.error) {
+      bgmLastSwitchTs = bgmLastSwitchTs || Date.now();
+      playStreamUrlNow(expectedUrl);
+    } else if (audio.paused) {
+      try {
+        audio.volume = smooth ? 0 : getBgmTargetVol01();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playStreamUrlNow(expectedUrl));
+        }
+        if (smooth) fadeAudioElVol(audio, getBgmTargetVol01(), 1200);
+      } catch (_) {
+        playStreamUrlNow(expectedUrl);
+      }
+    } else {
+      // 이미 재생 중인 경우 변경된 음량만 부드럽게 반영
+      fadeAudioElVol(audio, getBgmTargetVol01(), 450);
+    }
+    if (!bgmRotateTimer) scheduleBgmAutoRotate();
+    return;
+  }
+
+  // 2) 기존 유튜브 BGM 모드 (옵션에서 직접 선택 시)
+  stopStreamBgm(false);
+  if (!ytApiReady) return;
+  const bgmVol = getBgmTargetVol();
 
   if (!bgmPlayer) {
     bgmLastSwitchTs = Date.now();
@@ -363,7 +590,7 @@ function syncBgmPlayback(smooth = true) {
         onReady: e => {
           try {
             e.target.setVolume(0);
-            if (shouldPlayBgmNow()) {
+            if (shouldPlayBgmNow() && !isCurrentBgmStream()) {
               e.target.unMute();
               e.target.playVideo();
               fadePlayerVol(e.target, getBgmTargetVol(), 1400, 'bgm');
@@ -377,7 +604,7 @@ function syncBgmPlayback(smooth = true) {
           if (e.data === YT.PlayerState.PLAYING) {
             bgmErrStreak = 0;
             if (bgmAwaitingFadeIn) fadeInBgmNow(e.target);
-          } else if (e.data === YT.PlayerState.ENDED && shouldPlayBgmNow()) {
+          } else if (e.data === YT.PlayerState.ENDED && shouldPlayBgmNow() && !isCurrentBgmStream()) {
             if (bgmPlaylist.length > 1) {
               switchToNextBgm(false);
             } else {
@@ -386,7 +613,7 @@ function syncBgmPlayback(smooth = true) {
           }
         },
         onError: () => {
-          if (bgmPlaylist.length > 1 && bgmErrStreak < bgmPlaylist.length) {
+          if (!isCurrentBgmStream() && bgmPlaylist.length > 1 && bgmErrStreak < bgmPlaylist.length) {
             bgmErrStreak++;
             setTimeout(() => switchToNextBgm(false), 600);
           }

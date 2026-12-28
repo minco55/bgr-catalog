@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
-  <link rel="manifest" href="./manifest.json?v=19">
+  <link rel="manifest" href="./manifest.json?v=22">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=19">
+  <link rel="stylesheet" href="./style.css?v=22">
 </head>
 <body>
 
@@ -35,6 +35,15 @@
         <button id="slideVipRibbon" class="vip-slide-ribbon" type="button" title="터치하면 VIP 모드에서 나갑니다">★ VIP 전용관</button>
       </div>
       <div class="slide-top-btns">
+        <button id="slideBatteryPill" class="glass-btn battery-pill slide-bat" type="button" style="display:none;" title="현재 날짜·시각 및 배터리 상세 보기" aria-label="현재 시각 및 배터리 상태">
+          <span class="clock-part" style="display:none;">--:--</span>
+          <span class="status-sep" aria-hidden="true" style="display:none;"></span>
+          <span class="bat-part" style="display:none;">
+            <span class="bat-bolt" aria-hidden="true">⚡</span>
+            <span class="bat-icon" aria-hidden="true"><span class="bat-fill"></span></span>
+            <span class="bat-pct">--%</span>
+          </span>
+        </button>
         <button id="slideVipBadge" class="glass-btn" style="display:none;background:linear-gradient(135deg,#9b1f2b,#71141d);border-color:#f0cf7b;color:#fff6e0;" type="button">✕ VIP 나가기</button>
         <button id="slideSoundBtn" class="glass-btn" type="button">🔊 소리 ON</button>
         <button id="slideNextBgmBtn" class="glass-btn" type="button" title="다음 배경음악으로 변경">⏭ 다음 음악</button>
@@ -180,6 +189,15 @@
         </div>
 
         <div class="mag-actions">
+          <button id="magBatteryPill" class="btn btn-slim battery-pill mag-bat" type="button" style="display:none;" title="현재 날짜·시각 및 배터리 상세 보기" aria-label="현재 시각 및 배터리 상태">
+            <span class="clock-part" style="display:none;">--:--</span>
+            <span class="status-sep" aria-hidden="true" style="display:none;"></span>
+            <span class="bat-part" style="display:none;">
+              <span class="bat-bolt" aria-hidden="true">⚡</span>
+              <span class="bat-icon" aria-hidden="true"><span class="bat-fill"></span></span>
+              <span class="bat-pct">--%</span>
+            </span>
+          </button>
           <button id="startSlideBtn" class="btn btn-slim btn-gold" type="button">▶ 슬라이드</button>
           <button id="wishBtn" class="btn btn-slim" type="button">♥ 찜 (<span id="wishCount">0</span>)</button>
           <button id="toggleFilterBtn" class="btn btn-slim" type="button">🔍 필터</button>
@@ -483,10 +501,18 @@
           </div>
         </div>
 
+        <div class="form-row">
+          <label>배경음악(BGM) 재생 방식 (광고 제거)</label>
+          <select id="optBgmSource">
+            <option value="adfree" selected>무광고 24시간 클래식·재즈 라디오 (추천 · 광고 0%)</option>
+            <option value="youtube">기존 유튜브 BGM (유튜브 프리미엄 로그인 시 권장)</option>
+          </select>
+        </div>
+
         <div style="margin-bottom:10px;font-size:14px;">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input id="optBgmTimeMood" type="checkbox" checked style="width:17px;height:17px;">
-            <strong>시간대별 분위기 자동 전환</strong> (오전 ~13시 산뜻한 연주 → 오후 13시~ 차분한 라운지)
+            <strong>시간대별 분위기 자동 전환</strong> (오전 ~13시 산뜻한 클래식·멜로우 → 오후 13시~ 차분한 재즈·라운지)
           </label>
         </div>
 
@@ -521,6 +547,8 @@
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optJewelryOnly" type="checkbox" checked style="width:18px;height:18px;"> <strong>주얼리 제품만 표시</strong> (부자재·수리·문서사진 자동제외)</label>
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optIncludeOrder" type="checkbox" style="width:18px;height:18px;"> 주문가능(재고0) 포함</label>
           <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optPadMode" type="checkbox" style="width:18px;height:18px;"> 전시 패드 모드 (자동복귀·꺼짐방지)</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optShowClock" type="checkbox" checked style="width:18px;height:18px;"> <strong>전체화면 시계 표시</strong> (현재 시각 · 터치 시 날짜 확인)</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;"><input id="optShowBattery" type="checkbox" checked style="width:18px;height:18px;"> <strong>전체화면 배터리 현황 표시</strong> (잔량·충전·20% 이하 알림)</label>
         </div>
 
         <div class="burnin-opt-box">
@@ -710,13 +738,14 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=19"></script>
-  <script src="./app-api.js?v=19"></script>
-  <script src="./app-catalog.js?v=19"></script>
-  <script src="./app-audio.js?v=19"></script>
-  <script src="./app-slideshow.js?v=19"></script>
-  <script src="./app-burnin.js?v=19"></script>
-  <script src="./app-pwa.js?v=19"></script>
-  <script src="./app-vip.js?v=19"></script>
+  <script src="./app-core.js?v=22"></script>
+  <script src="./app-api.js?v=22"></script>
+  <script src="./app-catalog.js?v=22"></script>
+  <script src="./app-audio.js?v=22"></script>
+  <script src="./app-slideshow.js?v=22"></script>
+  <script src="./app-burnin.js?v=22"></script>
+  <script src="./app-pwa.js?v=22"></script>
+  <script src="./app-battery.js?v=22"></script>
+  <script src="./app-vip.js?v=22"></script>
 </body>
 </html>
