@@ -1,10 +1,10 @@
-const APP_CACHE = 'bgr-app-v25';
+const APP_CACHE = 'bgr-app-v26';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
-  './', './index.html', './style.css?v=24',
-  './app-core.js?v=24', './app-api.js?v=24', './app-catalog.js?v=24',
-  './app-audio.js?v=24', './app-slideshow.js?v=24', './app-burnin.js?v=24', './app-pwa.js?v=24', './app-battery.js?v=24', './app-autorefresh.js?v=24', './app-vip.js?v=24',
-  './manifest.json?v=24', './icon-192.png', './icon-512.png',
+  './', './index.html', './style.css?v=25',
+  './app-core.js?v=25', './app-api.js?v=25', './app-catalog.js?v=25',
+  './app-audio.js?v=25', './app-slideshow.js?v=25', './app-burnin.js?v=25', './app-pwa.js?v=25', './app-battery.js?v=25', './app-autorefresh.js?v=25', './app-away.js?v=25', './app-vip.js?v=25',
+  './manifest.json?v=25', './icon-192.png', './icon-512.png',
   './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];
 

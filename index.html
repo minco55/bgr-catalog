@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>봉금리리 JEWELRY · 디지털 카탈로그</title>
-  <link rel="manifest" href="./manifest.json?v=24">
+  <link rel="manifest" href="./manifest.json?v=25">
   <link rel="icon" type="image/png" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
-  <link rel="stylesheet" href="./style.css?v=24">
+  <link rel="stylesheet" href="./style.css?v=25">
 </head>
 <body>
 
@@ -48,6 +48,21 @@
         <button id="slideSoundBtn" class="glass-btn" type="button">🔊 소리 ON</button>
         <button id="slideNextBgmBtn" class="glass-btn" type="button" title="다음 배경음악으로 변경">⏭ 다음 음악</button>
         <button id="slideFullscreenBtn" class="glass-btn" type="button">⛶ 전체화면</button>
+        <div class="away-pop-wrap">
+          <button id="slideAwayMenuBtn" class="glass-btn away-trigger-btn" type="button" title="화장실·식사 중 등 부재중 안내 화면 띄우기">💬 자리비움</button>
+          <div id="slideAwayPop" class="away-pop" role="menu" aria-label="부재중 안내 바로가기">
+            <div class="away-pop-title">부재중 안내 바로가기</div>
+            <button class="away-pop-btn primary" data-away-quick="restroom" type="button">🚻 화장실 · 잠시 자리비움</button>
+            <button class="away-pop-btn primary" data-away-quick="meal" type="button">🍽️ 식사 중 안내</button>
+            <div class="away-pop-sep"></div>
+            <button class="away-pop-btn" data-away-quick="consulting" type="button">💬 다른 고객님 상담 중</button>
+            <button class="away-pop-btn" data-away-quick="errand" type="button">🏦 잠시 외출 (은행·거래처)</button>
+            <button class="away-pop-btn" data-away-quick="repair" type="button">🔧 상품 확인 · A/S 작업 중</button>
+            <button class="away-pop-btn" data-away-quick="closed" type="button">🌙 금일 영업 종료 안내</button>
+            <div class="away-pop-sep"></div>
+            <button id="slideAwayCustomBtn" class="away-pop-btn sub" type="button">✏️ 직접 문구 · 복귀시간 설정…</button>
+          </div>
+        </div>
         <button id="slideOptBtn" class="glass-btn" type="button">⚙ 옵션</button>
         <button id="enterMagBtn" class="glass-btn gold" type="button">카탈로그 보기</button>
       </div>
@@ -206,6 +221,10 @@
             <div id="moreMenuPop" class="more-menu-pop">
               <button id="vipMenuExitBtn" class="menu-item-btn vip-only vip-exit-item" type="button">✕ VIP 모드 나가기 (일반 전환)</button>
               <button id="vipCullQuickBtn" class="menu-item-btn vip-only" type="button">🧹 태그·불량 사진 정리</button>
+              <button id="magAwayRestroomBtn" class="menu-item-btn away-shortcut-item" data-away-quick="restroom" type="button">🚻 잠시 자리비움 (화장실)</button>
+              <button id="magAwayMealBtn" class="menu-item-btn away-shortcut-item" data-away-quick="meal" type="button">🍽️ 식사 중 안내</button>
+              <button id="magAwayMoreBtn" class="menu-item-btn away-more-item" type="button">💬 다른 부재중 안내 · 복귀시간…</button>
+              <div class="menu-pop-divider"></div>
               <button id="magSoundBtn" class="menu-item-btn" type="button">🔊 소리 ON</button>
               <button id="magNextBgmBtn" class="menu-item-btn" type="button">⏭ 다음 배경음악</button>
               <button id="magFullscreenBtn" class="menu-item-btn" type="button">⛶ 전체화면</button>
@@ -573,7 +592,7 @@
 
         <div class="autorefresh-opt-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:14.5px;color:#1e3a5f;">🔄 자동 새로고침 · 깃허브 새 버전 자동 감지 <span id="optAppVerBadge" style="font-size:12px;color:#64748b;font-weight:700;">(v24)</span></strong>
+            <strong style="font-size:14.5px;color:#1e3a5f;">🔄 자동 새로고침 · 깃허브 새 버전 자동 감지 <span id="optAppVerBadge" style="font-size:12px;color:#64748b;font-weight:700;">(v25)</span></strong>
             <button id="checkUpdateNowBtn" class="btn btn-slim" type="button" style="min-height:30px;padding:3px 10px;font-size:12px;">🔍 새 버전 지금 확인</button>
           </div>
           <div class="form-grid-2" style="margin-bottom:6px;">
@@ -587,7 +606,7 @@
             </div>
             <div class="form-row" style="margin-bottom:0;">
               <label>깃허브 업데이트 감지 상태</label>
-              <div id="optUpdateStatus" style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.35;">현재 최신 버전 (v24) · 1시간마다 자동 확인</div>
+              <div id="optUpdateStatus" style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.35;">현재 최신 버전 (v25) · 1시간마다 자동 확인</div>
             </div>
           </div>
           <div style="font-size:13px;color:#475569;line-height:1.45;">
@@ -755,6 +774,121 @@
     </div>
   </div>
 
+  <!-- 최소화 상태일 때 하단(시세 바 위)에 떠 있는 부재중 안내 리본 (상단 버튼·검색 방해 0%) -->
+  <div id="awayMiniBanner" class="away-mini-banner" role="status" aria-live="polite">
+    <button id="awayMiniRestoreBtn" class="away-mini-main" type="button">
+      <span id="awayMiniIcon">💬</span>
+      <span id="awayMiniText">잠시 자리비움 중 · 터치하면 안내 화면 크게 보기</span>
+    </button>
+    <button id="awayMiniCloseBtn" class="away-mini-close" type="button">✓ 복귀</button>
+  </div>
+
+  <!-- 전체화면 부재중 안내 오버레이 (v25: OLED 번인 방지 미세 이동 포함) -->
+  <div id="awayNoticeOverlay" class="away-overlay" aria-hidden="true">
+    <div id="awayNoticeCard" class="away-card">
+      <div class="away-top-meta">
+        <div class="away-brand">
+          <img src="./ci-crest-pink.png" alt="봉금리리 CI" class="away-logo">
+          <div>
+            <div class="away-brand-kr">봉금리리</div>
+            <div class="away-brand-en">JEWELRY · SINCE 1982</div>
+          </div>
+        </div>
+        <div id="awayLiveClock" class="away-live-clock">--:--</div>
+      </div>
+
+      <div class="away-body">
+        <div id="awayIconCircle" class="away-icon-circle" aria-hidden="true">🚻</div>
+        <div id="awayTagPill" class="away-tag-pill">잠시 자리비움</div>
+        <h2 id="awayHeadline" class="away-headline">잠시 자리를 비웠습니다</h2>
+        <p id="awaySubmsg" class="away-submsg">화장실에 다녀오겠습니다. 조금만 기다려 주시면 바로 응대해 드리겠습니다.</p>
+
+        <div id="awayReturnRow" class="away-return-row">
+          <span id="awaySinceBadge" class="away-since-badge">12:00 안내 시작</span>
+          <span id="awayEtaBadge" class="away-eta-badge" style="display:none;">12:05 복귀 예정</span>
+        </div>
+
+        <div id="awayQuickEtaBar" class="away-quick-eta-bar" aria-label="복귀 예정 시간 빠른 변경">
+          <span class="away-eta-label">예상 복귀:</span>
+          <button class="away-eta-chip" data-away-eta="0" type="button">미표시</button>
+          <button class="away-eta-chip" data-away-eta="5" type="button">+5분</button>
+          <button class="away-eta-chip" data-away-eta="10" type="button">+10분</button>
+          <button class="away-eta-chip" data-away-eta="20" type="button">+20분</button>
+          <button class="away-eta-chip" data-away-eta="30" type="button">+30분</button>
+          <button class="away-eta-chip" data-away-eta="60" type="button">+1시간</button>
+        </div>
+      </div>
+
+      <div class="away-contact-bar">
+        <div id="awayQrWrap" class="away-qr-wrap" style="display:none;">
+          <div id="awayKakaoQr" class="away-qr-box"></div>
+          <span>카톡 1:1 문의</span>
+        </div>
+        <div class="away-store-info">
+          <div id="awayStorePhone" class="away-store-phone">📞 문의전화: 053-253-8731</div>
+          <div id="awayStoreHours" class="away-store-sub">영업시간: 월~토 10:00~18:00 / 일 12:00~18:00</div>
+          <div id="awayStoreAddr" class="away-store-sub">대구 중구 큰장로26길 65 동산상가 1층 8열 188호</div>
+        </div>
+      </div>
+
+      <div class="away-footer-btns">
+        <button id="awaySwitchModeBtn" class="away-foot-btn ghost" type="button">문구 변경</button>
+        <button id="awayBrowseBtn" class="away-foot-btn browse" type="button">기다리시는 동안 제품 보기</button>
+        <button id="awayDismissBtn" class="away-foot-btn done" type="button">✓ 복귀 · 안내 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 부재중 안내 전체 선택 · 직접 문구 설정 모달 (v25) -->
+  <div id="awayPickerModal" class="overlay">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3>💬 부재중 · 상태 안내 화면</h3>
+        <button class="close-x" data-close="awayPickerModal" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.45;">
+          원하시는 안내를 누르면 태블릿 전체화면으로 크게 표시됩니다.<br>
+          <strong>(매장 전화번호·카톡 QR이 함께 안내되며, OLED 번인 방지 자동 이동이 적용됩니다.)</strong>
+        </p>
+
+        <div id="awayPresetGrid" class="away-preset-grid"></div>
+
+        <div class="away-custom-box">
+          <div style="font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px;">✏️ 직접 문구 입력 · 복귀 시간 설정</div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label>큰 제목 문구</label>
+            <input id="awayCustomTitle" type="text" maxlength="40" placeholder="예: 잠시 물건 픽업 다녀오겠습니다">
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label>상세 안내 문구</label>
+            <input id="awayCustomSub" type="text" maxlength="90" placeholder="예: 조금만 기다려 주시면 정성껏 응대해 드리겠습니다.">
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div class="form-row" style="margin-bottom:0;">
+              <label>복귀 예정 시간 (선택)</label>
+              <select id="awayCustomEtaMin">
+                <option value="0">표시 안 함</option>
+                <option value="5">약 5분 후</option>
+                <option value="10" selected>약 10분 후</option>
+                <option value="15">약 15분 후</option>
+                <option value="20">약 20분 후</option>
+                <option value="30">약 30분 후</option>
+                <option value="45">약 45분 후</option>
+                <option value="60">약 1시간 후</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label>직접 복귀 시각 (선택)</label>
+              <input id="awayCustomClockTime" type="time">
+            </div>
+          </div>
+          <button id="awayApplyCustomBtn" class="btn btn-gold" style="width:100%;" type="button">직접 입력 문구로 안내 화면 켜기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 깃허브 새 버전 감지 시 1줄 업데이트 배너 (영업 중 음악 보호 · 터치 시 즉시 적용) -->
   <div id="appUpdateBanner" class="app-update-banner">
     <button id="appUpdateApplyBtn" class="app-update-btn" type="button">✨ 새 버전 업데이트 준비됨 · 터치해 적용</button>
@@ -772,15 +906,16 @@
   <div id="toast" class="toast"></div>
 
   <!-- 봉금리리 기능별 모듈 스크립트 (순서 유지) -->
-  <script src="./app-core.js?v=24"></script>
-  <script src="./app-api.js?v=24"></script>
-  <script src="./app-catalog.js?v=24"></script>
-  <script src="./app-audio.js?v=24"></script>
-  <script src="./app-slideshow.js?v=24"></script>
-  <script src="./app-burnin.js?v=24"></script>
-  <script src="./app-pwa.js?v=24"></script>
-  <script src="./app-battery.js?v=24"></script>
-  <script src="./app-autorefresh.js?v=24"></script>
-  <script src="./app-vip.js?v=24"></script>
+  <script src="./app-core.js?v=25"></script>
+  <script src="./app-api.js?v=25"></script>
+  <script src="./app-catalog.js?v=25"></script>
+  <script src="./app-audio.js?v=25"></script>
+  <script src="./app-slideshow.js?v=25"></script>
+  <script src="./app-burnin.js?v=25"></script>
+  <script src="./app-pwa.js?v=25"></script>
+  <script src="./app-battery.js?v=25"></script>
+  <script src="./app-autorefresh.js?v=25"></script>
+  <script src="./app-away.js?v=25"></script>
+  <script src="./app-vip.js?v=25"></script>
 </body>
 </html>

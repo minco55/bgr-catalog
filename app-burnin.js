@@ -165,6 +165,7 @@ function exitOledRest(fromUserTouch = false) {
 
 function checkOffHoursBlackout() {
   if (singleMode.active || !$('slideshowView').classList.contains('active')) return;
+  if (typeof isAwayFullscreenActive === 'function' && isAwayFullscreenActive()) return;
   if (!slideOpts.offHoursBlackout) {
     if (oledIsNightBlackout) exitOledRest(false);
     return;
@@ -201,6 +202,7 @@ function startBurnInGuard() {
     oledRestInterval = setInterval(() => {
       if (!$('slideshowView').classList.contains('active') || oledIsResting || isAdPlaying) return;
       if (document.querySelector('.overlay.open')) return;
+      if (typeof isAwayFullscreenActive === 'function' && isAwayFullscreenActive()) return;
       enterOledRest('refresh', 20000);
     }, 30 * 60 * 1000);
   }

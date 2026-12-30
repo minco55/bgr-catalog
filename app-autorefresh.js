@@ -24,8 +24,9 @@ function isSafeToAutoReloadNow() {
   if (navigator.onLine === false) return false;
   // 2) 단품 QR 페이지나 로컬 이미지 캐시 저장 중이면 보류
   if (singleMode.active || isCachingNow) return false;
-  // 3) 설정·상세·비교·연결 팝업이 열려 있으면 보류
+  // 3) 설정·상세·비교·연결 팝업 또는 자리비움(화장실·식사 등) 안내 화면이 켜져 있으면 보류
   if (document.querySelector('.overlay.open')) return false;
+  if (typeof isAwayBlockingReload === 'function' && isAwayBlockingReload()) return false;
   // 4) 직원이 방금 터치했다면(최근 3분 이내) 보류
   if ((Date.now() - lastUserTouchTs) < 3 * 60 * 1000) return false;
   return true;

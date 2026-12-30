@@ -106,6 +106,9 @@ function resetIdleTimer() {
     document.querySelectorAll('.w-chip, .m-chip').forEach(c => c.classList.remove('active'));
     applyFilters();
     startSlideshow();
+    if (typeof isAwayActive === 'function' && isAwayActive() && typeof restoreAwayNoticeFullscreen === 'function') {
+      restoreAwayNoticeFullscreen();
+    }
   }, sec * 1000);
 }
 
@@ -404,7 +407,7 @@ $('saveOptBtn').onclick = () => {
   slideOpts.showBattery = $('optShowBattery').checked;
   slideOpts.autoRefreshMode = $('optAutoRefresh').value || 'preopen';
   slideOpts.autoUpdateCheck = $('optAutoUpdateCheck').checked;
-  slideOpts.ver = 24;
+  slideOpts.ver = 25;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
   if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
@@ -597,6 +600,7 @@ loadSlideOpts();
 if (typeof initBatteryMonitor === 'function') initBatteryMonitor();
 if (typeof initAutoRefreshAndUpdates === 'function') initAutoRefreshAndUpdates();
 if (typeof ensurePersistentStorage === 'function') ensurePersistentStorage();
+if (typeof initAwayModule === 'function') initAwayModule();
 if (loadConnection()) {
   fetchCatalog('').then(() => {
     if (conn.padMode && !singleMode.active) startSlideshow();
