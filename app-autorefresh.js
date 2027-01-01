@@ -20,6 +20,7 @@ function getTodayDateKey(now = new Date()) {
 }
 
 function isSafeToAutoReloadNow() {
+  if (typeof isAppExited !== 'undefined' && isAppExited) return false;
   // 1) 오프라인이면 절대 새로고침하지 않음 (화면 끊김 방지)
   if (navigator.onLine === false) return false;
   // 2) 단품 QR 페이지나 로컬 이미지 캐시 저장 중이면 보류

@@ -1,4 +1,4 @@
-/* 봉금리리 v22 · app-audio.js — 100% 무광고 24시간 클래식·재즈 라디오(기본) + 유튜브 광고·선택형 유튜브 BGM */
+/* 봉금리리 v26 · app-audio.js — 100% 무광고 라디오 + 구글 시트 스트림/유튜브 URL 연동 + 오디오 페이드 */
 'use strict';
 
 // ==================== 유튜브 IFrame Player API + 무광고 매장 BGM 사운드 제어 ====================
@@ -35,17 +35,113 @@ function isCurrentBgmStream() {
   return Boolean(cur && (cur.type === 'stream' || cur.url));
 }
 
+function normalizeDirectAudioUrl(rawUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  // 구글 드라이브 파일 공유 링크 자동 변환
+  const gdMatch = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gdMatch) return `https://drive.google.com/uc?export=open&id=${gdMatch[1]}`;
+  // Dropbox 공유 링크 자동 변환
+  if (u.includes('dropbox.com') && u.includes('dl=0')) {
+    return u.replace('dl=0', 'raw=1');
+  }
+  return u;
+}
+
+function normalizeSheetBgmSourceValue(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'youtube' || s === '유튜브' || s.includes('유튜브') || s.includes('youtube')) return 'youtube';
+  if (s === 'adfree' || s === '무광고' || s.includes('무광고') || s.includes('라디오') || s.includes('스트림')) return 'adfree';
+  return '';
+}
+
+function syncBgmSourceFromSheet(st) {
+  if (!st) return false;
+  const sheetSrc = normalizeSheetBgmSourceValue(st.bgmSource || st.bgmMode || st.bgmPlayMode || '');
+  if (!sheetSrc) return false;
+  let prevSheetSrc = '';
+  try { prevSheetSrc = localStorage.getItem('bgr_sheet_bgm_source') || ''; } catch (_) {}
+  if (sheetSrc !== prevSheetSrc) {
+    try { localStorage.setItem('bgr_sheet_bgm_source', sheetSrc); } catch (_) {}
+    if (slideOpts.bgmSource !== sheetSrc) {
+      slideOpts.bgmSource = sheetSrc;
+      try { localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts)); } catch (_) {}
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseSheetStreamEntries(st) {
+  const out = [];
+  if (!st) return out;
+  const rawList = [];
+
+  const pushRaw = val => {
+    if (Array.isArray(val)) {
+      val.forEach(x => rawList.push(x));
+    } else if (typeof val === 'string' && val.trim()) {
+      val.split(/\s*\|\s*|\r?\n/).forEach(x => {
+        const t = x.trim();
+        if (t) rawList.push(t);
+      });
+    }
+  };
+
+  pushRaw(st.bgmStreamUrls);
+  pushRaw(st.bgmStreamUrl);
+  pushRaw(st.bgmStreams);
+
+  const seenUrl = new Set();
+  rawList.forEach((entry, idx) => {
+    let label = '';
+    let url = '';
+    if (entry && typeof entry === 'object') {
+      label = String(entry.label || entry.name || entry.title || '').trim();
+      url = normalizeDirectAudioUrl(entry.url || entry.src || '');
+    } else {
+      const text = String(entry || '').trim();
+      if (!text) return;
+      const eqIdx = text.indexOf('=');
+      if (eqIdx > 0 && /^https?:\/\//i.test(text.slice(eqIdx + 1).trim())) {
+        label = text.slice(0, eqIdx).trim();
+        url = normalizeDirectAudioUrl(text.slice(eqIdx + 1).trim());
+      } else if (/^https?:\/\//i.test(text)) {
+        url = normalizeDirectAudioUrl(text);
+      }
+    }
+    if (!url || seenUrl.has(url)) return;
+    seenUrl.add(url);
+    out.push({
+      id: `sheet_stream_${idx + 1}`,
+      type: 'stream',
+      url,
+      fallbacks: [],
+      label: label || `시트 지정 음악 ${idx + 1}`,
+      mood: 'both'
+    });
+  });
+  return out;
+}
+
 function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
   let nextList = [];
   let nextPeriod = 'all';
   const useMood = slideOpts.bgmTimeMood !== false;
 
   if (isAdFreeBgmMode()) {
-    nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
-    const basePool = useMood
-      ? ADFREE_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
-      : ADFREE_BGM_PLAYLIST.slice();
-    nextList = basePool.slice();
+    const sheetStreams = parseSheetStreamEntries(st);
+    if (sheetStreams.length > 0) {
+      nextPeriod = 'custom';
+      nextList = sheetStreams;
+    } else {
+      nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
+      const basePool = useMood
+        ? ADFREE_BGM_PLAYLIST.filter(x => x.mood === nextPeriod || x.mood === 'both')
+        : ADFREE_BGM_PLAYLIST.slice();
+      nextList = basePool.slice();
+    }
   } else {
     const sheetIds = [];
     if (st && Array.isArray(st.bgmVideoIds)) {
@@ -59,12 +155,13 @@ function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
       if (single && !sheetIds.includes(single)) sheetIds.unshift(single);
     }
 
-    if (sheetIds.length >= 2) {
+    if (sheetIds.length >= 1) {
+      // 구글 시트 [배경음악_유튜브URL]에 1곡 이상 입력된 경우 시트 곡을 최우선 재생
       nextPeriod = 'custom';
       nextList = sheetIds.map((id, idx) => ({
         id,
         type: 'youtube',
-        label: KNOWN_BGM_LABELS[id] || `매장 맞춤 BGM ${idx + 1}`
+        label: KNOWN_BGM_LABELS[id] || `시트 지정 BGM ${idx + 1}`
       }));
     } else {
       nextPeriod = useMood ? getTimeMoodPeriod() : 'all';
@@ -79,28 +176,25 @@ function setupBgmPlaylistFromSettings(st, forceRebuild = false) {
           nextList.push(Object.assign({ type: 'youtube' }, item));
         }
       }
-      if (sheetIds.length === 1 && !seen.has(sheetIds[0])) {
-        const sid = sheetIds[0];
-        nextList.push({ id: sid, type: 'youtube', label: KNOWN_BGM_LABELS[sid] || '시트 지정 매장 BGM' });
-      }
     }
   }
 
-  const prevSig = bgmPlaylist.map(x => x.id).join(',');
-  const nextSig = nextList.map(x => x.id).join(',');
+  const prevSig = bgmPlaylist.map(x => `${x.type || ''}:${x.id}:${x.url || ''}`).join(',');
+  const nextSig = nextList.map(x => `${x.type || ''}:${x.id}:${x.url || ''}`).join(',');
+  const playlistChanged = prevSig !== nextSig;
   const periodChanged = bgmCurrentPeriod && bgmCurrentPeriod !== nextPeriod;
   bgmPlaylist = nextList;
   bgmCurrentPeriod = nextPeriod;
 
-  if (prevSig !== nextSig || forceRebuild) {
-    const offset = getDayOfYear() + (nextPeriod === 'afternoon' ? 1 : 0);
+  if (playlistChanged || forceRebuild) {
+    const offset = nextPeriod === 'custom' ? 0 : (getDayOfYear() + (nextPeriod === 'afternoon' ? 1 : 0));
     bgmIdx = bgmPlaylist.length > 0 ? (offset % bgmPlaylist.length) : 0;
   } else if (bgmIdx >= bgmPlaylist.length) {
     bgmIdx = 0;
   }
   bgmVideoId = bgmPlaylist[bgmIdx] ? bgmPlaylist[bgmIdx].id : '';
   updateBgmLabelUi();
-  return periodChanged;
+  return { periodChanged: Boolean(periodChanged), playlistChanged: Boolean(playlistChanged) };
 }
 
 function getCurrentBgmItem() {
@@ -458,6 +552,7 @@ function switchToNextBgm(fromUser = false) {
 
 function isBgmEnabled() {
   return Boolean(
+    !isAppExited &&
     slideOpts.soundMode === 'all' &&
     bgmVideoId &&
     settings && settings.features && settings.features.bgm !== false &&
@@ -467,7 +562,7 @@ function isBgmEnabled() {
 }
 
 function shouldPlayBgmNow() {
-  return Boolean(isBgmEnabled() && userAudioUnlocked && !isAdPlaying);
+  return Boolean(!isAppExited && isBgmEnabled() && userAudioUnlocked && !isAdPlaying);
 }
 
 function updateSoundButtons() {

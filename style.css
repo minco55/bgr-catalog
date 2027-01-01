@@ -1960,3 +1960,59 @@ body.in-slideshow.oled-protect.oled-top-dim.bat-critical .slide-top {
   .away-footer-btns { justify-content: center; }
   .away-foot-btn { flex: 1 1 auto; text-align: center; padding: 9px 14px; }
 }
+
+
+/* ==================== v26: 상시 노출 앱 완전 종료 버튼 & 종료 완료 화면 ==================== */
+.glass-btn.exit-app-btn {
+  background: rgba(155, 31, 43, 0.82);
+  border-color: rgba(244, 178, 184, 0.58);
+  color: #fff5f5;
+  font-weight: 800;
+}
+.glass-btn.exit-app-btn:hover {
+  background: rgba(176, 36, 50, 0.94);
+}
+.btn.btn-exit-app {
+  background: #9b1f2b;
+  border-color: #7f1722;
+  color: #ffffff;
+  font-weight: 800;
+}
+.btn.btn-exit-app:hover {
+  background: #b02432;
+}
+.app-closed-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000000;
+  color: #f4ece0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  gap: 14px;
+}
+.app-closed-screen.active {
+  display: flex;
+}
+.app-closed-logo {
+  height: 76px;
+  width: auto;
+  opacity: 0.78;
+}
+.app-closed-title {
+  margin: 0;
+  font-size: calc(24px * var(--fs-scale));
+  font-weight: 800;
+  color: #e5ca8f;
+  letter-spacing: 0.3px;
+}
+.app-closed-sub {
+  margin: 0 0 8px;
+  font-size: calc(15.5px * var(--fs-scale));
+  line-height: 1.6;
+  color: #cfc5b7;
+}

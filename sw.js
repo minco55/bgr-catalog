@@ -1,10 +1,10 @@
-const APP_CACHE = 'bgr-app-v26';
+const APP_CACHE = 'bgr-app-v27';
 const IMG_CACHE = 'bgr-img-v1';
 const APP_SHELL = [
-  './', './index.html', './style.css?v=25',
-  './app-core.js?v=25', './app-api.js?v=25', './app-catalog.js?v=25',
-  './app-audio.js?v=25', './app-slideshow.js?v=25', './app-burnin.js?v=25', './app-pwa.js?v=25', './app-battery.js?v=25', './app-autorefresh.js?v=25', './app-away.js?v=25', './app-vip.js?v=25',
-  './manifest.json?v=25', './icon-192.png', './icon-512.png',
+  './', './index.html', './style.css?v=26',
+  './app-core.js?v=26', './app-api.js?v=26', './app-catalog.js?v=26',
+  './app-audio.js?v=26', './app-slideshow.js?v=26', './app-burnin.js?v=26', './app-pwa.js?v=26', './app-battery.js?v=26', './app-autorefresh.js?v=26', './app-away.js?v=26', './app-exit.js?v=26', './app-vip.js?v=26',
+  './manifest.json?v=26', './icon-192.png', './icon-512.png',
   './ci-full-pink.png', './ci-crest-pink.png', './ci-crest-pink-light.png'
 ];
 
@@ -40,6 +40,8 @@ self.addEventListener('fetch', event => {
     url.includes('somafm.com') ||
     url.includes('radioparadise.com') ||
     url.includes('version.json') ||
+    url.includes('drive.google.com/uc') ||
+    url.includes('dropbox.com') ||
     req.destination === 'audio'
   ) return;
 

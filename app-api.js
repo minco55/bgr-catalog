@@ -57,7 +57,10 @@ async function fetchCatalog(vipPin = '', silent = false) {
   adItems = Array.isArray(data.ads) ? data.ads : [];
   lookbookItems = Array.isArray(data.lookbooks) ? data.lookbooks : [];
 
-  setupBgmPlaylistFromSettings(settings);
+  const sheetBgmSrcChanged = (typeof syncBgmSourceFromSheet === 'function')
+    ? syncBgmSourceFromSheet(settings)
+    : false;
+  const bgmSetupRes = setupBgmPlaylistFromSettings(settings, sheetBgmSrcChanged);
   if (!localStorage.getItem('bgr_slide_opts')) {
     if (settings.slideSec) slideOpts.sec = settings.slideSec;
     if (settings.adSec) slideOpts.adSec = settings.adSec;
@@ -70,6 +73,9 @@ async function fetchCatalog(vipPin = '', silent = false) {
     }
   }
   updateSoundButtons();
+  if ((sheetBgmSrcChanged || (bgmSetupRes && bgmSetupRes.playlistChanged)) && userAudioUnlocked && shouldPlayBgmNow()) {
+    loadCurrentBgmSmooth(false);
+  }
 
   applySettingsToUi();
   renderTicker();

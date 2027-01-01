@@ -1,4 +1,4 @@
-/* 봉금리리 v15 · app-vip.js — VIP 롱프레스/잠금 · 유휴복귀 · QR/카톡 모달 · 전체 이벤트 연결 및 시작 */
+/* 봉금리리 v26 · app-vip.js — VIP 롱프레스/잠금 · 유휴복귀 · QR/카톡 모달 · 전체 이벤트 연결 및 시작 */
 'use strict';
 
 // ==================== VIP 3초 롱프레스 & 자동 잠금 ====================
@@ -90,7 +90,7 @@ async function lockVipMode(notify = false) {
 
 function resetIdleTimer() {
   clearTimeout(idleTimer);
-  if (!conn.padMode || singleMode.active) return;
+  if (isAppExited || !conn.padMode || singleMode.active) return;
   if ($('slideshowView').classList.contains('active')) return;
   const sec = (settings && settings.idleSec) || 90;
   idleTimer = setTimeout(async () => {
@@ -113,7 +113,7 @@ function resetIdleTimer() {
 }
 
 async function requestWakeLock() {
-  if (!conn.padMode || !('wakeLock' in navigator)) return;
+  if (isAppExited || !conn.padMode || !('wakeLock' in navigator)) return;
   try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
 }
 
@@ -407,7 +407,7 @@ $('saveOptBtn').onclick = () => {
   slideOpts.showBattery = $('optShowBattery').checked;
   slideOpts.autoRefreshMode = $('optAutoRefresh').value || 'preopen';
   slideOpts.autoUpdateCheck = $('optAutoUpdateCheck').checked;
-  slideOpts.ver = 25;
+  slideOpts.ver = 26;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
   if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
@@ -591,9 +591,11 @@ if ('IntersectionObserver' in window) {
 
 // Service Worker 등록 · 오픈 전 자동 새로고침 · 새 버전 자동 감지는 app-autorefresh.js에서 통합 관리
 
-setInterval(refreshPricesOnly, 10 * 60 * 1000);
-setInterval(() => {
-  if (conn.url && conn.key && !singleMode.active) fetchCatalog(currentVipPin, true).catch(() => {});
+priceRefreshTimer = setInterval(() => {
+  if (!isAppExited) refreshPricesOnly();
+}, 10 * 60 * 1000);
+catalogRefreshTimer = setInterval(() => {
+  if (!isAppExited && conn.url && conn.key && !singleMode.active) fetchCatalog(currentVipPin, true).catch(() => {});
 }, 30 * 60 * 1000);
 
 loadSlideOpts();
@@ -601,6 +603,7 @@ if (typeof initBatteryMonitor === 'function') initBatteryMonitor();
 if (typeof initAutoRefreshAndUpdates === 'function') initAutoRefreshAndUpdates();
 if (typeof ensurePersistentStorage === 'function') ensurePersistentStorage();
 if (typeof initAwayModule === 'function') initAwayModule();
+if (typeof initAppExitModule === 'function') initAppExitModule();
 if (loadConnection()) {
   fetchCatalog('').then(() => {
     if (conn.padMode && !singleMode.active) startSlideshow();
