@@ -2016,3 +2016,253 @@ body.in-slideshow.oled-protect.oled-top-dim.bat-critical .slide-top {
   line-height: 1.6;
   color: #cfc5b7;
 }
+
+
+/* ==================== v27: 네이버 스마트스토어 · 카카오채널 전용 1페이지 화보 슬라이드 ==================== */
+.promo-card.promo-naver {
+  background:
+    radial-gradient(circle at 20% 45%, rgba(3, 199, 90, 0.24) 0%, transparent 54%),
+    radial-gradient(circle at 82% 22%, rgba(229, 202, 143, 0.16) 0%, transparent 48%),
+    linear-gradient(135deg, #0b1410 0%, #101d17 52%, #0a0d0b 100%);
+}
+.promo-card.promo-kakao {
+  background:
+    radial-gradient(circle at 20% 45%, rgba(254, 229, 0, 0.20) 0%, transparent 54%),
+    radial-gradient(circle at 82% 22%, rgba(239, 168, 164, 0.18) 0%, transparent 48%),
+    linear-gradient(135deg, #16130b 0%, #211b10 52%, #0e0c09 100%);
+}
+.promo-frame.naver-frame {
+  border-color: rgba(3, 199, 90, 0.48);
+  background: rgba(10, 17, 14, 0.78);
+}
+.promo-frame.naver-frame::before {
+  border-color: rgba(3, 199, 90, 0.20);
+}
+.promo-frame.kakao-frame {
+  border-color: rgba(254, 229, 0, 0.46);
+  background: rgba(18, 15, 10, 0.78);
+}
+.promo-frame.kakao-frame::before {
+  border-color: rgba(254, 229, 0, 0.20);
+}
+.promo-inner {
+  grid-template-columns: 0.92fr 1.25fr;
+  gap: 40px;
+}
+.promo-qr-col {
+  gap: 14px;
+  padding: 12px 24px 12px 8px;
+}
+.promo-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  font-family: 'Cinzel', 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+.promo-brand-pill.naver-pill {
+  background: rgba(3, 199, 90, 0.16);
+  border: 1px solid rgba(3, 199, 90, 0.55);
+  color: #7ef2ad;
+}
+.promo-brand-pill.kakao-pill {
+  background: rgba(254, 229, 0, 0.16);
+  border: 1px solid rgba(254, 229, 0, 0.55);
+  color: #fff078;
+}
+.promo-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.promo-logo-badge.naver-badge {
+  background: #03c75a;
+  color: #ffffff;
+}
+.promo-logo-badge.kakao-badge {
+  background: #fee500;
+  color: #3c1e1e;
+  font-size: 12px;
+}
+.promo-qr-card {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 20px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+}
+.promo-qr-card.naver-qr-card {
+  box-shadow: 0 0 0 4px rgba(3, 199, 90, 0.25), 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+.promo-qr-card.kakao-qr-card {
+  box-shadow: 0 0 0 4px rgba(254, 229, 0, 0.25), 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+.promo-qr-big {
+  width: 192px;
+  height: 192px;
+  line-height: 0;
+}
+.promo-qr-big svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.promo-url-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: calc(13.5px * var(--fs-scale));
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.promo-url-pill.naver-url-pill {
+  background: rgba(3, 199, 90, 0.14);
+  border: 1px solid rgba(3, 199, 90, 0.42);
+  color: #b9f9d2;
+}
+.promo-url-pill.kakao-url-pill {
+  background: rgba(254, 229, 0, 0.15);
+  border: 1px solid rgba(254, 229, 0, 0.45);
+  color: #fff6a8;
+}
+.promo-qr-caption {
+  font-size: calc(14px * var(--fs-scale));
+  color: #d8d2c7;
+  line-height: 1.45;
+  max-width: 290px;
+}
+.promo-copy-col {
+  text-align: left;
+}
+.promo-top-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Cinzel', sans-serif;
+  font-size: 12.5px;
+  letter-spacing: 2.2px;
+  color: var(--gold-light);
+  margin-bottom: 10px;
+}
+.promo-mini-ci {
+  height: 30px;
+  width: auto;
+}
+.interlude-info h2.promo-headline {
+  font-size: calc(30px * var(--fs-scale));
+  margin: 0 0 8px;
+  line-height: 1.28;
+  color: #ffffff;
+}
+.promo-headline.naver-headline .promo-name-em {
+  color: #4ef297;
+}
+.promo-headline.kakao-headline .promo-name-em {
+  color: #fee500;
+}
+.interlude-info p.promo-lead {
+  margin: 0 0 20px;
+  font-size: calc(17.5px * var(--fs-scale));
+  color: #e4ddd1;
+  font-weight: 500;
+}
+.promo-benefit-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.promo-benefit-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.promo-benefit-list li strong {
+  display: block;
+  font-size: calc(16px * var(--fs-scale));
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+.promo-benefit-list li span {
+  display: block;
+  font-size: calc(14px * var(--fs-scale));
+  color: #d4cdc2;
+  line-height: 1.4;
+}
+.promo-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+.promo-bullet.naver-bullet {
+  background: rgba(3, 199, 90, 0.22);
+  border: 1px solid rgba(3, 199, 90, 0.55);
+  color: #5ef5a0;
+}
+.promo-bullet.kakao-bullet {
+  background: rgba(254, 229, 0, 0.22);
+  border: 1px solid rgba(254, 229, 0, 0.52);
+  color: #fee500;
+}
+.promo-store-subline {
+  font-size: calc(13.5px * var(--fs-scale));
+  color: #cfc6b8;
+  margin-bottom: 12px;
+}
+.promo-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.promo-touch-hint {
+  font-size: calc(13.5px * var(--fs-scale));
+  color: #bfb5a4;
+}
+
+.promo-opt-box {
+  margin-bottom: 12px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: #f4fbf6;
+  border: 1.5px solid #bfe3c9;
+}
+
+@media (max-width: 820px) {
+  .promo-inner { grid-template-columns: 1fr; gap: 18px; }
+  .promo-qr-col { padding: 4px 0 18px; }
+  .promo-qr-big { width: 156px; height: 156px; }
+  .promo-copy-col { text-align: left; }
+  .interlude-info h2.promo-headline { font-size: calc(23px * var(--fs-scale)); text-align: center; }
+  .interlude-info p.promo-lead { text-align: center; font-size: calc(15px * var(--fs-scale)); margin-bottom: 14px; }
+  .promo-top-brand { justify-content: center; width: 100%; }
+  .promo-actions-row { justify-content: center; }
+}

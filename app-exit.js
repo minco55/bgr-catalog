@@ -45,6 +45,7 @@ async function releaseAllResourcesForExit() {
   try { if (typeof stopAwayTimers === 'function') stopAwayTimers(); } catch (_) {}
   document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
   document.body.classList.remove('in-slideshow');
+  if (typeof hideAllInterludeCards === 'function') hideAllInterludeCards();
   const sv = $('slideshowView');
   if (sv) sv.classList.remove('active');
   const awayOv = $('awayNoticeOverlay');

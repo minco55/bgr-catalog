@@ -217,6 +217,31 @@ function applySettingsToUi() {
   } else {
     $('ilKakaoWrap').style.display = 'none';
   }
+
+  // v28: 네이버 플레이스(봉금리리) & 카카오채널 안내 페이지(각 1 page) 동기화
+  const naverUrl = typeof getNaverStoreUrl === 'function' ? getNaverStoreUrl() : DEFAULT_NAVER_PLACE_URL;
+  const naverQrTarget = naverUrl || DEFAULT_NAVER_PLACE_URL;
+  const isSmartStore = /smartstore\.naver\.com/i.test(naverQrTarget);
+  if ($('nsQrBox')) $('nsQrBox').innerHTML = makeQrSvg(naverQrTarget, 5);
+  if ($('nsQrCaption')) {
+    $('nsQrCaption').textContent = isSmartStore
+      ? '스마트폰 카메라로 QR을 비춰 네이버 스토어에 바로 방문하세요'
+      : '스마트폰 카메라로 QR을 비추면 네이버 [봉금리리]가 바로 열립니다';
+  }
+  if ($('nsUrlBadge')) {
+    $('nsUrlBadge').textContent = naverQrTarget.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  }
+  if ($('nsStorePhone')) {
+    $('nsStorePhone').textContent = settings.address
+      ? `📍 ${settings.address}${settings.phone ? ' · ' + settings.phone : ''}`
+      : '';
+  }
+
+  const kakaoChannelUrl = (settings.kakaoUrl || 'https://pf.kakao.com/_fxcGvX').trim();
+  if ($('kkQrBox')) $('kkQrBox').innerHTML = makeQrSvg(kakaoChannelUrl, 5);
+  if ($('kkStorePhone')) {
+    $('kkStorePhone').textContent = settings.phone ? `전화 문의: ${settings.phone} · ${settings.hours || ''}` : '';
+  }
 }
 
 function renderTicker() {

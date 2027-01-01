@@ -1,4 +1,4 @@
-/* 봉금리리 v15 · app-slideshow.js — 스마트 슬라이드쇼 엔진 · 화보간지 · 실착화보 */
+/* 봉금리리 v27 · app-slideshow.js — 스마트 슬라이드쇼 엔진 · 화보간지 · 실착화보 */
 'use strict';
 
 // ==================== 슬라이드쇼 엔진 (신상 30% · BEST 30% · 일반 40% 스마트 비율) ====================
@@ -90,10 +90,57 @@ function updateSlideNavButtons() {
     prevBtn.classList.toggle('nav-disabled', slideHistoryPos <= 0);
   }
   const hasAnyHistory = slideHistory.length > 0 && slideHistoryPos >= 0;
-  ['adPrevBtn', 'ilPrevBtn', 'lbPrevBtn'].forEach(id => {
+  ['adPrevBtn', 'ilPrevBtn', 'nsPrevBtn', 'kkPrevBtn', 'lbPrevBtn'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = hasAnyHistory ? 'inline-flex' : 'none';
   });
+}
+
+function hideAllInterludeCards() {
+  ['interludeCard', 'naverStoreCard', 'kakaoChannelCard'].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.remove('active');
+  });
+}
+
+function isAnyInterludeActive() {
+  return ['interludeCard', 'naverStoreCard', 'kakaoChannelCard'].some(id => {
+    const el = $(id);
+    return Boolean(el && el.classList.contains('active'));
+  });
+}
+
+function getEnabledInterludePages() {
+  const pages = [];
+  if (settings && settings.features && settings.features.interlude) {
+    pages.push('interludeCard');
+  }
+  if (slideOpts.showNaverSlide !== false) {
+    pages.push('naverStoreCard');
+  }
+  const kakaoFeatureOn = !settings || !settings.features || settings.features.kakao !== false;
+  if (slideOpts.showKakaoSlide !== false && kakaoFeatureOn) {
+    pages.push('kakaoChannelCard');
+  }
+  return pages;
+}
+
+function showPromoInterludePage(cardId, customSec = null) {
+  const target = $(cardId);
+  if (!target || !$('slideshowView').classList.contains('active')) return;
+  clearTimeout(slideTimer);
+  hideAdSlide(true);
+  hideAllInterludeCards();
+  $('lookbookCard').classList.remove('active');
+  if (typeof applySettingsToUi === 'function') applySettingsToUi();
+  const interludeMs = Math.max(5, Number(customSec) || Number(slideOpts.interludeSec) || 12) * 1000;
+  updateSlideNavButtons();
+  target.classList.add('active');
+  animateProgress(interludeMs);
+  slideTimer = setTimeout(() => {
+    hideAllInterludeCards();
+    showNextSlide();
+  }, interludeMs);
 }
 
 function startSlideshow() {
@@ -106,10 +153,11 @@ function startSlideshow() {
   document.body.classList.add('in-slideshow');
   $('slideshowView').classList.add('active');
   slideCountSinceInterlude = 0;
+  interludePageIdx = 0;
   slideCountSinceAd = 0;
   slideCountSinceLb = 0;
   hideAdSlide(true);
-  $('interludeCard').classList.remove('active');
+  hideAllInterludeCards();
   $('lookbookCard').classList.remove('active');
   updateSoundButtons();
   updateSlideNavButtons();
@@ -125,7 +173,7 @@ function stopSlideshow() {
   if (typeof stopBurnInGuard === 'function') stopBurnInGuard();
   document.body.classList.remove('in-slideshow');
   $('slideshowView').classList.remove('active');
-  $('interludeCard').classList.remove('active');
+  hideAllInterludeCards();
   $('lookbookCard').classList.remove('active');
   updateSoundButtons();
 
@@ -159,7 +207,7 @@ function renderProductSlide(it, customSec = null) {
   if (!it || !$('slideshowView').classList.contains('active')) return;
   clearTimeout(slideTimer);
   hideAdSlide(true);
-  $('interludeCard').classList.remove('active');
+  hideAllInterludeCards();
   $('lookbookCard').classList.remove('active');
 
   currentSlideItem = it;
@@ -267,7 +315,7 @@ function showPrevSlide() {
   if (!$('slideshowView').classList.contains('active')) return;
   const onNonProductOverlay = Boolean(
     isAdPlaying ||
-    $('interludeCard').classList.contains('active') ||
+    isAnyInterludeActive() ||
     $('lookbookCard').classList.contains('active')
   );
 
@@ -305,7 +353,7 @@ function showNextProductManual() {
 function showNextSlide() {
   clearTimeout(slideTimer);
   hideAdSlide(true);
-  $('interludeCard').classList.remove('active');
+  hideAllInterludeCards();
   $('lookbookCard').classList.remove('active');
   if (!$('slideshowView').classList.contains('active') || slidePool.length === 0) return;
 
@@ -391,21 +439,17 @@ function showNextSlide() {
     return;
   }
 
-  // 2) 봉금리리 브랜드 화보 간지 체크
+  // 2) 봉금리리 브랜드 · 네이버 스마트스토어 · 카카오채널 안내 화보 1페이지씩 순환
   const interludeEvery = (settings && settings.interludeEvery) || 8;
-  const showInterlude = settings && settings.features.interlude &&
+  const interludePages = getEnabledInterludePages();
+  const showInterlude = interludePages.length > 0 &&
     slideCountSinceInterlude >= interludeEvery;
 
   if (showInterlude) {
     slideCountSinceInterlude = 0;
-    const interludeMs = (Number(slideOpts.interludeSec) || 12) * 1000;
-    updateSlideNavButtons();
-    $('interludeCard').classList.add('active');
-    animateProgress(interludeMs);
-    slideTimer = setTimeout(() => {
-      $('interludeCard').classList.remove('active');
-      showNextSlide();
-    }, interludeMs);
+    const pageId = interludePages[interludePageIdx % interludePages.length];
+    interludePageIdx++;
+    showPromoInterludePage(pageId);
     return;
   }
 

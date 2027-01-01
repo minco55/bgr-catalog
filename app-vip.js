@@ -1,4 +1,4 @@
-/* 봉금리리 v26 · app-vip.js — VIP 롱프레스/잠금 · 유휴복귀 · QR/카톡 모달 · 전체 이벤트 연결 및 시작 */
+/* 봉금리리 v28 · app-vip.js — VIP 롱프레스/잠금 · 유휴복귀 · QR/카톡 모달 · 전체 이벤트 연결 및 시작 */
 'use strict';
 
 // ==================== VIP 3초 롱프레스 & 자동 잠금 ====================
@@ -259,6 +259,8 @@ $('optCatChecklist').onchange = e => {
 
 $('slideStage').onclick = stopSlideshow;
 $('interludeCard').onclick = stopSlideshow;
+$('naverStoreCard').onclick = stopSlideshow;
+$('kakaoChannelCard').onclick = stopSlideshow;
 $('lookbookCard').onclick = stopSlideshow;
 $('openCompareBtn').onclick = openCompareModal;
 $('adTouchShield').onclick = stopSlideshow;
@@ -267,6 +269,8 @@ $('slidePrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
 $('slideNextBtn').onclick = e => { e.stopPropagation(); showNextProductManual(); };
 $('adPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
 $('ilPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
+$('nsPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
+$('kkPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
 $('lbPrevBtn').onclick = e => { e.stopPropagation(); showPrevSlide(); };
 $('enterMagBtn').onclick = stopSlideshow;
 
@@ -344,6 +348,9 @@ $('moreMenuPop').addEventListener('click', e => {
 const openOptions = () => {
   $('optSec').value = String(slideOpts.sec);
   $('optInterludeSec').value = String(slideOpts.interludeSec || 12);
+  $('optShowNaverSlide').checked = slideOpts.showNaverSlide !== false;
+  $('optShowKakaoSlide').checked = slideOpts.showKakaoSlide !== false;
+  $('optNaverStoreUrl').value = slideOpts.naverStoreUrl || ((settings && (settings.naverPlaceUrl || settings.naverStoreUrl || settings.smartstoreUrl)) || DEFAULT_NAVER_PLACE_URL);
   $('optAdSec').value = String(slideOpts.adSec || 15);
   $('optAdEvery').value = String(slideOpts.adEvery !== undefined ? slideOpts.adEvery : 6);
   $('optSoundMode').value = slideOpts.soundMode || 'all';
@@ -383,6 +390,9 @@ $('slideOptBtn').onclick = e => { e.stopPropagation(); openOptions(); };
 $('saveOptBtn').onclick = () => {
   slideOpts.sec = Number($('optSec').value) || 8;
   slideOpts.interludeSec = Number($('optInterludeSec').value) || 12;
+  slideOpts.showNaverSlide = $('optShowNaverSlide').checked;
+  slideOpts.showKakaoSlide = $('optShowKakaoSlide').checked;
+  slideOpts.naverStoreUrl = $('optNaverStoreUrl').value.trim();
   slideOpts.adSec = Number($('optAdSec').value) || 15;
   slideOpts.adEvery = Number($('optAdEvery').value);
   slideOpts.soundMode = $('optSoundMode').value;
@@ -407,7 +417,7 @@ $('saveOptBtn').onclick = () => {
   slideOpts.showBattery = $('optShowBattery').checked;
   slideOpts.autoRefreshMode = $('optAutoRefresh').value || 'preopen';
   slideOpts.autoUpdateCheck = $('optAutoUpdateCheck').checked;
-  slideOpts.ver = 26;
+  slideOpts.ver = 28;
   localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
   if (typeof updateBatteryUi === 'function') updateBatteryUi();
 
@@ -569,6 +579,20 @@ $('testOledFlipBtn').onclick = () => {
   if (!$('slideshowView').classList.contains('active')) startSlideshow();
   setTimeout(() => cycleOledLayoutNow(true), 150);
 };
+const previewPromoCard = cardId => {
+  slideOpts.naverStoreUrl = $('optNaverStoreUrl').value.trim();
+  slideOpts.showNaverSlide = $('optShowNaverSlide').checked;
+  slideOpts.showKakaoSlide = $('optShowKakaoSlide').checked;
+  localStorage.setItem('bgr_slide_opts', JSON.stringify(slideOpts));
+  applySettingsToUi();
+  $('optModal').classList.remove('open');
+  if (!$('slideshowView').classList.contains('active')) startSlideshow();
+  setTimeout(() => showPromoInterludePage(cardId, Math.max(Number(slideOpts.interludeSec) || 12, 15)), 120);
+};
+$('previewBrandSlideBtn').onclick = () => previewPromoCard('interludeCard');
+$('previewNaverSlideBtn').onclick = () => previewPromoCard('naverStoreCard');
+$('previewKakaoSlideBtn').onclick = () => previewPromoCard('kakaoChannelCard');
+
 $('testOledRestBtn').onclick = () => {
   $('optModal').classList.remove('open');
   if (!$('slideshowView').classList.contains('active')) startSlideshow();
